@@ -1,11 +1,10 @@
 # NEXT_SESSION.md - Reprise pour n importe quel agent IA
 
 ## Prochaine action
-Sprint S04 - Architecture Supabase et migrations
+Sprint S05 - Modele organisation/tenant
 
-S03 est termine : dates, heures, nombres et pourcentages suivent la locale.
-Ne pas refaire le routage ni les dictionnaires.
-Definir les criteres dans docs/roadmap/sprints/SPRINT-04.md avant d etendre le perimetre.
+Definir les criteres dans docs/roadmap/sprints/SPRINT-05.md avant implementation.
+Ne pas commencer les interfaces.
 
 ## Lire dans cet ordre
 1. AGENTS.md

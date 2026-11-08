@@ -11,7 +11,7 @@ Chaque sprint depend des precedents. Les sujets de securite electorale peuvent n
 | S01 | Bootstrap Next.js | DONE | S00 |
 | S02 | Design system initial | DONE | S01 |
 | S03 | Internationalisation FR/EN | DONE | S01 |
-| S04 | Architecture Supabase et migrations | IN PROGRESS | S01 |
+| S04 | Architecture Supabase et migrations | DONE | S01 |
 
 ## Phase B - Identite, tenant, controle d acces (S05-S10)
 

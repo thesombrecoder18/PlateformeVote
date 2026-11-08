@@ -42,10 +42,13 @@ src/
   - Routage [locale] et dictionnaires deja poses en S01
   - Dates, heures, nombres et pourcentages selon la locale
   - Fuseau d affichage Africa/Dakar, en attendant une preference d organisation
+- S04 : Architecture Supabase et migrations
+  - Migration platform_settings appliquee sur le projet distant
+  - RLS forcee, anon/authenticated sans privilege, tests unitaires verts
+  - pgTAP non execute (CLI/Docker absents)
 
 ## In progress
-- S04 : Architecture Supabase et migrations
-  - Criteres encore a definir avant implementation
+- S05 : Modele organisation/tenant (criteres a definir)
 
 ## Blocked / waiting
 - SESSION_SECRET dans .env.local (requis au S07)
