@@ -23,7 +23,7 @@ Exemples :
   docs(roadmap): define election lifecycle
 
 Aucune mention d outil IA dans les commits.
-
+Les messages de commit sont rediges en francais.
 ## Tests
 
 - Lancer pnpm test avant tout PR
