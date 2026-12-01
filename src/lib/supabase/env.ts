@@ -6,7 +6,11 @@ export type PublicSupabaseEnv = {
 
 type EnvSource = Record<string, string | undefined>
 
-export function readPublicSupabaseEnv(source: EnvSource = process.env): PublicSupabaseEnv {
+export function readPublicSupabaseEnv(source: EnvSource = {
+  NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+}): PublicSupabaseEnv {
   const url = source.NEXT_PUBLIC_SUPABASE_URL?.trim() ?? ""
   const anonKey = (
     source.NEXT_PUBLIC_SUPABASE_ANON_KEY ??

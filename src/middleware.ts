@@ -9,12 +9,17 @@ import type { Database } from "@/types/database"
 const handleI18n = createMiddleware(routing)
 
 export async function middleware(request: NextRequest) {
+  if (/^\/(?:fr|en)(?:\/design)?\/?$/.test(request.nextUrl.pathname) || request.nextUrl.pathname === "/") {
+    return handleI18n(request)
+  }
+
   const { url, anonKey, configured } = readPublicSupabaseEnv()
   const pendingCookies: Array<{
     name: string
     value: string
     options?: Parameters<NextResponse["cookies"]["set"]>[2]
   }> = []
+  const sessionHeaders = new Headers()
 
   if (configured) {
     const supabase = createServerClient<Database>(url, anonKey, {
@@ -22,9 +27,10 @@ export async function middleware(request: NextRequest) {
         getAll() {
           return request.cookies.getAll()
         },
-        setAll(cookiesToSet) {
+        setAll(cookiesToSet, headers) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
-          pendingCookies.splice(0, pendingCookies.length, ...cookiesToSet)
+          pendingCookies.push(...cookiesToSet)
+          Object.entries(headers).forEach(([name, value]) => sessionHeaders.set(name, value))
         },
       },
     })
@@ -40,6 +46,7 @@ export async function middleware(request: NextRequest) {
   pendingCookies.forEach(({ name, value, options }) => {
     response.cookies.set(name, value, options)
   })
+  sessionHeaders.forEach((value, name) => response.headers.set(name, value))
   return response
 }
 
