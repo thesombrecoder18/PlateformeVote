@@ -17,7 +17,7 @@ Chaque sprint depend des precedents. Les sujets de securite electorale peuvent n
 
 | Sprint | Titre | Statut | Depend de |
 |--------|-------|--------|-----------|
-| S05 | Modele organisation/tenant | NOT STARTED | S04 |
+| S05 | Modele organisation/tenant | IN PROGRESS | S04 |
 | S06 | Isolation RLS et tests inter-tenant | NOT STARTED | S05 |
 | S07 | Authentification invitation-only | NOT STARTED | S04 |
 | S08 | MFA et sessions | NOT STARTED | S07 |

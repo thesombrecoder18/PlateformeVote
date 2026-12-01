@@ -43,3 +43,11 @@ elections.approve_list | elections.freeze_list | elections.schedule | elections.
 candidates.manage | electorate.import | electorate.validate
 results.review | results.validate | results.publish | results.export
 audit.view | reports.view | reports.export
+
+## Modele tenant S05
+
+- organizations : tenant_id UUID immuable, slug DNS canonique unique, nom non vide, statut enum (pending par defaut).
+- domains : id UUID, tenant_id obligatoire, hostname DNS complet canonique unique, verified faux par defaut.
+- organization_preferences : une ligne par tenant, default_locale fr ou en, settings objet JSON.
+- organization_branding : une ligne par tenant, chemins de stockage optionnels, colors objet JSON.
+- Chaque table expose created_at et updated_at. Les tables enfants referencent organizations.tenant_id.

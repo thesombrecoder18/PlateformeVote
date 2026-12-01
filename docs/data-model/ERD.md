@@ -5,7 +5,7 @@
 organizations : tenant_id, slug, name, status, created_at
 organization_requests : id, organization data, status, reviewer_id, history
 organization_documents : id, org_id, type, storage_path, access_log
-domains : id, org_id, subdomain, verified
+domains : id, tenant_id -> organizations.tenant_id, hostname, verified
 platform_settings : key, value
 
 ## Domaine : Identite et acces
@@ -62,6 +62,6 @@ incident_records : id, type, status, description, created_at
 
 ## Domaine : Configuration
 
-organization_branding : tenant_id, logo_path, colors, cover_path
-organization_preferences : tenant_id, default_locale, settings
+organization_branding : tenant_id (PK et FK), logo_path, colors, cover_path
+organization_preferences : tenant_id (PK et FK), default_locale, settings
 retention_policies : tenant_id, category, duration_days
