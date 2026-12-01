@@ -24,7 +24,7 @@ export function Dialog({
     <>
       <button
         type="button"
-        className={buttonClassName({ variant: "secondary" })}
+        className={buttonClassName({ variant: "secondary", className: "self-start" })}
         onClick={() => dialogRef.current?.showModal()}
       >
         {triggerLabel}
@@ -33,7 +33,7 @@ export function Dialog({
         ref={dialogRef}
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
-        className="m-auto w-[min(32rem,calc(100%-2rem))] max-h-[calc(100vh-2rem)] overflow-y-auto border border-control-border bg-white p-0 text-brand-night shadow-panel backdrop:bg-brand-night/40"
+        className="m-auto w-[min(32rem,calc(100%-2rem))] max-h-[calc(100vh-2rem)] overflow-y-auto rounded-xl border border-control-border bg-white p-0 text-brand-night shadow-panel backdrop:bg-brand-night/40"
       >
         <div className="p-6">
           <h2 id={titleId} className="text-xl font-semibold">

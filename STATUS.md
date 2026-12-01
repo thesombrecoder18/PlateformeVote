@@ -1,17 +1,17 @@
 # Project Status
-Updated: 2026-11-08
+Updated: 2026-12-01
 Repo: https://github.com/thesombrecoder18/PlateformeVote
-Current phase: Phase A - Fondations
-Current sprint: S04 - Architecture Supabase et migrations
+Current phase: Phase B - Identite, tenant, controle d acces
+Current sprint: S05 - Modele organisation/tenant
 Overall status: active
 
 ## Stack technique
-- Next.js 15.1.0 App Router + TypeScript strict
+- Next.js App Router + TypeScript strict
 - Tailwind CSS 3.4
 - Supabase (PostgreSQL, Auth, Storage) - projet: eqwqrwvtzkspednlruys
 - next-intl FR/EN - routing [locale]
 - pnpm 12.16.1
-- Vitest + Playwright (Playwright encore sur un exemple)
+- Vitest + Playwright, tests du portail, du catalogue et de la PWA
 
 ## Arborescence cle
 src/
@@ -21,14 +21,14 @@ src/
   i18n/request.ts        # config next-intl, fuseau Africa/Dakar
   lib/
     design/              # tokens + contraste
-    supabase/            # client.ts + server.ts
+    supabase/            # client.ts + server.ts + admin.ts
     i18n/
       routing.ts         # locales: [fr, en]
       format.ts          # dates, heures, nombres, pourcentages
       messages/          # fr.json + en.json
   middleware.ts          # auth Supabase + i18n
   styles/globals.css
-  types/                 # database.ts (placeholder) + index.ts
+  types/                 # database.ts (S04/S05) + index.ts
 
 ## Verified complete
 - S00 : Documentation gouvernance
@@ -48,7 +48,16 @@ src/
   - pgTAP non execute (CLI/Docker absents)
 
 ## In progress
-- S05 : Modele organisation/tenant (criteres a definir)
+- S05 : modele, resolution serveur et tests implementes localement.
+- Validation Supabase locale de la migration et de pgTAP a effectuer.
+
+## Portail public et PWA
+
+- Accueil et catalogue refondus en FR/EN autour d un socle visuel commun.
+- Manifeste, icones d installation et pages generiques hors connexion.
+- Validation de la PWA sur Edge, 9 tests navigateur et 25 tests unitaires.
+- Audits des dependances de production et de developpement sans avis apres les mises a niveau.
+- Rapport d audit et choix techniques dans docs/features/design-system/AUDIT_REFONTE.md.
 
 ## Blocked / waiting
 - SESSION_SECRET dans .env.local (requis au S07)
@@ -62,10 +71,11 @@ src/
 - Conformite CDP Senegal a examiner avant traitement reel
 
 ## Last verification
-- git HEAD : f898552 docs(session): update reprise files for any agent handoff
-- S02 et S03 sont dans le working tree, pas encore commites
-- Verification de cette session : voir NEXT_SESSION.md apres les commandes
+- Base Git : 769beef docs(session): mise a jour etat S04 termine, S05 a definir
+- S05 est dans le working tree.
+- Typecheck, lint, Vitest et build verifies le 2026-12-01.
+- Migration, inverse et 14 assertions SQL verifies avec PostgreSQL embarque (PGlite).
+- Validation pgTAP Supabase en attente de la CLI et de Docker.
 
 ## Next action
-Demarrer S04 - definir les criteres, puis connexion, types et premiere migration
-Lire : AGENTS.md + NEXT_SESSION.md + docs/roadmap/sprints/SPRINT-04.md + docs/architecture/adr/0002-supabase-postgres.md
+Valider S05 sur une pile Supabase locale, puis definir les criteres S06.

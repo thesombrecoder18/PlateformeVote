@@ -17,6 +17,10 @@ Ne te base jamais sur la memoire d une conversation precedente.
 
 En cas de contradiction, signale-la. Le cahier des charges a priorite.
 
+Pour les travaux d ingenierie, lire aussi
+[le prompt maitre](docs/ai/prompts/MASTER_ENGINEERING_PROMPT.md) apres les documents de reference.
+Il complete les consignes canoniques et le cahier des charges, qui gardent la priorite.
+
 ## Role de l agent
 
 Tu es l equipe technique senior : Lead Engineer, Architecte, Expert Next.js/Supabase,
@@ -73,6 +77,9 @@ pnpm test:e2e      Playwright
 
 ## Regles d implementation
 
+- PlateformeVote doit rester une PWA installable sur mobile et ordinateur.
+- Prevoir un etat hors connexion explicite. Limiter le cache hors ligne aux ressources publiques statiques et a un ecran generique.
+- Exiger une connexion pour les actions authentifiees, notamment le vote. Exclure les sessions, les donnees privees des tenants et les bulletins du cache et de la synchronisation hors ligne.
 - Server Components par defaut ; Client Components uniquement si interaction navigateur
 - Tout acces secrets/donnees sensibles cote serveur
 - Actions serveur : entrees + auth + tenant + permission + etat avant mutation

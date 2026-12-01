@@ -1,20 +1,20 @@
 export const colors = {
   white: "#FFFFFF",
   brand: {
-    night: "#14283F",
-    teal: "#176B66",
-    tealHover: "#115650",
+    night: "#172E25",
+    teal: "#245C3F",
+    tealHover: "#17452E",
     accent: "#D49A43",
   },
   surface: {
-    base: "#F5F7F8",
-    border: "#DCE4EA",
+    base: "#F9F7F0",
+    border: "#DCE4D8",
   },
   ink: {
-    muted: "#3E5166",
+    muted: "#456054",
   },
   control: {
-    border: "#6E8498",
+    border: "#6A8073",
   },
   status: {
     danger: "#8E1B1B",
@@ -24,10 +24,10 @@ export const colors = {
     successSurface: "#E7F6EF",
     warning: "#6A4508",
     warningSurface: "#FFF8EB",
-    info: "#176B66",
+    info: "#245C3F",
     infoSurface: "#E5F2F1",
   },
-  focus: "#0C4A46",
+  focus: "#194E34",
 } as const
 
 /** Paires utilisees pour du texte ou un contour de controle. L accent chaud n y figure pas. */

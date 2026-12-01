@@ -1,59 +1,33 @@
-# NEXT_SESSION.md - Reprise pour n importe quel agent IA
+# NEXT_SESSION.md - Reprise de PlateformeVote
 
 ## Prochaine action
-Sprint S05 - Modele organisation/tenant
 
-Definir les criteres dans docs/roadmap/sprints/SPRINT-05.md avant implementation.
-Ne pas commencer les interfaces.
+Terminer la validation S05. Demarrer une pile Supabase locale avec la CLI et Docker, appliquer les migrations sur cette pile, puis lancer les tests SQL.
+
+    supabase start
+    supabase db reset --local
+    supabase test db
+
+Verifier la migration inverse sur une base locale jetable et regenerer les types si necessaire. Une fois les criteres S05 valides, definir les criteres S06 pour les politiques et les tests inter-tenant.
 
 ## Lire dans cet ordre
+
 1. AGENTS.md
 2. STATUS.md
-3. docs/roadmap/sprints/SPRINT-04.md
-4. docs/architecture/adr/0002-supabase-postgres.md
+3. NEXT_SESSION.md
+4. docs/roadmap/SPRINTS.md et docs/roadmap/sprints/SPRINT-05.md
+5. docs/features/tenants/README.md
+6. docs/product/CAHIER_DES_CHARGES_COMPLET.md
+7. docs/architecture/DECISIONS.md et ADR-0003
+8. docs/ai/START_HERE.md
 
-## Repo et etat
-- GitHub : https://github.com/thesombrecoder18/PlateformeVote
-- Branch : main
-- Dernier commit : f898552 docs(session): update reprise files for any agent handoff
-- S02 et S03 sont implementes dans le working tree et ne sont pas encore commites
-- pnpm dev : /fr, /en, /fr/design, /en/design
+## Etat de reprise
 
-## Fichiers source utiles
-src/lib/i18n/format.ts            dates, heures, nombres, pourcentages
-src/lib/i18n/routing.ts           locales fr, en
-src/i18n/request.ts               messages + fuseau Africa/Dakar
-src/lib/supabase/client.ts        client navigateur
-src/lib/supabase/server.ts        client serveur
-src/types/database.ts             placeholder, a remplacer par les types generes
-
-## Variables .env.local (ne pas committer)
-NEXT_PUBLIC_SUPABASE_URL         rempli
-NEXT_PUBLIC_SUPABASE_ANON_KEY    rempli
-SUPABASE_SERVICE_ROLE_KEY        rempli
-SUPABASE_JWT_SECRET              rempli
-GMAIL_CLIENT_ID                  rempli (utilise a S29)
-SESSION_SECRET                   vide - requis au S07
-
-## Commandes avant tout travail
-  pnpm install       si node_modules absent
-  pnpm typecheck     doit passer zero erreur
-  pnpm lint          doit passer zero erreur
-  pnpm test          doit passer
-  pnpm build         doit passer
-
-## Objectif S04
-- Definir les criteres dans SPRINT-04.md avant implementation
-- Connexion Supabase, types generes, premiere migration, tests RLS
-- RLS activee sur toute table exposee
-- SERVICE_ROLE_KEY cote serveur uniquement
-- Aucune donnee electorale reelle
-
-## Conventions
-- Server Components par defaut, use client si interaction
-- Imports via @/ (src/)
-- Pas de any TypeScript sans justification
-- Commits : feat(db): description
-- Aucune mention outil IA dans les commits
-- Sandbox NON_PRODUCTION : pas de donnees reelles
-- Ne pas pousser sur remote sans instruction explicite
+- Base Git : 769beef, branche main. Les modifications S05 sont locales.
+- Schema S05 dans supabase/migrations/20261201000100_create_tenants.sql, inverse homonyme dans supabase/rollbacks.
+- Tests SQL dans supabase/tests/tenants.test.sql.
+- Resolveur dans src/lib/tenants/resolve-context.ts, tests dans tests/unit/tenants.
+- Typecheck, lint, Vitest et build verifies. PGlite a valide la migration, l inverse et les 14 assertions SQL.
+- La suite pgTAP reste a executer sur la pile Supabase locale. La CLI et Docker sont absents de l environnement.
+- Le contexte S05 doit etre suivi par des verifications de session, d appartenance et de permissions quand les routes tenant seront integrees.
+- Les routes publiques ont ete refondues. Voir docs/features/design-system/AUDIT_REFONTE.md et ADR-0008 avant de prolonger le portail ou le service worker.

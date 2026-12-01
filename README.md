@@ -5,8 +5,8 @@ Cible : associations, entreprises, universites, syndicats, clubs et federations.
 
 ## Statut
 
-Phase A - Fondations (Sprint S00 en cours)
-Sandbox uniquement - aucun scrutin reel active
+Phase B - Identite, tenant et controle d acces (S05).
+Le portail et le catalogue sont disponibles en sandbox.
 
 ## Quatre espaces
 
@@ -24,9 +24,9 @@ Sandbox uniquement - aucun scrutin reel active
 
 ## Prerequis
 
-- Node.js >= 18
+- Node.js >= 22.12
 - pnpm >= 8 (installer : npm install -g pnpm)
-- Compte Supabase (gratuit pour dev)
+- Projet Supabase de developpement pour les integrations serveur
 
 ## Installation
 
@@ -36,6 +36,20 @@ Sandbox uniquement - aucun scrutin reel active
   # Remplir les variables dans .env.local
   pnpm dev
 
+Ouvrir http://localhost:3000/fr ou http://localhost:3000/en.
+Le catalogue des composants est disponible sur /fr/design et /en/design.
+
+## Installation PWA et tests
+
+    pnpm build
+    pnpm start
+
+Sur localhost ou HTTPS, utiliser le menu d installation du navigateur.
+Le service worker est active dans le build de production.
+
+    pnpm exec playwright install chromium
+    pnpm test:e2e
+
 ## Documentation
 
 - AGENTS.md : consignes pour agents de developpement
@@ -43,6 +57,7 @@ Sandbox uniquement - aucun scrutin reel active
 - docs/product/CAHIER_DES_CHARGES_COMPLET.md : cahier des charges
 - docs/roadmap/SPRINTS.md : plan des 34 sprints
 - docs/ai/START_HERE.md : guide de demarrage rapide
+- [Audit et refonte](docs/features/design-system/AUDIT_REFONTE.md)
 
 ## Avertissement securite
 

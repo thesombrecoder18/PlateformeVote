@@ -53,14 +53,14 @@
       "percent": "Percentage"
     },
     "swatches": {
-      "night": "Night blue — text and dark surfaces",
-      "teal": "Teal — primary action",
+      "night": "Ink green — text and dark surfaces",
+      "teal": "Forest green — primary action",
       "accent": "Warm accent — decorative. Not for text on a light background.",
       "surface": "Page background",
       "divider": "Decorative divider, not enough on its own for a field",
       "control": "Control border, non-text contrast"
     },
-    "accentOnNight": "Accent is readable only on night blue",
+    "accentOnNight": "Accent is readable only on ink green",
     "buttonsHint": "Touch target of at least 44 px. Keyboard focus is visible.",
     "disabled": "Unavailable",
     "fields": {
@@ -107,5 +107,42 @@
       }
     },
     "navLabel": "Page sections"
+  },
+  "site": {
+    "brandHome": "PlateformeVote, home",
+    "navigation": "Main navigation",
+    "home": "Home",
+    "design": "Components",
+    "language": "Français",
+    "footer": "Demonstration environment"
+  },
+  "portal": {
+    "status": "Demonstration environment",
+    "headline": "Participation takes",
+    "headlineAccent": "shape.",
+    "intro": "Explore a platform designed to organize elections for associations, institutions and community groups.",
+    "explore": "Explore the platform",
+    "components": "View components",
+    "notice": "This demo uses no real elections or electoral data.",
+    "principlesTitle": "Designed for organizations",
+    "installHelp": {
+      "title": "How to install the app",
+      "chromium": "In Chrome or Edge, open the browser menu and choose Install if it is available.",
+      "safari": "On iPhone or iPad, open Safari’s Share menu and choose Add to Home Screen."
+    },
+    "principles": {
+      "organizations": {
+        "title": "A space for each organization",
+        "body": "The platform is designed around separate spaces and permissions for each organization."
+      },
+      "access": {
+        "title": "Access by invitation",
+        "body": "The planned workflow distinguishes organizers, administrators and participants."
+      },
+      "installation": {
+        "title": "An installable app",
+        "body": "Add PlateformeVote to your home screen from a compatible browser."
+      }
+    }
   }
 }

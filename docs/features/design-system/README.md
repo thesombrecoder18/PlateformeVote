@@ -9,7 +9,7 @@ Les quatre experiences (public, electeur, backoffice organisation, backoffice ce
 ## Acteurs et permissions
 Aucun. Pas de donnee metier.
 ## Parcours et workflows
-Page /[locale]/design pour verifier les composants. Accueil lie vers cette page.
+Le portail /[locale] et le catalogue /[locale]/design partagent en-tete, navigation bilingue et pied de page. Le catalogue propose un sommaire et les etats des composants.
 ## Etats et transitions
 Bouton indisponible, champ en erreur, alertes info/succes/avertissement/danger, tableau vide, dialogue ouvert ou ferme.
 ## Regles metier
@@ -26,9 +26,9 @@ Sans objet.
 FR et EN. Voir ADR-0005.
 ## UI/UX et responsive
 WCAG 2.2 AA comme cible de conception, sans certification.
-Palette de travail : bleu nuit #14283F, vert petrole #176B66, fond #F5F7F8, bordure decorative #DCE4EA, bordure de controle #6E8498, accent chaud #D49A43.
-L accent chaud est decoratif. Il n est lisible que sur le bleu nuit. Il ne sert pas de texte sur fond clair.
-Typographie Inter. Espacements et rayons : echelle Tailwind. Ombre unique et legere sur le dialogue.
+Palette : encre #172E25, vert foret #245C3F, papier #F9F7F0, bordure decorative #DCE4D8, bordure de controle #6A8073, accent chaud #D49A43.
+L accent chaud est reserve aux decorations et a l exemple sur le fond encre.
+Titres editoriaux Georgia, texte et controles en police systeme. Espacements et rayons : echelle Tailwind.
 Liens soulignes, cibles tactiles d au moins 44 px, focus visible, mouvement reduit si prefers-reduced-motion.
 Tableau : table a partir de md, cartes en dessous.
 ## Tests attendus
@@ -38,4 +38,4 @@ Voir docs/roadmap/sprints/SPRINT-02.md.
 ## Dependances et ADR
 ADR-0001, ADR-0005. Aucun ADR de palette : la palette reste exploratoire.
 ## Questions ouvertes
-La palette finale reste a figer avant une identite de marque publique.
+Voir [audit et refonte](AUDIT_REFONTE.md) pour la recherche de references et les preuves de validation.

@@ -3,18 +3,18 @@
 @tailwind utilities;
 
 :root {
-  --color-brand-night: #14283F;
-  --color-brand-teal: #176B66;
-  --color-brand-teal-hover: #115650;
+  --color-brand-night: #172E25;
+  --color-brand-teal: #245C3F;
+  --color-brand-teal-hover: #17452E;
   --color-accent: #D49A43;
-  --color-surface-base: #F5F7F8;
-  --color-surface-border: #DCE4EA;
-  --color-ink-muted: #3E5166;
-  --color-control-border: #6E8498;
+  --color-surface-base: #F9F7F0;
+  --color-surface-border: #DCE4D8;
+  --color-ink-muted: #456054;
+  --color-control-border: #6A8073;
   --color-status-danger: #8E1B1B;
   --color-status-success: #0E5C42;
   --color-status-warning: #6A4508;
-  --color-focus: #0C4A46;
+  --color-focus: #194E34;
 }
 
 body {

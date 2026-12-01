@@ -1,11 +1,13 @@
-import { getTranslations } from "next-intl/server"
-import { Alert } from "@/components/ui/alert"
+import { getTranslations } from 'next-intl/server'
+import { cn } from '@/lib/cn'
 
-export async function SandboxBanner() {
-  const t = await getTranslations("app")
+export async function SandboxBanner({ className }: { className?: string }) {
+  const t = await getTranslations('portal')
+
   return (
-    <Alert variant="warning" title={t("sandbox")}>
-      {t("sandboxDetail")}
-    </Alert>
+    <p className={cn('portal-status', className)}>
+      <span aria-hidden="true" />
+      {t('status')}
+    </p>
   )
 }
