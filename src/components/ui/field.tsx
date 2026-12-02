@@ -1,10 +1,10 @@
-import type { ComponentProps } from "react"
+import type { ComponentProps, ReactNode } from "react"
 import { FieldError, FieldHint, Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
 type FieldProps = {
   id: string
-  label: string
+  label: ReactNode
   hint?: string
   error?: string
 } & Omit<ComponentProps<"input">, "id" | "aria-invalid" | "aria-describedby">

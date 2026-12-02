@@ -27,12 +27,14 @@ function Workspace({
   locale,
   organization,
   signedIn,
+  loginScreen,
   t,
   children,
 }: {
   locale: Locale
   organization?: string
   signedIn?: boolean
+  loginScreen?: boolean
   t: Translate
   children: ReactNode
 }) {
@@ -52,7 +54,11 @@ function Workspace({
           </form>
         )}
       </header>
-      <main id="content" tabIndex={-1} className="bo-main">
+      <main
+        id="content"
+        tabIndex={-1}
+        className={loginScreen ? 'bo-main bo-main-login' : 'bo-main'}
+      >
         {organization && (
           <div className="bo-context">
             <span>{organization}</span>
@@ -92,21 +98,40 @@ export default async function BackofficePage({ params, searchParams }: PageProps
   if (session.state === 'signed-out') {
     if (slug !== 'connexion' || item) redirect(login)
     return (
-      <Workspace locale={locale} t={t}>
-        <div className="bo-login">
-          <h1>{t('loginTitle')}</h1>
-          <p>{t('loginBody')}</p>
-          <LoginForm
-            action={signIn.bind(null, locale)}
-            labels={{
-              email: t('email'),
-              password: t('password'),
-              submit: t('signIn'),
-              pending: t('signingIn'),
-              credentials: t('credentials'),
-              unavailable: t('retryBody'),
-            }}
-          />
+      <Workspace locale={locale} t={t} loginScreen>
+        <div className="bo-login-layout">
+          <div className="bo-login bo-login-access">
+            <h1>{t('loginTitle')}</h1>
+            <p>{t('loginBody')}</p>
+            <LoginForm
+              action={signIn.bind(null, locale)}
+              labels={{
+                email: t('email'),
+                password: t('password'),
+                showPassword: t('showPassword'),
+                hidePassword: t('hidePassword'),
+                submit: t('signIn'),
+                pending: t('signingIn'),
+                credentials: t('credentials'),
+                unavailable: t('retryBody'),
+              }}
+            />
+            <div className="bo-login-help">
+              <p>{t('loginHelp')}</p>
+              <Link href={`/${locale}#aide`} className="bo-text">
+                {t('loginHelpLink')}
+              </Link>
+            </div>
+          </div>
+          <div className="bo-login-image" aria-hidden="true">
+            <Image
+              src="/images/participation.webp"
+              alt=""
+              fill
+              priority
+              sizes="(min-width: 860px) 46vw, 1px"
+            />
+          </div>
         </div>
       </Workspace>
     )

@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useState } from 'react'
 import type { Route } from 'next'
 import Link, { useLinkStatus } from 'next/link'
+import { Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react'
 import { Button, buttonClassName } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
 import type { DraftState, LoginState } from '@/lib/backoffice/form-state'
@@ -25,13 +26,21 @@ export function LoginForm({
 }: {
   action: FormAction<LoginState>
   labels: Record<
-    'email' | 'password' | 'submit' | 'pending' | 'credentials' | 'unavailable',
+    | 'email'
+    | 'password'
+    | 'showPassword'
+    | 'hidePassword'
+    | 'submit'
+    | 'pending'
+    | 'credentials'
+    | 'unavailable',
     string
   >
 }) {
   const [state, submit, pending] = useActionState(action, {})
+  const [visible, setVisible] = useState(false)
   return (
-    <form action={submit} className="bo-form">
+    <form action={submit} className="bo-form bo-login-form">
       {state.error && (
         <p role="alert" className="bo-error">
           {labels[state.error]}
@@ -44,17 +53,39 @@ export function LoginForm({
         autoComplete="username"
         required
         maxLength={254}
-        label={labels.email}
+        label={
+          <span className="inline-flex items-center gap-2">
+            {labels.email}
+            <Mail size={16} className="text-brand-teal" aria-hidden="true" />
+          </span>
+        }
       />
-      <Field
-        id="password"
-        name="password"
-        type="password"
-        autoComplete="current-password"
-        required
-        maxLength={256}
-        label={labels.password}
-      />
+      <div className="bo-login-password">
+        <Field
+          id="password"
+          name="password"
+          type={visible ? 'text' : 'password'}
+          autoComplete="current-password"
+          required
+          maxLength={256}
+          label={
+            <span className="inline-flex items-center gap-2">
+              {labels.password}
+              <LockKeyhole size={16} className="text-brand-teal" aria-hidden="true" />
+            </span>
+          }
+          className="pe-14"
+        />
+        <button
+          type="button"
+          aria-controls="password"
+          aria-label={visible ? labels.hidePassword : labels.showPassword}
+          className="bo-login-toggle"
+          onClick={() => setVisible((previous) => !previous)}
+        >
+          {visible ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
+        </button>
+      </div>
       <div className="bo-actions">
         <Button type="submit" disabled={pending}>
           {pending ? labels.pending : labels.submit}
