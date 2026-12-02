@@ -5,7 +5,7 @@ Reference pour toute migration a partir de S04. La migration versionnee reste la
 ## Fichiers
 
 - Migration : `supabase/migrations/YYYYMMDDHHMMSS_verbe_objet.sql`
-- Inverse : `supabase/rollbacks/` avec le meme nom de fichier
+- Le schema actuel est consolide dans `supabase/migrations/20261202000200_initial_schema.sql`. Les anciens fichiers et inverses restent consultables dans l historique Git.
 - Tests : `supabase/tests/*.sql` (pgTAP), lances par `supabase test db`
 - Donnees de demonstration : uniquement synthetiques, jamais de donnees electorales reelles
 

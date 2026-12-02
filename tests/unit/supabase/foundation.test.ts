@@ -62,7 +62,7 @@ describe("supabase client boundary", () => {
 })
 
 describe("platform settings migration", () => {
-  const migration = read("supabase/migrations/20261108194600_create_platform_settings.sql")
+  const migration = read("supabase/migrations/20261202000200_initial_schema.sql")
   const types = read("src/types/database.ts")
 
   it("locks the table with forced RLS and one deny policy per operation", () => {

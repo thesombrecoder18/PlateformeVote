@@ -2,7 +2,7 @@
 
 ## Prochaine action
 
-Valider le backoffice des brouillons sur la pile locale Supabase en suivant docs/features/elections/BACKOFFICE_SANDBOX.md. Les 11 assertions d isolation et de persistance SQL passent sous PostgreSQL embarque.
+Valider le backoffice des brouillons sur la pile locale Supabase en suivant docs/features/elections/README.md. Les 11 assertions d isolation et de persistance SQL passent sous PostgreSQL embarque.
 
 Terminer la validation S05. Demarrer une pile Supabase locale avec la CLI et Docker, appliquer les migrations sur cette pile, puis lancer les tests SQL.
 
@@ -10,7 +10,7 @@ Terminer la validation S05. Demarrer une pile Supabase locale avec la CLI et Doc
     supabase db reset --local
     supabase test db
 
-Verifier la migration inverse sur une base locale jetable et regenerer les types si necessaire. Une fois les criteres S05 valides, definir les criteres S06 pour les politiques et les tests inter-tenant.
+Verifier la migration consolidee sur une base locale et regenerer les types si necessaire. Une fois les criteres S05 valides, definir les criteres S06 pour les politiques et les tests inter-tenant.
 
 ## Lire dans cet ordre
 
@@ -26,7 +26,7 @@ Verifier la migration inverse sur une base locale jetable et regenerer les types
 ## Etat de reprise
 
 - Base Git : e505ad3, branche main. Le modele S05 est versionne.
-- Schema S05 dans supabase/migrations/20261201000100_create_tenants.sql, inverse homonyme dans supabase/rollbacks.
+- Schema complet dans supabase/migrations/20261202000200_initial_schema.sql.
 - Tests SQL dans supabase/tests/tenants.test.sql.
 - Resolveur dans src/lib/tenants/resolve-context.ts, tests dans tests/unit/tenants.
 - Typecheck, lint, Vitest et build verifies. PGlite a valide la migration, l inverse et les 14 assertions SQL.

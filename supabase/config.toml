@@ -8,6 +8,9 @@ port = 54321
 port = 54322
 major_version = 15
 
+[db.seed]
+enabled = false
+
 [studio]
 port = 54323
 
