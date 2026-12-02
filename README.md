@@ -39,6 +39,8 @@ Le portail et le catalogue sont disponibles en sandbox.
 Ouvrir http://localhost:3000/fr ou http://localhost:3000/en.
 Le catalogue des composants est disponible en developpement sur /fr/design et /en/design.
 
+`pnpm preview` reconstruit et lance l apercu local sur http://127.0.0.1:3101/fr. Son build est isole des builds utilises par le serveur de developpement et les tests.
+
 ## Installation PWA et tests
 
     pnpm build
@@ -59,7 +61,8 @@ Le service worker est active dans le build de production.
 - docs/ai/START_HERE.md : guide de demarrage rapide
 - [Audit et refonte](docs/features/design-system/AUDIT_REFONTE.md)
 - [Cartographie et parcours](docs/product/CARTOGRAPHIE_PARCOURS.md)
-- [Backoffice des scrutins et comptes sandbox](docs/features/elections/BACKOFFICE_SANDBOX.md)
+- [Backoffice des scrutins et comptes sandbox](docs/features/elections/README.md)
+- [Migration SQL unique de Supabase](supabase/migrations/20261202000200_initial_schema.sql)
 
 ## Avertissement securite
 

@@ -4,6 +4,7 @@ import createNextIntlPlugin from 'next-intl/plugin'
 const withNextIntl = createNextIntlPlugin()
 
 const config: NextConfig = {
+  distDir: process.env.PLATEFORMEVOTE_PREVIEW === '1' ? '.next-preview' : '.next',
   typedRoutes: true,
   // Keep the install manifest in the document head for browser discovery.
   htmlLimitedBots: /.*/,
