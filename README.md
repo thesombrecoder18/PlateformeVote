@@ -37,7 +37,7 @@ Le portail et le catalogue sont disponibles en sandbox.
   pnpm dev
 
 Ouvrir http://localhost:3000/fr ou http://localhost:3000/en.
-Le catalogue des composants est disponible sur /fr/design et /en/design.
+Le catalogue des composants est disponible en developpement sur /fr/design et /en/design.
 
 ## Installation PWA et tests
 
@@ -58,6 +58,8 @@ Le service worker est active dans le build de production.
 - docs/roadmap/SPRINTS.md : plan des 34 sprints
 - docs/ai/START_HERE.md : guide de demarrage rapide
 - [Audit et refonte](docs/features/design-system/AUDIT_REFONTE.md)
+- [Cartographie et parcours](docs/product/CARTOGRAPHIE_PARCOURS.md)
+- [Backoffice des scrutins et comptes sandbox](docs/features/elections/BACKOFFICE_SANDBOX.md)
 
 ## Avertissement securite
 

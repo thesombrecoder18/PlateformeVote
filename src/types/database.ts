@@ -7,6 +7,57 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      organization_memberships: {
+        Row: {
+          tenant_id: string
+          user_id: string
+          role: 'organization_admin' | 'election_manager'
+        }
+        Insert: {
+          tenant_id: string
+          user_id: string
+          role: 'organization_admin' | 'election_manager'
+        }
+        Update: {
+          tenant_id?: string
+          user_id?: string
+          role?: 'organization_admin' | 'election_manager'
+        }
+        Relationships: []
+      }
+      elections: {
+        Row: {
+          id: string
+          tenant_id: string
+          title: string
+          starts_on: string | null
+          ends_on: string | null
+          status: 'draft'
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          tenant_id: string
+          title: string
+          starts_on?: string | null
+          ends_on?: string | null
+          status?: 'draft'
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          tenant_id?: string
+          title?: string
+          starts_on?: string | null
+          ends_on?: string | null
+          status?: 'draft'
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       organizations: {
         Row: {
           tenant_id: string

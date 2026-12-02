@@ -101,9 +101,18 @@
         "usage": "Usage"
       },
       "rows": {
-        "loading": { "state": "Chargement", "usage": "Action en cours" },
-        "empty": { "state": "Vide", "usage": "Aucun élément" },
-        "error": { "state": "Erreur", "usage": "Échec récupérable" }
+        "loading": {
+          "state": "Chargement",
+          "usage": "Action en cours"
+        },
+        "empty": {
+          "state": "Vide",
+          "usage": "Aucun élément"
+        },
+        "error": {
+          "state": "Erreur",
+          "usage": "Échec récupérable"
+        }
       }
     },
     "navLabel": "Sections de la page"
@@ -111,38 +120,111 @@
   "site": {
     "brandHome": "PlateformeVote, accueil",
     "navigation": "Navigation principale",
-    "home": "Accueil",
-    "design": "Composants",
     "language": "English",
-    "footer": "Espace de démonstration"
+    "organize": "Organiser",
+    "participate": "Participer",
+    "help": "Aide"
   },
   "portal": {
-    "status": "Environnement de démonstration",
-    "headline": "La participation prend",
-    "headlineAccent": "forme.",
-    "intro": "Découvrez une plateforme conçue pour organiser les scrutins de vos associations, établissements et collectifs.",
-    "explore": "Découvrir la plateforme",
-    "components": "Voir les composants",
-    "notice": "Aucun scrutin réel et aucune donnée électorale réelle dans cette démo.",
-    "principlesTitle": "Conçue pour les organisations",
-    "installHelp": {
-      "title": "Comment installer l’application",
-      "chromium": "Dans Chrome ou Edge, ouvrez le menu du navigateur et choisissez l’option Installer si elle est proposée.",
-      "safari": "Sur iPhone ou iPad, ouvrez le menu Partager de Safari, puis choisissez Sur l’écran d’accueil."
-    },
-    "principles": {
-      "organizations": {
-        "title": "Un espace par organisation",
-        "body": "Le modèle prévoit un espace et des droits d’accès propres à chaque organisation."
+    "headline": "Vote en ligne pour les organisations",
+    "intro": "Pour les associations et les établissements qui organisent des élections. Les électeurs accèdent à leur scrutin sur invitation.",
+    "organizerAction": "Organiser un scrutin",
+    "voterAction": "J’ai une invitation",
+    "notice": "Version de démonstration. Les demandes d’espace et le vote sont indisponibles.",
+    "organizerTitle": "Organiser un scrutin",
+    "steps": {
+      "request": {
+        "title": "Demander un espace",
+        "body": "Un représentant soumet un dossier. La plateforme vérifie l’organisation avant d’approuver et d’activer son espace."
       },
-      "access": {
-        "title": "Accès sur invitation",
-        "body": "Le parcours prévu distingue les rôles d’organisation, de gestion et de participation."
+      "prepare": {
+        "title": "Préparer le scrutin",
+        "body": "L’équipe habilitée renseigne le calendrier, les règles et les candidatures, puis fait vérifier la liste électorale."
+      },
+      "participate": {
+        "title": "Inviter les électeurs",
+        "body": "Les personnes éligibles reçoivent une invitation individuelle. Les résultats sont consultables une fois publiés, selon les règles du scrutin."
+      }
+    },
+    "voterTitle": "Participer sur invitation",
+    "voterIntro": "À l’ouverture du service, votre invitation vous orientera directement vers le scrutin correspondant. Gardez ce lien personnel et vérifiez le nom de l’organisation ainsi que les dates du scrutin.",
+    "voterHelpTitle": "Votre invitation est introuvable ou expirée ?",
+    "voterHelp": "Vérifiez vos courriers indésirables, puis contactez votre organisation par son canal habituel. Elle pourra vérifier votre éligibilité et, si nécessaire, renouveler votre accès.",
+    "voterSupportLink": "Consulter les questions fréquentes",
+    "helpTitle": "Aide et questions fréquentes",
+    "faq": {
+      "invitation": {
+        "title": "Faut-il créer un compte pour participer ?",
+        "body": "Le service prévoit des comptes créés sur invitation. Votre organisation vous indique la démarche correspondant à votre scrutin."
+      },
+      "request": {
+        "title": "Quand puis-je demander un espace ?",
+        "body": "La demande d’espace ouvrira avec le parcours de vérification des organisations. Cette page explique les étapes et ne collecte aucun dossier."
+      },
+      "results": {
+        "title": "Où trouver les résultats ?",
+        "body": "Après validation et publication, les résultats sont accessibles selon la visibilité définie pour chaque scrutin. Votre organisation vous indiquera où les consulter."
+      },
+      "security": {
+        "title": "Que couvre la démonstration ?",
+        "body": "Elle présente le portail et ses parcours prévus. Les scrutins réels restent conditionnés à la validation du protocole de vote et à un audit indépendant."
       },
       "installation": {
-        "title": "Une application installable",
-        "body": "Ajoutez PlateformeVote à votre écran d’accueil depuis un navigateur compatible."
+        "title": "Comment installer l’application ?",
+        "body": "Dans Chrome ou Edge, ouvrez le menu du navigateur et choisissez l’option Installer si elle est proposée.",
+        "safari": "Sur iPhone ou iPad, dans Safari, choisissez Partager, puis Sur l’écran d’accueil."
       }
+    },
+    "missing": {
+      "title": "Page introuvable",
+      "body": "Le lien est peut-être ancien ou incomplet. Retrouvez les informations utiles depuis l’accueil.",
+      "home": "Revenir à l’accueil"
     }
+  },
+  "backoffice": {
+    "signOut": "Se déconnecter",
+    "workspaces": "Organisations",
+    "unavailableTitle": "Backoffice de démonstration",
+    "unavailableBody": "Ce parcours est accessible sur la pile Supabase locale une fois le sandbox configuré.",
+    "retryBody": "Le service est momentanément indisponible. Réessayez dans quelques instants.",
+    "home": "Revenir au portail",
+    "loginTitle": "Connexion au backoffice",
+    "loginBody": "Connectez-vous avec un compte de gestionnaire du sandbox.",
+    "email": "Adresse e-mail",
+    "password": "Mot de passe",
+    "signIn": "Se connecter",
+    "signingIn": "Connexion en cours…",
+    "credentials": "Vérifiez votre adresse e-mail et votre mot de passe.",
+    "noMembership": "Votre compte n’a pas accès à cet espace.",
+    "elections": "Scrutins",
+    "listIntro": "Retrouvez et mettez à jour les brouillons de votre organisation.",
+    "create": "Créer un scrutin",
+    "draft": "Brouillon",
+    "noDates": "Dates à définir",
+    "lastUpdated": "Modifié le {date}",
+    "emptyTitle": "Aucun scrutin pour le moment",
+    "emptyBody": "Commencez par un titre. Vous pourrez ajouter les dates prévues plus tard.",
+    "noPage": "Aucun scrutin sur cette page",
+    "pagination": "Pages de scrutins",
+    "previous": "Précédente",
+    "next": "Suivante",
+    "backToElections": "Retour aux scrutins",
+    "createIntro": "Le titre suffit pour enregistrer le brouillon. Les dates prévues sont facultatives.",
+    "editIntro": "Modifiez les premières informations du scrutin.",
+    "details": "Informations du scrutin",
+    "nextSteps": "État du scrutin",
+    "draftOnly": "Ce brouillon peut être modifié. La mise en ligne du scrutin est réservée à une étape ultérieure.",
+    "saved": "Brouillon enregistré.",
+    "titleField": "Titre du scrutin",
+    "starts": "Date de début prévue",
+    "ends": "Date de fin prévue",
+    "save": "Enregistrer le brouillon",
+    "saving": "Enregistrement…",
+    "unsaved": "Quitter le formulaire sans enregistrer vos modifications ?",
+    "reload": "Revenir à la liste.",
+    "requiredTitle": "Saisissez un titre de 1 à 160 caractères.",
+    "invalidDate": "Saisissez une date valide.",
+    "invalidOrder": "La date de fin doit être égale ou postérieure à la date de début.",
+    "conflict": "Le brouillon a changé ou n’est plus accessible. Rouvrez-le depuis la liste."
   }
 }

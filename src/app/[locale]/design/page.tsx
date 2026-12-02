@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
 import { SiteFooter, SiteHeader } from '@/components/site-shell'
 import { SandboxBanner } from '@/components/sandbox-banner'
 import { getLocale, getTranslations } from 'next-intl/server'
@@ -49,11 +50,13 @@ function readRows(value: unknown): DesignRow[] {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
+  if (process.env.NODE_ENV !== 'development') return {}
   const t = await getTranslations('design')
   return { title: t('title'), description: t('intro') }
 }
 
 export default async function DesignPage() {
+  if (process.env.NODE_ENV !== 'development') notFound()
   const t = await getTranslations('design')
 
   const common = await getTranslations('common')

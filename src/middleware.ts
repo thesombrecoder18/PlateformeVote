@@ -4,11 +4,14 @@ import type { NextRequest } from "next/server"
 import createMiddleware from "next-intl/middleware"
 import { routing } from "@/lib/i18n/routing"
 import { readPublicSupabaseEnv } from "@/lib/supabase/env"
+import { isBackofficeSandboxEnabled } from "@/lib/backoffice/config"
 import type { Database } from "@/types/database"
 
 const handleI18n = createMiddleware(routing)
 
 export async function middleware(request: NextRequest) {
+  const isBackoffice = /^\/(?:fr\/|en\/)?backoffice(?:\/|$)/.test(request.nextUrl.pathname)
+  if (isBackoffice && !isBackofficeSandboxEnabled()) return handleI18n(request)
   if (/^\/(?:fr|en)(?:\/design)?\/?$/.test(request.nextUrl.pathname) || request.nextUrl.pathname === "/") {
     return handleI18n(request)
   }
@@ -29,7 +32,9 @@ export async function middleware(request: NextRequest) {
         },
         setAll(cookiesToSet, headers) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
-          pendingCookies.push(...cookiesToSet)
+          pendingCookies.push(...cookiesToSet.map((cookie) => isBackoffice
+            ? { ...cookie, options: { ...cookie.options, httpOnly: true } }
+            : cookie))
           Object.entries(headers).forEach(([name, value]) => sessionHeaders.set(name, value))
         },
       },

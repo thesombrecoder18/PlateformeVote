@@ -9,7 +9,7 @@ Les quatre experiences (public, electeur, backoffice organisation, backoffice ce
 ## Acteurs et permissions
 Aucun. Pas de donnee metier.
 ## Parcours et workflows
-Le portail /[locale] et le catalogue /[locale]/design partagent en-tete, navigation bilingue et pied de page. Le catalogue propose un sommaire et les etats des composants.
+Le portail /[locale] utilise l en-tete et la navigation bilingues. Le catalogue /[locale]/design est accessible avec pnpm dev. Il propose un sommaire et les etats des composants. Les builds de production repondent 404 sur cette route.
 ## Etats et transitions
 Bouton indisponible, champ en erreur, alertes info/succes/avertissement/danger, tableau vide, dialogue ouvert ou ferme.
 ## Regles metier
@@ -29,6 +29,8 @@ WCAG 2.2 AA comme cible de conception, sans certification.
 Palette : encre #172E25, vert foret #245C3F, papier #F9F7F0, bordure decorative #DCE4D8, bordure de controle #6A8073, accent chaud #D49A43.
 L accent chaud est reserve aux decorations et a l exemple sur le fond encre.
 Titres editoriaux Georgia, texte et controles en police systeme. Espacements et rayons : echelle Tailwind.
+Sur le portail, le contexte de demonstration apparait en texte courant sous les actions principales. Les etapes utilisent une liste ordonnee avec des filets et la navigation utilise des libelles directs.
+Le logo de base associe un bulletin coche a une urne. Le meme signe creme sur vert foret s utilise dans l en-tete, le favicon et les icones PWA, avec une version adaptee au recadrage.
 Liens soulignes, cibles tactiles d au moins 44 px, focus visible, mouvement reduit si prefers-reduced-motion.
 Tableau : table a partir de md, cartes en dessous.
 ## Tests attendus

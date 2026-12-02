@@ -3,7 +3,7 @@ import { cookies } from "next/headers"
 import type { Database } from "@/types/database"
 import { requirePublicSupabaseEnv } from "@/lib/supabase/env"
 
-export async function createServerSupabaseClient() {
+export async function createServerSupabaseClient({ httpOnly = false }: { httpOnly?: boolean } = {}) {
   const { url, anonKey } = requirePublicSupabaseEnv()
   const cookieStore = await cookies()
 
@@ -14,7 +14,9 @@ export async function createServerSupabaseClient() {
       },
       setAll(cookiesToSet) {
         try {
-          cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options))
+          cookiesToSet.forEach(({ name, value, options }) =>
+            cookieStore.set(name, value, httpOnly ? { ...options, httpOnly: true } : options),
+          )
         } catch {
           // Un Server Component ne peut pas ecrire les cookies. Le middleware s en charge.
         }

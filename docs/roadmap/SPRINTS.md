@@ -28,7 +28,7 @@ Chaque sprint depend des precedents. Les sujets de securite electorale peuvent n
 
 | Sprint | Titre | Statut | Depend de |
 |--------|-------|--------|-----------|
-| S11 | Portail public | NOT STARTED | S03 |
+| S11 | Portail public | PARTIAL | S03 |
 | S12 | Demande d espace | NOT STARTED | S11 |
 | S13 | Verification et decision | NOT STARTED | S10 |
 | S14 | Provisionnement idempotent | NOT STARTED | S13 |

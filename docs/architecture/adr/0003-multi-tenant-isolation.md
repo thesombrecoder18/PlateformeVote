@@ -29,3 +29,7 @@ RLS PostgreSQL, grants/revokes explicites, et tests inter-tenant.
 - Le resolveur serveur accepte un nom d hote fourni par l integration serveur et exige une association verifiee avec une organisation active. Le mode demonstration prend un slug configure cote serveur en environnement development.
 - Le resolveur retourne le contexte. Les routes protegees doivent ensuite verifier la session, l appartenance et les permissions.
 - Les tables ont la RLS forcee et l acces serveur privilegie. S06 definit les acces par membre et leurs tests inter-tenant.
+
+## Tranche sandbox des brouillons
+
+Les adhesions relient un utilisateur Supabase a une organisation. Les organisations actives sont visibles aux seuls membres, par une policy RLS. Les operations sur les scrutins utilisent cette meme visibilite et la session utilisateur. Les grants limitent les colonnes modifiables aux champs du brouillon. Le service role est reserve a l initialisation des comptes locaux.

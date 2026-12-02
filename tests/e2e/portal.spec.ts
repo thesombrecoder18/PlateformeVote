@@ -4,53 +4,79 @@ import { once } from 'node:events'
 import { createServer, request as sendRequest } from 'node:http'
 
 for (const locale of ['fr', 'en'] as const) {
-  test(`public portal and catalogue in ${locale}`, async ({ page }) => {
+  test('public journeys in ' + locale, async ({ page }) => {
     const french = locale === 'fr'
-    await page.goto(`/${locale}`)
+    await page.goto('/' + locale)
     await expect(page.locator('html')).toHaveAttribute('lang', locale)
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
-      french ? 'La participation' : 'Participation takes',
+      french ? 'Vote en ligne pour les organisations' : 'Online voting for organizations',
     )
-    await expect.poll(() => page.locator('.portal-visual img').evaluate((image) =>
-      (image as HTMLImageElement).naturalWidth,
-    )).toBeGreaterThan(0)
-
+    await expect
+      .poll(() =>
+        page
+          .locator('.portal-visual img')
+          .evaluate((image) => (image as HTMLImageElement).naturalWidth),
+      )
+      .toBeGreaterThan(0)
     await page.keyboard.press('Tab')
-    const skipLink = page.getByRole('link', {
-      name: french ? 'Aller au contenu' : 'Skip to content',
-    })
-    await expect(skipLink).toBeFocused()
+    const skip = page.getByRole('link', { name: french ? 'Aller au contenu' : 'Skip to content' })
+    await expect(skip).toBeFocused()
     await page.keyboard.press('Enter')
     await expect(page.getByRole('main')).toBeFocused()
 
-    const install = page
-      .locator('summary')
-      .filter({ hasText: french ? 'Comment installer' : 'How to install' })
-    await install.click()
-    await expect(install.locator('..')).toHaveAttribute('open', '')
-
     await page
-      .getByRole('link', { name: french ? 'Voir les composants' : 'View components' })
+      .getByRole('link', {
+        name: french
+          ? 'Organiser un scrutin'
+          : 'Organize an election',
+      })
       .click()
-    await expect(page).toHaveURL(new RegExp(`/${locale}/design$`))
-    const trigger = page.getByRole('button', {
-      name: french ? 'Ouvrir le dialogue' : 'Open dialog',
-    })
-    await trigger.click()
-    await expect(page.getByRole('dialog')).toBeVisible()
-    await page.keyboard.press('Escape')
-    await expect(page.getByRole('dialog')).toBeHidden()
-    await expect(trigger).toBeFocused()
+    await expect(page).toHaveURL(/#organiser$/)
+    await expect(page.locator('#organiser ol li')).toHaveCount(3)
+    await page
+      .getByRole('link', { name: french ? 'J’ai une invitation' : 'I have an invitation' })
+      .click()
+    await expect(page).toHaveURL(/#participer$/)
+    await page
+      .getByRole('link', {
+        name: french ? 'Consulter les questions fréquentes' : 'Read frequently asked questions',
+      })
+      .click()
+    await expect(page).toHaveURL(/#aide$/)
 
+    for (const summary of [
+      french ? 'Quand puis-je demander un espace ?' : 'When can I request a workspace?',
+      french ? 'Comment installer l’application ?' : 'How do I install the app?',
+    ]) {
+      const item = page.getByText(summary, { exact: true })
+      await item.click()
+      await expect(item.locator('..')).toHaveAttribute('open', '')
+    }
+
+    await expect(page.locator('a[href$="/design"]')).toHaveCount(0)
     await page.getByRole('link', { name: french ? 'English' : 'Français' }).click()
-    await expect(page).toHaveURL(new RegExp(`/${french ? 'en' : 'fr'}/design$`))
+    await expect(page).toHaveURL(french ? /\/en$/ : /\/fr$/)
+  })
+
+  test('localized missing routes and private catalogue in ' + locale, async ({ page }) => {
+    const french = locale === 'fr'
+    for (const path of ['/design', '/unknown-page']) {
+      const response = await page.goto('/' + locale + path)
+      expect(response?.status()).toBe(404)
+      await expect(page.locator('html')).toHaveAttribute('lang', locale)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+        french ? 'Page introuvable' : 'Page not found',
+      )
+    }
+    await page.getByRole('link', { name: french ? 'Revenir à l’accueil' : 'Back to home' }).click()
+    await expect(page).toHaveURL(french ? /\/fr$/ : /\/en$/)
   })
 }
 
 for (const width of [320, 390, 768, 1024, 1440]) {
   test(`public routes fit viewport at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 850 })
-    for (const path of ['/fr', '/en', '/fr/design', '/en/design']) {
+    for (const path of ['/fr', '/en', '/fr/unknown-page', '/en/unknown-page']) {
       await page.goto(path)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
@@ -134,21 +160,21 @@ test('PWA manifest and offline fallback cache only public fallback documents', a
     originUnavailable = true
     await page.goto(`${base}/fr`)
     await expect(page.getByRole('heading', { name: 'Vous êtes hors connexion' })).toBeVisible()
-    await page.goto(`${base}/en/design`)
+    await page.goto(`${base}/en`)
     await expect(page.getByRole('heading', { name: 'You’re offline' })).toBeVisible()
     originUnavailable = false
     await page.getByRole('link', { name: 'Back to home' }).click()
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Participation takes')
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Online voting for organizations')
   } finally {
     bridge.close()
     bridge.closeAllConnections()
   }
 })
 
-test('public portal and component catalogue pass automated accessibility checks', async ({
+test('public portal and localized 404 pages pass automated accessibility checks', async ({
   page,
 }) => {
-  for (const path of ['/fr', '/en', '/fr/design', '/en/design']) {
+  for (const path of ['/fr', '/en', '/fr/unknown-page', '/en/unknown-page']) {
     await page.goto(path)
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

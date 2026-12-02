@@ -1,5 +1,5 @@
 # Project Status
-Updated: 2026-12-01
+Updated: 2026-12-02
 Repo: https://github.com/thesombrecoder18/PlateformeVote
 Current phase: Phase B - Identite, tenant, controle d acces
 Current sprint: S05 - Modele organisation/tenant
@@ -50,12 +50,14 @@ src/
 ## In progress
 - S05 : modele, resolution serveur et tests implementes localement.
 - Validation Supabase locale de la migration et de pgTAP a effectuer.
+- Backoffice des brouillons et isolation SQL implementes pour le sandbox local. Connexion et parcours navigateur authentifie a valider sur la pile Supabase.
 
 ## Portail public et PWA
 
-- Accueil et catalogue refondus en FR/EN autour d un socle visuel commun.
+- Accueil FR/EN oriente vers les parcours organisation et invitation, FAQ et page introuvable localisee.
+- Catalogue de composants reserve au developpement. Voir docs/product/CARTOGRAPHIE_PARCOURS.md.
 - Manifeste, icones d installation et pages generiques hors connexion.
-- Validation de la PWA sur Edge, 9 tests navigateur et 25 tests unitaires.
+- Validation du portail et de la PWA sur Edge, 11 tests navigateur et 25 tests unitaires.
 - Audits des dependances de production et de developpement sans avis apres les mises a niveau.
 - Rapport d audit et choix techniques dans docs/features/design-system/AUDIT_REFONTE.md.
 
@@ -71,8 +73,8 @@ src/
 - Conformite CDP Senegal a examiner avant traitement reel
 
 ## Last verification
-- Base Git : 769beef docs(session): mise a jour etat S04 termine, S05 a definir
-- S05 est dans le working tree.
+- Base Git : e505ad3 feat(portail): refondre le portail et activer la PWA
+- Le modele S05 est versionne. La validation sur la pile Supabase reste ouverte.
 - Typecheck, lint, Vitest et build verifies le 2026-12-01.
 - Migration, inverse et 14 assertions SQL verifies avec PostgreSQL embarque (PGlite).
 - Validation pgTAP Supabase en attente de la CLI et de Docker.

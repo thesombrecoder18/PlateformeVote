@@ -2,6 +2,8 @@
 
 ## Prochaine action
 
+Valider le backoffice des brouillons sur la pile locale Supabase en suivant docs/features/elections/BACKOFFICE_SANDBOX.md. Les 11 assertions d isolation et de persistance SQL passent sous PostgreSQL embarque.
+
 Terminer la validation S05. Demarrer une pile Supabase locale avec la CLI et Docker, appliquer les migrations sur cette pile, puis lancer les tests SQL.
 
     supabase start
@@ -23,7 +25,7 @@ Verifier la migration inverse sur une base locale jetable et regenerer les types
 
 ## Etat de reprise
 
-- Base Git : 769beef, branche main. Les modifications S05 sont locales.
+- Base Git : e505ad3, branche main. Le modele S05 est versionne.
 - Schema S05 dans supabase/migrations/20261201000100_create_tenants.sql, inverse homonyme dans supabase/rollbacks.
 - Tests SQL dans supabase/tests/tenants.test.sql.
 - Resolveur dans src/lib/tenants/resolve-context.ts, tests dans tests/unit/tenants.
@@ -31,3 +33,4 @@ Verifier la migration inverse sur une base locale jetable et regenerer les types
 - La suite pgTAP reste a executer sur la pile Supabase locale. La CLI et Docker sont absents de l environnement.
 - Le contexte S05 doit etre suivi par des verifications de session, d appartenance et de permissions quand les routes tenant seront integrees.
 - Les routes publiques ont ete refondues. Voir docs/features/design-system/AUDIT_REFONTE.md et ADR-0008 avant de prolonger le portail ou le service worker.
+- Voir docs/product/CARTOGRAPHIE_PARCOURS.md pour les points d entree et les permissions des futurs espaces. Le catalogue est reserve a pnpm dev.

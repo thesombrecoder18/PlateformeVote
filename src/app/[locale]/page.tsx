@@ -1,6 +1,4 @@
-import { ArrowDown, ArrowRight, Fingerprint, Smartphone, UsersRound } from 'lucide-react'
 import Image from 'next/image'
-import Link from 'next/link'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { ConfigWarning } from '@/components/config-warning'
 import { SandboxBanner } from '@/components/sandbox-banner'
@@ -8,11 +6,8 @@ import { SiteFooter, SiteHeader } from '@/components/site-shell'
 import { resolveLocale } from '@/lib/i18n/format'
 import { readPublicSupabaseEnv } from '@/lib/supabase/env'
 
-const principles = [
-  { key: 'organizations', icon: UsersRound },
-  { key: 'access', icon: Fingerprint },
-  { key: 'installation', icon: Smartphone },
-] as const
+const steps = ['request', 'prepare', 'participate'] as const
+const questions = ['invitation', 'request', 'results', 'security', 'installation'] as const
 
 export default async function HomePage() {
   const t = await getTranslations('portal')
@@ -24,20 +19,17 @@ export default async function HomePage() {
       <main id="content" tabIndex={-1}>
         <section className="site-wrap portal-hero">
           <div className="portal-copy">
-            <SandboxBanner />
-            <h1>
-              {t('headline')} <em>{t('headlineAccent')}</em>
-            </h1>
+            <h1>{t('headline')}</h1>
             <p className="portal-intro">{t('intro')}</p>
             <div className="portal-actions">
-              <a href="#demonstration" className="portal-primary">
-                {t('explore')} <ArrowDown size={17} aria-hidden="true" />
+              <a href="#organiser" className="portal-primary">
+                {t('organizerAction')}
               </a>
-              <Link href={`/${locale}/design`} className="portal-secondary">
-                {t('components')} <ArrowRight size={17} aria-hidden="true" />
-              </Link>
+              <a href="#participer" className="portal-secondary">
+                {t('voterAction')}
+              </a>
             </div>
-            <p className="portal-note">{t('notice')}</p>
+            <SandboxBanner />
           </div>
           <div className="portal-visual" aria-hidden="true">
             <Image
@@ -50,32 +42,62 @@ export default async function HomePage() {
             />
           </div>
         </section>
-        {!readPublicSupabaseEnv().configured && (
+        {process.env.NODE_ENV === 'development' && !readPublicSupabaseEnv().configured && (
           <div className="site-wrap pb-8">
             <ConfigWarning />
           </div>
         )}
-        <section id="demonstration" className="portal-section">
+
+        <section id="organiser" className="portal-section" aria-labelledby="organiser-title">
           <div className="site-wrap">
-            <h2 className="portal-section-title">{t('principlesTitle')}</h2>
-            <ul className="portal-grid">
-              {principles.map(({ key, icon: Icon }) => (
-                <li key={key}>
-                  <div className="portal-icon">
-                    <Icon size={23} aria-hidden="true" />
-                  </div>
-                  <h3>{t(`principles.${key}.title`)}</h3>
-                  <p>{t(`principles.${key}.body`)}</p>
-                  {key === 'installation' && (
-                    <details className="portal-install">
-                      <summary>{t('installHelp.title')}</summary>
-                      <p>{t('installHelp.chromium')}</p>
-                      <p>{t('installHelp.safari')}</p>
-                    </details>
-                  )}
+            <h2 id="organiser-title" className="portal-section-title">
+              {t('organizerTitle')}
+            </h2>
+            <ol className="portal-steps">
+              {steps.map((step) => (
+                <li key={step}>
+                  <h3>{t(`steps.${step}.title`)}</h3>
+                  <p>{t(`steps.${step}.body`)}</p>
                 </li>
               ))}
-            </ul>
+            </ol>
+          </div>
+        </section>
+
+        <section
+          id="participer"
+          className="site-wrap portal-voter"
+          aria-labelledby="participer-title"
+        >
+          <div>
+            <h2 id="participer-title" className="portal-section-title">
+              {t('voterTitle')}
+            </h2>
+            <p className="portal-intro">{t('voterIntro')}</p>
+          </div>
+          <div className="portal-voter-help">
+            <h3>{t('voterHelpTitle')}</h3>
+            <p>{t('voterHelp')}</p>
+            <a className="portal-text-link" href="#aide">
+              {t('voterSupportLink')}
+            </a>
+          </div>
+        </section>
+
+        <section id="aide" className="portal-section" aria-labelledby="aide-title">
+          <div className="site-wrap portal-help">
+            <h2 id="aide-title" className="portal-section-title">
+              {t('helpTitle')}
+            </h2>
+            <div className="portal-faq">
+              {questions.map((question) => (
+                <details key={question}>
+                  <summary>{t(`faq.${question}.title`)}</summary>
+                  <p>{t(`faq.${question}.body`)}</p>
+                  {question === 'installation' && <p>{t('faq.installation.safari')}</p>}
+                </details>
+              ))}
+            </div>
           </div>
         </section>
       </main>

@@ -4,6 +4,8 @@
 
 Le portail public et le catalogue utilisent une navigation bilingue commune et des composants natifs complétés par Tailwind. Le manifeste App Router définit un démarrage à la racine et un affichage autonome. La racine conserve la négociation de langue.
 
+L’accueil public oriente vers l’organisation d’un scrutin et l’accès sur invitation. Les futurs espaces authentifiés ont des points d’entrée distincts. Le catalogue est réservé au serveur de développement et répond 404 en production. Voir la [cartographie produit](../../product/CARTOGRAPHIE_PARCOURS.md).
+
 Les métadonnées sont résolues avant la réponse HTML. Le navigateur doit trouver le lien du manifeste dans l’en-tête du document pour détecter l’installation.
 
 En production, le service worker charge deux documents HTML statiques dans Cache Storage. Il essaie le réseau pour les navigations GET de même origine. Si la requête échoue, il sert le document correspondant à la langue du chemin. Il laisse passer les autres requêtes. Le vote et les autres actions authentifiées nécessitent le réseau.

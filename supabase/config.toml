@@ -1,5 +1,5 @@
 # Supabase local config
-project_id = plateforme-vote
+project_id = "plateforme-vote"
 
 [api]
 port = 54321
@@ -12,5 +12,6 @@ major_version = 15
 port = 54323
 
 [auth]
-site_url = http://localhost:3000
+site_url = "http://localhost:3000"
 jwt_expiry = 3600
+enable_signup = false

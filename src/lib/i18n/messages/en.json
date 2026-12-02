@@ -101,9 +101,18 @@
         "usage": "Use"
       },
       "rows": {
-        "loading": { "state": "Loading", "usage": "Action in progress" },
-        "empty": { "state": "Empty", "usage": "No items" },
-        "error": { "state": "Error", "usage": "Recoverable failure" }
+        "loading": {
+          "state": "Loading",
+          "usage": "Action in progress"
+        },
+        "empty": {
+          "state": "Empty",
+          "usage": "No items"
+        },
+        "error": {
+          "state": "Error",
+          "usage": "Recoverable failure"
+        }
       }
     },
     "navLabel": "Page sections"
@@ -111,38 +120,111 @@
   "site": {
     "brandHome": "PlateformeVote, home",
     "navigation": "Main navigation",
-    "home": "Home",
-    "design": "Components",
     "language": "Français",
-    "footer": "Demonstration environment"
+    "organize": "Organize",
+    "participate": "Participate",
+    "help": "Help"
   },
   "portal": {
-    "status": "Demonstration environment",
-    "headline": "Participation takes",
-    "headlineAccent": "shape.",
-    "intro": "Explore a platform designed to organize elections for associations, institutions and community groups.",
-    "explore": "Explore the platform",
-    "components": "View components",
-    "notice": "This demo uses no real elections or electoral data.",
-    "principlesTitle": "Designed for organizations",
-    "installHelp": {
-      "title": "How to install the app",
-      "chromium": "In Chrome or Edge, open the browser menu and choose Install if it is available.",
-      "safari": "On iPhone or iPad, open Safari’s Share menu and choose Add to Home Screen."
-    },
-    "principles": {
-      "organizations": {
-        "title": "A space for each organization",
-        "body": "The platform is designed around separate spaces and permissions for each organization."
+    "headline": "Online voting for organizations",
+    "intro": "For associations and institutions that run elections. Voters access their election by invitation.",
+    "organizerAction": "Organize an election",
+    "voterAction": "I have an invitation",
+    "notice": "Demo version. Workspace requests and voting are unavailable.",
+    "organizerTitle": "Organize an election",
+    "steps": {
+      "request": {
+        "title": "Request a workspace",
+        "body": "A representative submits a request. The platform verifies the organization before approving and activating its workspace."
       },
-      "access": {
-        "title": "Access by invitation",
-        "body": "The planned workflow distinguishes organizers, administrators and participants."
+      "prepare": {
+        "title": "Prepare the election",
+        "body": "Authorized staff set the schedule, rules and candidates, then arrange for the voter list to be reviewed."
+      },
+      "participate": {
+        "title": "Invite voters",
+        "body": "Eligible voters receive individual invitations. Results are available once published, according to the rules of the election."
+      }
+    },
+    "voterTitle": "Participate by invitation",
+    "voterIntro": "When the service opens, your invitation will take you directly to the relevant election. Keep the link private and check the organization name and election dates.",
+    "voterHelpTitle": "Invitation missing or expired?",
+    "voterHelp": "Check your spam folder, then contact your organization through its usual channel. It can confirm your eligibility and renew your access if needed.",
+    "voterSupportLink": "Read frequently asked questions",
+    "helpTitle": "Help and frequently asked questions",
+    "faq": {
+      "invitation": {
+        "title": "Do I need to create an account to participate?",
+        "body": "Accounts are created by invitation. Your organization will explain how to access your election."
+      },
+      "request": {
+        "title": "When can I request a workspace?",
+        "body": "Workspace applications will open with the organization verification process. This page explains the steps and does not accept applications."
+      },
+      "results": {
+        "title": "Where can I find the results?",
+        "body": "Once validated and published, results are available according to each election’s visibility rules. Your organization will tell you where to find them."
+      },
+      "security": {
+        "title": "What does the demo cover?",
+        "body": "It presents the portal and its planned workflows. Real elections require a validated voting protocol and an independent audit."
       },
       "installation": {
-        "title": "An installable app",
-        "body": "Add PlateformeVote to your home screen from a compatible browser."
+        "title": "How do I install the app?",
+        "body": "In Chrome or Edge, open the browser menu and choose Install if it is available.",
+        "safari": "On iPhone or iPad, open Safari’s Share menu and choose Add to Home Screen."
       }
+    },
+    "missing": {
+      "title": "Page not found",
+      "body": "The link may be old or incomplete. Visit the home page to find the information you need.",
+      "home": "Back to home"
     }
+  },
+  "backoffice": {
+    "signOut": "Sign out",
+    "workspaces": "Organizations",
+    "unavailableTitle": "Demo back office",
+    "unavailableBody": "This workflow is available on the local Supabase stack once the sandbox is configured.",
+    "retryBody": "The service is temporarily unavailable. Try again in a moment.",
+    "home": "Back to portal",
+    "loginTitle": "Sign in to the back office",
+    "loginBody": "Sign in using a sandbox manager account.",
+    "email": "Email address",
+    "password": "Password",
+    "signIn": "Sign in",
+    "signingIn": "Signing in…",
+    "credentials": "Check your email address and password.",
+    "noMembership": "Your account does not have access to this workspace.",
+    "elections": "Elections",
+    "listIntro": "Find and update drafts for your organization.",
+    "create": "Create election",
+    "draft": "Draft",
+    "noDates": "Dates to be set",
+    "lastUpdated": "Updated {date}",
+    "emptyTitle": "No elections yet",
+    "emptyBody": "Start with a title. You can add planned dates later.",
+    "noPage": "No elections on this page",
+    "pagination": "Election pages",
+    "previous": "Previous",
+    "next": "Next",
+    "backToElections": "Back to elections",
+    "createIntro": "A title is enough to save the draft. Planned dates are optional.",
+    "editIntro": "Update the initial election details.",
+    "details": "Election details",
+    "nextSteps": "Election status",
+    "draftOnly": "You can edit this draft. Publishing the election will be available at a later stage.",
+    "saved": "Draft saved.",
+    "titleField": "Election title",
+    "starts": "Planned start date",
+    "ends": "Planned end date",
+    "save": "Save draft",
+    "saving": "Saving…",
+    "unsaved": "Leave the form without saving your changes?",
+    "reload": "Return to the list.",
+    "requiredTitle": "Enter a title between 1 and 160 characters.",
+    "invalidDate": "Enter a valid date.",
+    "invalidOrder": "The end date must be on or after the start date.",
+    "conflict": "The draft changed or is no longer accessible. Open it again from the list."
   }
 }
