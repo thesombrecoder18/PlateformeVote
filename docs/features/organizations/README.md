@@ -6,7 +6,7 @@ Depuis le portail, un représentant renseigne l’organisation, son nom et son a
 
 La file permet d’ouvrir l’examen, de réclamer des compléments, de refuser avec motif ou d’approuver. La réponse du représentant passe par un lien à usage unique. L’approbation crée le tenant, ses préférences et son espace dans la même transaction. Le slug est stable et dérivé de l’identifiant de la demande. La réservation de sous-domaines reste une étape séparée. Les justificatifs sont privés et leur consultation est auditée. Les liens de téléchargement signés expirent après 30 secondes. Définir et valider la durée de conservation et le processus de purge des dossiers et des PDF avant d’accepter des dossiers réels.
 
-L’invitation d’espace expire après sept jours. Un renvoi remplace le code précédent. La confirmation de l’adresse et l’adhésion à l’organisation se font avant l’accès à l’espace. Les actions privées et les pages à jeton utilisent des réponses non mises en cache.
+L’approbation et l’activation de l’espace sont regroupées dans un e-mail. Le lien d’activation vérifie l’adresse, permet de définir un mot de passe lors de la première connexion et conduit à l’organisation concernée. Le code de secours permet de redemander un lien si celui du message a expiré. L’invitation d’espace expire après sept jours. Un renvoi remplace le code précédent. Le MFA du compte administrateur reste obligatoire et conserve la destination de l’organisation. Les actions privées et les pages à jeton utilisent des réponses non mises en cache.
 
 ### Validation avant publication
 

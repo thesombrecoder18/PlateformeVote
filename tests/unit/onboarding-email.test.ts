@@ -4,6 +4,24 @@ import { renderOnboardingEmail } from '../../src/lib/onboarding/email-template.m
 const base = 'https://example.com'
 
 describe('onboarding emails', () => {
+  it('combines approval and activation while showing only the workspace recovery code', () => {
+    const recoveryCode = 'b'.repeat(48)
+    const value = recoveryCode + '.invite.' + 'c'.repeat(32)
+    const email = renderOnboardingEmail({
+      locale: 'fr',
+      message: 'workspace_approved',
+      base,
+      path: 'activation',
+      value,
+      explanation: 'Association & Cie',
+      recoveryCode,
+    })
+    expect(email.subject).toBe('Votre espace PlateformeVote est prêt')
+    expect(email.htmlContent).toContain(`href="${base}/fr/activation#${value}"`)
+    expect(email.htmlContent).toContain(`href="${base}/fr/invitation"`)
+    expect(email.htmlContent).toContain('Association &amp; Cie')
+    expect(email.textContent).toContain(`Code d’invitation — ${recoveryCode}\n`)
+  })
   it('includes the same invitation link and manual code in both formats', () => {
     const value = 'a'.repeat(48)
     const email = renderOnboardingEmail({

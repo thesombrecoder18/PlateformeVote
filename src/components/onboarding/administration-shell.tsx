@@ -28,12 +28,16 @@ export type AdministrationSection =
   | 'administrators'
   | 'profile'
 
-function Brand({ locale }: { locale: Locale }) {
+function Brand({ locale, organization = false }: { locale: Locale; organization?: boolean }) {
+  const copy = onboardingCopy(locale)
   return (
-    <Link className="admin-brand" href={`/${locale}/administration`}>
+    <Link
+      className="admin-brand"
+      href={organization ? `/${locale}/backoffice` : `/${locale}/administration`}
+    >
       <Image src="/icons/pv-192.png" width={36} height={36} unoptimized alt="" />
       <span>
-        PlateformeVote<small>{onboardingCopy(locale).admin}</small>
+        PlateformeVote<small>{organization ? copy.organizationSpace : copy.admin}</small>
       </span>
     </Link>
   )
@@ -44,19 +48,21 @@ export function AdministrationAccess({
   title,
   description,
   alternatePath = '/administration',
+  organization = false,
   children,
 }: {
   locale: Locale
   title: string
   description?: string
   alternatePath?: string
+  organization?: boolean
   children: ReactNode
 }) {
   const alternate = locale === 'fr' ? 'en' : 'fr'
   return (
     <div className="admin-access">
       <header>
-        <Brand locale={locale} />
+        <Brand locale={locale} organization={organization} />
         <Link href={`/${alternate}${alternatePath}` as Route} hrefLang={alternate} lang={alternate}>
           {alternate === 'en' ? 'English' : 'Français'}
         </Link>

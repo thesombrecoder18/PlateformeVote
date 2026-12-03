@@ -1,6 +1,10 @@
 import type { Locale } from '@/types'
 
 const fr = {
+  organizationSpace: 'Espace organisation',
+  organizationSecurity: 'Sécurisez l’accès à votre organisation',
+  organizationSecurityIntro:
+    'Votre compte gère un espace de scrutin. Vérifiez cette connexion avec votre application d’authentification.',
   request: 'Demander un espace',
   invite: 'J’ai un code d’invitation',
   admin: 'Administration',
@@ -94,6 +98,10 @@ const fr = {
 }
 
 const en: typeof fr = {
+  organizationSpace: 'Organization workspace',
+  organizationSecurity: 'Secure access to your organization',
+  organizationSecurityIntro:
+    'Your account manages an election workspace. Verify this sign-in with your authenticator app.',
   request: 'Request a workspace',
   invite: 'I have an invitation code',
   admin: 'Administration',

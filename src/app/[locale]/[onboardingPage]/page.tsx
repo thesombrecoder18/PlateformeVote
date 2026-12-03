@@ -18,7 +18,9 @@ import {
 } from '@/lib/onboarding/actions'
 import { onboardingEnabled } from '@/lib/onboarding/config'
 import { onboardingCopy } from '@/lib/onboarding/copy'
-import { onboardingClient, onboardingPath } from '@/lib/onboarding/session'
+import { hasCentralRole, onboardingClient, onboardingPath } from '@/lib/onboarding/session'
+import { workspaceSlug } from '@/lib/backoffice/validation'
+import { signOut } from '@/lib/backoffice/actions'
 import { resolveLocale } from '@/lib/i18n/format'
 import '@/styles/onboarding.css'
 
@@ -34,7 +36,7 @@ const screens = {
 
 type Props = {
   params: Promise<{ locale: string; onboardingPage: string }>
-  searchParams: Promise<{ destination?: string }>
+  searchParams: Promise<{ destination?: string; espace?: string }>
 }
 
 export const metadata: Metadata = {
@@ -49,8 +51,10 @@ export default async function OnboardingPage({ params, searchParams }: Props) {
   if (!onboardingEnabled()) notFound()
   const locale = resolveLocale(code)
   const copy = onboardingCopy(locale)
-  const { destination: next } = await searchParams
-  const destination = next === 'administration' ? next : 'backoffice'
+  const { destination: next, espace } = await searchParams
+  const isCentral = next === 'administration'
+  const slug = isCentral ? undefined : workspaceSlug(espace)
+  const destination = isCentral ? 'administration' : slug ? `backoffice/${slug}` : 'backoffice'
   let factor: string | undefined
   let signedIn = false
   if (screen === 'invite') {
@@ -65,11 +69,11 @@ export default async function OnboardingPage({ params, searchParams }: Props) {
     } = await client.auth.getUser()
     if (!user)
       redirect(
-        onboardingPath(
-          locale,
-          destination === 'administration' ? destination : 'backoffice/connexion',
-        ),
+        isCentral
+          ? `/${locale}/administration`
+          : `/${locale}/backoffice/connexion${slug ? '?espace=' + slug : ''}`,
       )
+    if (isCentral && !(await hasCentralRole(user.id))) redirect(`/${locale}/backoffice`)
     const assurance = await client.auth.mfa.getAuthenticatorAssuranceLevel()
     if (assurance.error) throw new Error('Unable to verify assurance level')
     if (assurance.data.currentLevel === 'aal2') redirect(onboardingPath(locale, destination))
@@ -77,13 +81,20 @@ export default async function OnboardingPage({ params, searchParams }: Props) {
     if (factors.error) throw new Error('Unable to list authentication factors')
     factor = factors.data.totp[0]?.id
   }
-  if (screen === 'mfa' && destination === 'administration') {
+  if (screen === 'mfa') {
     return (
       <AdministrationAccess
         locale={locale}
-        title={copy.mfa}
-        description={administrationCopy(locale).securityIntro}
-        alternatePath="/securite?destination=administration"
+        title={isCentral ? copy.mfa : copy.organizationSecurity}
+        description={
+          isCentral ? administrationCopy(locale).securityIntro : copy.organizationSecurityIntro
+        }
+        organization={!isCentral}
+        alternatePath={
+          isCentral
+            ? '/securite?destination=administration'
+            : `/securite?destination=organisation${slug ? '&espace=' + slug : ''}`
+        }
       >
         <MfaForm
           copy={copy}
@@ -92,7 +103,13 @@ export default async function OnboardingPage({ params, searchParams }: Props) {
           factor={factor}
           destination={destination}
         />
-        <form action={signOutOnboarding.bind(null, locale, destination)}>
+        <form
+          action={
+            isCentral
+              ? signOutOnboarding.bind(null, locale, 'administration')
+              : signOut.bind(null, locale)
+          }
+        >
           <button className="admin-link">{copy.logout}</button>
         </form>
       </AdministrationAccess>
@@ -219,20 +236,6 @@ export default async function OnboardingPage({ params, searchParams }: Props) {
                 </Link>
               </>
             )}
-          </>
-        )}
-        {screen === 'mfa' && (
-          <>
-            <MfaForm
-              copy={copy}
-              enroll={beginMfa}
-              verify={verifyMfa.bind(null, locale)}
-              factor={factor}
-              destination={destination}
-            />
-            <form action={signOutOnboarding.bind(null, locale, destination)}>
-              <button className="portal-text-link">{copy.logout}</button>
-            </form>
           </>
         )}
       </main>

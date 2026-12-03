@@ -19,16 +19,11 @@ import {
   AdministrationOrganizations,
   AdministrationOverview,
 } from '@/components/onboarding/administration-supervision'
-import {
-  manageAdministrator,
-  saveProfile,
-  signIntoCentral,
-  signOutOnboarding,
-} from '@/lib/onboarding/actions'
+import { manageAdministrator, saveProfile, signIntoCentral } from '@/lib/onboarding/actions'
 import { onboardingEnabled } from '@/lib/onboarding/config'
 import { onboardingCopy } from '@/lib/onboarding/copy'
 import { administrationCopy } from '@/lib/onboarding/administration-copy'
-import { onboardingClient } from '@/lib/onboarding/session'
+import { hasCentralRole, onboardingClient } from '@/lib/onboarding/session'
 import { resolveLocale } from '@/lib/i18n/format'
 import '@/styles/onboarding.css'
 
@@ -92,21 +87,13 @@ export default async function AdministrationPage({ params, searchParams }: Props
     )
   const assurance = await client.auth.mfa.getAuthenticatorAssuranceLevel()
   if (assurance.error) throw new Error('Unable to verify assurance level')
-  if (assurance.data.currentLevel !== 'aal2')
+  if (assurance.data.currentLevel !== 'aal2') {
+    if (!(await hasCentralRole(user.id))) redirect(`/${locale}/backoffice`)
     redirect(`/${locale}/securite?destination=administration`)
+  }
   const { data: active, error } = await client.rpc('is_platform_admin')
   if (error) throw new Error('Unable to verify administrator role')
-  if (!active)
-    return (
-      <AdministrationAccess locale={locale} title={copy.admin} description={copy.noAccess}>
-        <form
-          className="onboarding-form"
-          action={signOutOnboarding.bind(null, locale, 'administration')}
-        >
-          <button className="admin-button">{copy.logout}</button>
-        </form>
-      </AdministrationAccess>
-    )
+  if (!active) redirect(`/${locale}/backoffice`)
   const query = await searchParams
   if (!segment && query.tab === 'administrateurs') redirect(`${base}/administrateurs`)
   const sections = {

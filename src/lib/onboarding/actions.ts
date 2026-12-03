@@ -6,6 +6,7 @@ import { headers, cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { createAdminSupabaseClient } from '@/lib/supabase/admin'
 import { resolveLocale } from '@/lib/i18n/format'
+import { workspaceSlug } from '@/lib/backoffice/validation'
 import { onboardingEnabled } from './config'
 import { sendOnboardingMail } from './mail'
 import { centralSession, onboardingClient, onboardingPath } from './session'
@@ -144,14 +145,40 @@ async function sendInvitation(
   locale: ReturnType<typeof resolveLocale>,
   email: string,
   code: string,
+  organization?: string,
 ) {
-  const sent = await sendOnboardingMail(locale, email, 'invitation', 'invitation', code)
   const admin = createAdminSupabaseClient()
+  const activation = organization ? await generateActivationCode(email, code) : null
+  const sent = organization
+    ? Boolean(
+        activation &&
+          (await sendOnboardingMail(
+            locale,
+            email,
+            'workspace_approved',
+            'activation',
+            activation,
+            organization,
+            code,
+          )),
+      )
+    : await sendOnboardingMail(locale, email, 'invitation', 'invitation', code)
   await admin
     .from('workspace_invitations')
     .update({ delivery: sent ? 'accepted' : 'failed' })
     .eq('code_hash', digest(code))
   return sent
+}
+
+async function generateActivationCode(email: string, code: string) {
+  const admin = createAdminSupabaseClient()
+  let result = await admin.auth.admin.generateLink({ type: 'invite', email })
+  if (result.error?.code === 'email_exists' || result.error?.code === 'user_already_exists') {
+    result = await admin.auth.admin.generateLink({ type: 'magiclink', email })
+  }
+  if (result.error || !result.data.properties?.hashed_token) return null
+  const type = result.data.properties.verification_type === 'invite' ? 'invite' : 'email'
+  return [code, type, result.data.properties.hashed_token].join('.')
 }
 
 async function finishInvitation(localeInput: string, code: string) {
@@ -182,14 +209,8 @@ export async function useInvitation(
   const invitation = await readInvitation(code)
   if (!invitation) return { notice: 'invalid' }
   if (!(await allowed('invitation_email', invitation.email, 4))) return { notice: 'limited' }
-  const admin = createAdminSupabaseClient()
-  let result = await admin.auth.admin.generateLink({ type: 'invite', email: invitation.email })
-  if (result.error?.code === 'email_exists' || result.error?.code === 'user_already_exists') {
-    result = await admin.auth.admin.generateLink({ type: 'magiclink', email: invitation.email })
-  }
-  if (result.error || !result.data.properties?.hashed_token) return { notice: 'failed' }
-  const type = result.data.properties.verification_type === 'invite' ? 'invite' : 'email'
-  const value = [code, type, result.data.properties.hashed_token].join('.')
+  const value = await generateActivationCode(invitation.email, code)
+  if (!value) return { notice: 'failed' }
   return {
     notice: (await sendOnboardingMail(locale, invitation.email, 'activate', 'activation', value))
       ? 'sent'
@@ -282,9 +303,10 @@ export async function reviewRequest(
   const code = token()
   const { data: request } = await session.client
     .from('workspace_requests')
-    .select('locale')
+    .select('locale, organization')
     .eq('id', id)
     .maybeSingle()
+  if (!request) return { notice: 'invalid' }
   const { data, error } = await session.client.rpc('review_workspace_request', {
     p_id: id,
     p_action: decision === 'reject' ? 'rejected' : decision,
@@ -294,7 +316,8 @@ export async function reviewRequest(
   if (error || !data) return { notice: error ? 'failed' : 'invalid' }
   const locale = request?.locale ?? resolveLocale(localeInput)
   if (decision === 'approve' || decision === 'resend') {
-    if (!(await sendInvitation(locale, data, code))) return { notice: 'mailFailed' }
+    if (!(await sendInvitation(locale, data, code, request.organization)))
+      return { notice: 'mailFailed' }
   }
   if (decision === 'needs_information' || decision === 'reject') {
     const sent =
@@ -433,10 +456,13 @@ export async function verifyMfa(
   const client = await onboardingClient()
   const { error } = await client.auth.mfa.challengeAndVerify({ factorId, code })
   if (error) return { notice: 'invalid' }
-  redirect(
-    onboardingPath(
-      locale,
-      field(form, 'destination') === 'administration' ? 'administration' : 'backoffice',
-    ),
-  )
+  const target = field(form, 'destination')
+  if (target === 'administration') {
+    const { data } = await client.rpc('is_platform_admin')
+    if (data) redirect(onboardingPath(locale, 'administration'))
+  }
+  const slug = target.startsWith('backoffice/')
+    ? workspaceSlug(target.slice('backoffice/'.length))
+    : undefined
+  redirect(onboardingPath(locale, slug ? `backoffice/${slug}` : 'backoffice'))
 }

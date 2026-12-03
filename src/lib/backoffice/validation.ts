@@ -3,6 +3,13 @@ const slugPattern = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/
 
 export const isElectionId = (value: string) => uuid.test(value)
 export const isOrganizationSlug = (value: string) => slugPattern.test(value)
+export function workspaceSlug(value: unknown) {
+  return typeof value === 'string' &&
+    isOrganizationSlug(value) &&
+    !['connexion', 'espaces'].includes(value)
+    ? value
+    : undefined
+}
 export type DraftValues = { title: string; starts: string; ends: string }
 export type DraftField = keyof DraftValues
 export type DraftError = 'requiredTitle' | 'invalidDate' | 'invalidOrder'

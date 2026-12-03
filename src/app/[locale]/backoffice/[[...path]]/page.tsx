@@ -10,7 +10,8 @@ import { DraftForm, LinkProgress, LoginForm } from '@/components/backoffice/form
 import { buttonClassName } from '@/components/ui/button'
 import { saveDraft, signIn, signOut } from '@/lib/backoffice/actions'
 import { draftColumns, getBackofficeSession, getOrganizations } from '@/lib/backoffice/data'
-import { isElectionId, isOrganizationSlug } from '@/lib/backoffice/validation'
+import { isElectionId, isOrganizationSlug, workspaceSlug } from '@/lib/backoffice/validation'
+import { onboardingCopy } from '@/lib/onboarding/copy'
 import { formatDate, formatDateTime, resolveLocale } from '@/lib/i18n/format'
 import type { Locale } from '@/types'
 import '../../../../styles/backoffice.css'
@@ -18,7 +19,7 @@ import '../../../../styles/backoffice.css'
 type Translate = Awaited<ReturnType<typeof getTranslations<'backoffice'>>>
 type PageProps = {
   params: Promise<{ locale: string; path?: string[] }>
-  searchParams: Promise<{ page?: string; saved?: string }>
+  searchParams: Promise<{ page?: string; saved?: string; espace?: string }>
 }
 
 export const metadata: Metadata = { robots: { index: false, follow: false } }
@@ -42,9 +43,12 @@ function Workspace({
   return (
     <div className="bo-shell">
       <header className="bo-header">
-        <Link className="bo-brand" href={home}>
+        <Link className="bo-brand" href={`${home}/backoffice`}>
           <Image src="/icons/pv-192.png" alt="" width={34} height={34} unoptimized />
-          PlateformeVote
+          <span>
+            PlateformeVote
+            <small className="bo-brand-context">{onboardingCopy(locale).organizationSpace}</small>
+          </span>
         </Link>
         {signedIn && (
           <form action={signOut.bind(null, locale)}>
@@ -80,6 +84,8 @@ export default async function BackofficePage({ params, searchParams }: PageProps
   const common = await getTranslations('common')
   const session = await getBackofficeSession()
   const login = `${base}/connexion` as Route
+  const query = await searchParams
+  const destination = slug === 'connexion' ? workspaceSlug(query.espace) : workspaceSlug(slug)
 
   if (path.length > 2 || (item && item !== 'nouveau' && !isElectionId(item))) notFound()
   if (session.state === 'unavailable' || session.state === 'failed') {
@@ -96,7 +102,8 @@ export default async function BackofficePage({ params, searchParams }: PageProps
     )
   }
   if (session.state === 'signed-out') {
-    if (slug !== 'connexion' || item) redirect(login)
+    if (slug !== 'connexion' || item)
+      redirect(destination ? (`${login}?espace=${destination}` as Route) : login)
     return (
       <Workspace locale={locale} t={t} loginScreen>
         <div className="bo-login-layout">
@@ -104,6 +111,7 @@ export default async function BackofficePage({ params, searchParams }: PageProps
             <h1>{t('loginTitle')}</h1>
             <p>{t('loginBody')}</p>
             <LoginForm
+              workspace={destination}
               action={signIn.bind(null, locale)}
               labels={{
                 email: t('email'),
@@ -137,7 +145,10 @@ export default async function BackofficePage({ params, searchParams }: PageProps
     )
   }
 
-  if (session.state === 'needs-mfa') redirect(`/${locale}/securite`)
+  if (session.state === 'needs-mfa')
+    redirect(
+      `/${locale}/securite?destination=organisation${destination ? '&espace=' + destination : ''}`,
+    )
   const organizations = await getOrganizations(session)
   if (!slug || slug === 'connexion' || slug === 'espaces') {
     if (item) notFound()
@@ -166,7 +177,7 @@ export default async function BackofficePage({ params, searchParams }: PageProps
 
   const list = `${base}/${tenant.slug}` as Route
   const create = `${list}/nouveau` as Route
-  const search = await searchParams
+  const search = query
   if (!item) {
     const page = /^\d{1,5}$/.test(search.page ?? '') ? Math.max(1, Number(search.page)) : 1
     const offset = (page - 1) * 30

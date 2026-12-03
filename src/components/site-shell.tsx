@@ -38,7 +38,13 @@ export async function SiteHeader({
           <Link href={`/${locale}#aide`}>{t('help')}</Link>
         </nav>
         <Link
-          href={(localizedPath ? `/${alternate}/${localizedPath}` : page === 'design' ? `/${alternate}/design` : `/${alternate}`) as Route}
+          href={
+            (localizedPath
+              ? `/${alternate}/${localizedPath}`
+              : page === 'design'
+                ? `/${alternate}/design`
+                : `/${alternate}`) as Route
+          }
           className="site-language"
           hrefLang={alternate}
           lang={alternate}
@@ -60,7 +66,11 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
         <p className="text-sm">
           <strong>PlateformeVote</strong>
         </p>
-        {onboardingEnabled() && <Link className="portal-text-link" href={`/${locale}/administration`}>{access.admin}</Link>}
+        {onboardingEnabled() && (
+          <Link className="portal-text-link" href={`/${locale}/backoffice`}>
+            {access.organizationSpace}
+          </Link>
+        )}
         <Link
           className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4"
           href={`/${locale}#aide`}

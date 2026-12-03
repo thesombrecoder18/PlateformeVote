@@ -44,6 +44,16 @@ test('workspace onboarding is gated while production setup is pending', async ({
   }
 })
 
+test('an organization reauthentication link keeps the intended workspace', async ({ page }) => {
+  test.skip(!enabled, 'Requires the workspace onboarding feature flag')
+  await page.goto('/fr/backoffice/espace-fictif')
+  await expect(page).toHaveURL(/backoffice\/connexion\?espace=espace-fictif$/)
+  await expect(page.locator('input[name="workspace"]')).toHaveValue('espace-fictif')
+  await page.goto('/fr/securite?destination=organisation&espace=espace-fictif')
+  await expect(page).toHaveURL(/backoffice\/connexion\?espace=espace-fictif$/)
+  await expect(page.getByText('Espace organisation', { exact: true })).toBeVisible()
+})
+
 test('email confirmation distinguishes the page title, the action and an incomplete link', async ({
   page,
 }) => {

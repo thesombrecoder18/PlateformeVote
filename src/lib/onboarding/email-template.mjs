@@ -20,6 +20,11 @@ const messages = {
       'Confirmer mon adresse',
       'Confirmez votre adresse e-mail pour poursuivre l’activation de votre accès.',
     ],
+    workspace_approved: [
+      'Votre espace PlateformeVote est prêt',
+      'Accéder à mon espace',
+      'Votre demande a été approuvée. Utilisez ce lien pour activer votre accès et rejoindre votre organisation.',
+    ],
     needs_information: [
       'Votre demande nécessite des compléments',
       'Compléter mon dossier',
@@ -52,6 +57,11 @@ const messages = {
       'Confirm my email address',
       'Confirm your email address to continue setting up access.',
     ],
+    workspace_approved: [
+      'Your PlateformeVote workspace is ready',
+      'Open my workspace',
+      'Your request was approved. Use this link to activate access and join your organization.',
+    ],
     needs_information: [
       'Your workspace request needs more information',
       'Update my request',
@@ -71,8 +81,16 @@ function escapeHtml(value) {
   return value.replace(/[&<>"']/g, (character) => entities[character])
 }
 
-/** @param {{locale: 'fr' | 'en', message: keyof typeof messages.fr, base: string, path: string | null, value: string, explanation?: string}} options */
-export function renderOnboardingEmail({ locale, message, base, path, value, explanation }) {
+/** @param {{locale: 'fr' | 'en', message: keyof typeof messages.fr, base: string, path: string | null, value: string, explanation?: string, recoveryCode?: string}} options */
+export function renderOnboardingEmail({
+  locale,
+  message,
+  base,
+  path,
+  value,
+  explanation,
+  recoveryCode,
+}) {
   const origin = new URL(base)
   if (
     origin.username ||
@@ -90,6 +108,14 @@ export function renderOnboardingEmail({ locale, message, base, path, value, expl
   const href = link ? escapeHtml(link.href) : ''
   const logo = escapeHtml(new URL('/icons/pv-192.png', origin.origin).href)
   const invitation = message === 'invitation' || message === 'administrator'
+  const displayCode = recoveryCode ?? (invitation ? value : null)
+  const recoveryUrl = recoveryCode
+    ? new URL('/' + locale + '/invitation', origin.origin).href
+    : null
+  const recoveryHint =
+    locale === 'fr'
+      ? 'Si le lien a expiré, utilisez votre code sur la page d’invitation.'
+      : 'If the link has expired, use your code on the invitation page.'
   const codeLabel = locale === 'fr' ? 'Code d’invitation' : 'Invitation code'
   const note =
     locale === 'fr'
@@ -101,7 +127,8 @@ export function renderOnboardingEmail({ locale, message, base, path, value, expl
     intro,
     detail,
     link?.href,
-    invitation ? codeLabel + ' — ' + value : '',
+    displayCode ? codeLabel + ' — ' + displayCode : '',
+    recoveryUrl ? recoveryHint + '\n' + recoveryUrl : '',
     link ? note : '',
     'PlateformeVote',
   ]
@@ -123,7 +150,8 @@ export function renderOnboardingEmail({ locale, message, base, path, value, expl
 <p style="margin:0 0 20px;font-size:16px;line-height:1.6">${escapeHtml(intro)}</p>
 ${detail ? `<div style="padding:14px;background:#edf3ee;font-size:15px;line-height:1.55">${escapeHtml(detail).replace(/\r?\n/g, '<br>')}</div>` : ''}
 ${action && link ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:18px 0"><tr><td bgcolor="#153a2b" style="border-radius:6px;padding:13px 18px"><a href="${href}" style="color:#ffffff;font-size:15px;font-weight:bold;text-decoration:none">${escapeHtml(action)}</a></td></tr></table>` : ''}
-${invitation ? `<p style="font-size:13px">${codeLabel}<br><code style="font-size:14px;word-break:break-all">${escapeHtml(value)}</code></p>` : ''}
+${displayCode ? `<p style="font-size:13px">${codeLabel}<br><code style="font-size:14px;word-break:break-all">${escapeHtml(displayCode)}</code></p>` : ''}
+${recoveryUrl ? `<p style="font-size:13px"><a href="${escapeHtml(recoveryUrl)}" style="color:#245c3f">${escapeHtml(recoveryHint)}</a></p>` : ''}
 ${link ? `<p style="font-size:13px;line-height:1.55;color:#42564a">${escapeHtml(note)}</p>` : ''}
 </td></tr><tr><td style="padding:16px 26px;border-top:1px solid #e4e9e4;color:#42564a;font-size:13px">PlateformeVote</td></tr>
 </table>

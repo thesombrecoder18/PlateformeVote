@@ -8,7 +8,7 @@ import { createServerSupabaseClient } from '@/lib/supabase/server'
 import { backofficeEnabled } from './config'
 import { getBackofficeSession, getOrganizations } from './data'
 import type { DraftState, LoginState } from './form-state'
-import { isElectionId, isOrganizationSlug, validateDraft } from './validation'
+import { isElectionId, isOrganizationSlug, validateDraft, workspaceSlug } from './validation'
 
 function field(form: FormData, name: string) {
   const value = form.get(name)
@@ -29,7 +29,8 @@ export async function signIn(
   const client = await createServerSupabaseClient({ httpOnly: true })
   const { error } = await client.auth.signInWithPassword({ email, password })
   if (error) return { error: error.status && error.status < 500 ? 'credentials' : 'unavailable' }
-  redirect(`/${resolveLocale(locale)}/backoffice`)
+  const slug = workspaceSlug(form.get('workspace'))
+  redirect(`/${resolveLocale(locale)}/backoffice${slug ? '/' + slug : ''}`)
 }
 
 export async function signOut(locale: string) {

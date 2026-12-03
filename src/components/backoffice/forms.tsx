@@ -23,8 +23,10 @@ export function LinkProgress({ message }: { message: string }) {
 export function LoginForm({
   action,
   labels,
+  workspace,
 }: {
   action: FormAction<LoginState>
+  workspace?: string
   labels: Record<
     | 'email'
     | 'password'
@@ -41,6 +43,7 @@ export function LoginForm({
   const [visible, setVisible] = useState(false)
   return (
     <form action={submit} className="bo-form bo-login-form">
+      {workspace && <input type="hidden" name="workspace" value={workspace} />}
       {state.error && (
         <p role="alert" className="bo-error">
           {labels[state.error]}

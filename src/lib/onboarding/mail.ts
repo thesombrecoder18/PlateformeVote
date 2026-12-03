@@ -2,7 +2,13 @@ import 'server-only'
 import type { Locale } from '@/types'
 import { renderOnboardingEmail } from './email-template.mjs'
 
-type Message = 'verify' | 'invitation' | 'activate' | 'needs_information' | 'rejected'
+type Message =
+  | 'verify'
+  | 'invitation'
+  | 'workspace_approved'
+  | 'activate'
+  | 'needs_information'
+  | 'rejected'
 
 export async function sendOnboardingMail(
   locale: Locale,
@@ -11,6 +17,7 @@ export async function sendOnboardingMail(
   path: string | null,
   value: string,
   explanation?: string,
+  recoveryCode?: string,
 ) {
   const apiKey = process.env.BREVO_API_KEY
   const sender = process.env.BREVO_SENDER_EMAIL
@@ -25,7 +32,15 @@ export async function sendOnboardingMail(
     return false
   }
   try {
-    const content = renderOnboardingEmail({ locale, message, base, path, value, explanation })
+    const content = renderOnboardingEmail({
+      locale,
+      message,
+      base,
+      path,
+      value,
+      explanation,
+      recoveryCode,
+    })
     const response = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
       headers: { 'api-key': apiKey, 'Content-Type': 'application/json' },
