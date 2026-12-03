@@ -1,5 +1,23 @@
 # Organisations et demandes
-## Statut: specified
+
+## Demande, décision et accès à l’espace
+
+Depuis le portail, un représentant renseigne l’organisation, son nom et son adresse e-mail. Le mode détaillé accepte un texte complémentaire et un PDF privé de 1 Mo au maximum. Le dépôt crée un brouillon et envoie un lien de confirmation valable 24 heures. Le brouillon est absent de la file centrale tant que l’adresse n’a pas été confirmée.
+
+La file permet d’ouvrir l’examen, de réclamer des compléments, de refuser avec motif ou d’approuver. La réponse du représentant passe par un lien à usage unique. L’approbation crée le tenant, ses préférences et son espace dans la même transaction. Le slug est stable et dérivé de l’identifiant de la demande. La réservation de sous-domaines reste une étape séparée. Les justificatifs sont privés et leur consultation est auditée. Les liens de téléchargement signés expirent après 30 secondes. Définir et valider la durée de conservation et le processus de purge des dossiers et des PDF avant d’accepter des dossiers réels.
+
+L’invitation d’espace expire après sept jours. Un renvoi remplace le code précédent. La confirmation de l’adresse et l’adhésion à l’organisation se font avant l’accès à l’espace. Les actions privées et les pages à jeton utilisent des réponses non mises en cache.
+
+### Validation avant publication
+
+1. Sur une pile Supabase locale réservée aux tests, appliquer les migrations avec `supabase migration up --local`, puis lancer `supabase test db`.
+2. Activer le parcours sur cette pile et utiliser des boîtes de test contrôlées. Initialiser un super administrateur de test. Vérifier le parcours e-mail, mot de passe et TOTP.
+3. Déposer une demande simple et une demande détaillée fictives. Confirmer la demande détaillée et vérifier que seule celle-ci est visible. Demander un complément, utiliser le lien reçu, puis approuver depuis l’administration.
+4. Suivre le lien et la saisie manuelle du code dans deux scénarios. Vérifier l’expiration, le remplacement du code et le refus pour un compte d’une autre adresse. Confirmer que le premier administrateur rejoint uniquement son espace et ne voit pas l’administration centrale.
+5. Vérifier la création et la persistance d’un brouillon de scrutin ainsi que l’isolation entre deux organisations. Exécuter les tests navigateur en FR/EN. Contrôler le renvoi en cas d’échec d’envoi.
+6. Après validation, appliquer la migration incrémentale à la base Vercel cible, initialiser le premier administrateur nominatif et activer la variable. Conserver le contrôle de publication électorale.
+
+## Statut : parcours initial implémenté, validation intégrée en attente
 ## Objectif
 Portail demande, verification, provisionnement, etats, sous-domaines
 ## Sprints: S11-S14

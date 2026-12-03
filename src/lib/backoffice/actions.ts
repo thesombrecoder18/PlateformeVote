@@ -5,7 +5,7 @@ import type { Route } from 'next'
 import { cookies } from 'next/headers'
 import { resolveLocale } from '@/lib/i18n/format'
 import { createServerSupabaseClient } from '@/lib/supabase/server'
-import { isBackofficeSandboxEnabled } from './config'
+import { backofficeEnabled } from './config'
 import { getBackofficeSession, getOrganizations } from './data'
 import type { DraftState, LoginState } from './form-state'
 import { isElectionId, isOrganizationSlug, validateDraft } from './validation'
@@ -20,7 +20,7 @@ export async function signIn(
   _state: LoginState,
   form: FormData,
 ): Promise<LoginState> {
-  if (!isBackofficeSandboxEnabled()) return { error: 'unavailable' }
+  if (!backofficeEnabled()) return { error: 'unavailable' }
   const email = field(form, 'email').trim()
   const password = field(form, 'password')
   if (!email || !password || email.length > 254 || password.length > 256)
@@ -33,7 +33,7 @@ export async function signIn(
 }
 
 export async function signOut(locale: string) {
-  if (isBackofficeSandboxEnabled()) {
+  if (backofficeEnabled()) {
     const client = await createServerSupabaseClient({ httpOnly: true })
     const { error } = await client.auth.signOut({ scope: 'local' })
     if (error && error.name !== 'AuthSessionMissingError') throw new Error('Sign-out failed')

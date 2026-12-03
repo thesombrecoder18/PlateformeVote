@@ -39,7 +39,10 @@ test('sandbox managers create and persist a draft within their own organization'
 })
 
 test('the public configuration does not show sandbox credentials', async ({ page }) => {
-  test.skip(process.env.BACKOFFICE_E2E === 'true', 'Sandbox suite exercises the login instead')
+  test.skip(
+    process.env.BACKOFFICE_E2E === 'true' || process.env.WORKSPACE_ONBOARDING_ENABLED === 'true',
+    'This check applies with both backoffice modes disabled',
+  )
   await page.goto('/fr/backoffice/connexion')
   await expect(page.getByRole('heading', { name: 'Backoffice de démonstration' })).toBeVisible()
   await expect(page.getByLabel('Mot de passe')).toHaveCount(0)

@@ -38,3 +38,9 @@ Electeur : facultatif ou configurable par organisation.
 - Invitations avec tokens a usage unique et duree limitee
 - Verification du niveau d assurance de session cote serveur
 - Permissions verifiees en base (RLS) et dans les services
+
+## Inscription d’un espace et administration centrale
+
+Les rôles centraux sont conservés dans un registre Supabase indépendant des adhésions aux organisations. Une opération centrale vérifie la présence d’un compte actif et le niveau AAL2. Une fonction réservée au rôle service prépare une première invitation avant le premier administrateur actif.
+
+Une invitation lie une empreinte SHA-256 d’un code aléatoire de 192 bits à une adresse vérifiée et, pour l’accès d’organisation, à un tenant. La consommation et l’attribution de l’adhésion partagent une transaction et verrouillent l’invitation. Le MFA s’applique avant de lire ou d’écrire dans le backoffice d’organisation. Les confirmations par e-mail utilisent un formulaire POST et transmettent le code dans le fragment de l’URL, hors de la requête HTTP de navigation.

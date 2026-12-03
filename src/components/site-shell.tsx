@@ -1,14 +1,19 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import type { Route } from 'next'
 import { getTranslations } from 'next-intl/server'
 import type { Locale } from '@/types'
+import { onboardingEnabled } from '@/lib/onboarding/config'
+import { onboardingCopy } from '@/lib/onboarding/copy'
 
 export async function SiteHeader({
   locale,
   page,
+  localizedPath,
 }: {
   locale: Locale
   page: 'home' | 'design' | 'missing'
+  localizedPath?: string
 }) {
   const t = await getTranslations('site')
   const alternate = locale === 'fr' ? 'en' : 'fr'
@@ -33,7 +38,7 @@ export async function SiteHeader({
           <Link href={`/${locale}#aide`}>{t('help')}</Link>
         </nav>
         <Link
-          href={page === 'design' ? `/${alternate}/design` : `/${alternate}`}
+          href={(localizedPath ? `/${alternate}/${localizedPath}` : page === 'design' ? `/${alternate}/design` : `/${alternate}`) as Route}
           className="site-language"
           hrefLang={alternate}
           lang={alternate}
@@ -47,6 +52,7 @@ export async function SiteHeader({
 
 export async function SiteFooter({ locale }: { locale: Locale }) {
   const t = await getTranslations('site')
+  const access = onboardingCopy(locale)
 
   return (
     <footer className="site-footer">
@@ -54,6 +60,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
         <p className="text-sm">
           <strong>PlateformeVote</strong>
         </p>
+        {onboardingEnabled() && <Link className="portal-text-link" href={`/${locale}/administration`}>{access.admin}</Link>}
         <Link
           className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4"
           href={`/${locale}#aide`}

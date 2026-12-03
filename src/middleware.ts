@@ -4,14 +4,16 @@ import type { NextRequest } from "next/server"
 import createMiddleware from "next-intl/middleware"
 import { routing } from "@/lib/i18n/routing"
 import { readPublicSupabaseEnv } from "@/lib/supabase/env"
-import { isBackofficeSandboxEnabled } from "@/lib/backoffice/config"
+import { backofficeEnabled } from "@/lib/backoffice/config"
+import { onboardingEnabled } from "@/lib/onboarding/config"
 import type { Database } from "@/types/database"
 
 const handleI18n = createMiddleware(routing)
 
 export async function middleware(request: NextRequest) {
   const isBackoffice = /^\/(?:fr\/|en\/)?backoffice(?:\/|$)/.test(request.nextUrl.pathname)
-  if (isBackoffice && !isBackofficeSandboxEnabled()) return handleI18n(request)
+  if (isBackoffice && !backofficeEnabled()) return handleI18n(request)
+  const isOnboarding = onboardingEnabled() && /^\/(?:fr\/|en\/)?(?:administration|demander-un-espace|invitation|activation|confirmer-demande|completer-demande|mot-de-passe|securite)(?:\/|$)/.test(request.nextUrl.pathname)
   if (/^\/(?:fr|en)(?:\/design)?\/?$/.test(request.nextUrl.pathname) || request.nextUrl.pathname === "/") {
     return handleI18n(request)
   }
@@ -32,7 +34,7 @@ export async function middleware(request: NextRequest) {
         },
         setAll(cookiesToSet, headers) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
-          pendingCookies.push(...cookiesToSet.map((cookie) => isBackoffice
+          pendingCookies.push(...cookiesToSet.map((cookie) => isBackoffice || isOnboarding
             ? { ...cookie, options: { ...cookie.options, httpOnly: true } }
             : cookie))
           Object.entries(headers).forEach(([name, value]) => sessionHeaders.set(name, value))
@@ -52,6 +54,10 @@ export async function middleware(request: NextRequest) {
     response.cookies.set(name, value, options)
   })
   sessionHeaders.forEach((value, name) => response.headers.set(name, value))
+  if (isOnboarding || isBackoffice) {
+    response.headers.set('Cache-Control', 'private, no-store')
+    response.headers.set('Referrer-Policy', 'no-referrer')
+  }
   return response
 }
 

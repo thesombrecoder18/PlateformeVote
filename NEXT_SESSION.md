@@ -2,6 +2,8 @@
 
 ## Prochaine action
 
+Valider les demandes d’espace et l’initialisation du premier super administrateur sur une pile Supabase de test. Suivre les critères et la procédure de validation dans `docs/features/organizations/README.md`, puis appliquer le circuit de publication.
+
 Valider le backoffice des brouillons sur la pile locale Supabase en suivant docs/features/elections/README.md. Les 11 assertions d isolation et de persistance SQL passent sous PostgreSQL embarque.
 
 Terminer la validation S05. Demarrer une pile Supabase locale avec la CLI et Docker, appliquer les migrations sur cette pile, puis lancer les tests SQL.

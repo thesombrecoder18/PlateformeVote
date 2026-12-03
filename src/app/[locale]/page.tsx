@@ -5,6 +5,8 @@ import { SandboxBanner } from '@/components/sandbox-banner'
 import { SiteFooter, SiteHeader } from '@/components/site-shell'
 import { resolveLocale } from '@/lib/i18n/format'
 import { readPublicSupabaseEnv } from '@/lib/supabase/env'
+import { onboardingEnabled } from '@/lib/onboarding/config'
+import { onboardingCopy } from '@/lib/onboarding/copy'
 
 const steps = ['request', 'prepare', 'participate'] as const
 const questions = ['invitation', 'request', 'results', 'security', 'installation'] as const
@@ -12,6 +14,8 @@ const questions = ['invitation', 'request', 'results', 'security', 'installation
 export default async function HomePage() {
   const t = await getTranslations('portal')
   const locale = resolveLocale(await getLocale())
+  const onboarding = onboardingEnabled()
+  const access = onboardingCopy(locale)
 
   return (
     <>
@@ -22,14 +26,14 @@ export default async function HomePage() {
             <h1>{t('headline')}</h1>
             <p className="portal-intro">{t('intro')}</p>
             <div className="portal-actions">
-              <a href="#organiser" className="portal-primary">
-                {t('organizerAction')}
+              <a href={onboarding ? `/${locale}/demander-un-espace` : '#organiser'} className="portal-primary">
+                {onboarding ? access.request : t('organizerAction')}
               </a>
-              <a href="#participer" className="portal-secondary">
-                {t('voterAction')}
+              <a href={onboarding ? `/${locale}/invitation` : '#participer'} className="portal-secondary">
+                {onboarding ? access.invite : t('voterAction')}
               </a>
             </div>
-            <SandboxBanner />
+            {!onboarding && <SandboxBanner />}
           </div>
           <div className="portal-visual" aria-hidden="true">
             <Image
@@ -61,6 +65,7 @@ export default async function HomePage() {
                 </li>
               ))}
             </ol>
+            {onboarding && <a href={`/${locale}/demander-un-espace`} className="portal-text-link">{access.request}</a>}
           </div>
         </section>
 
@@ -93,7 +98,7 @@ export default async function HomePage() {
               {questions.map((question) => (
                 <details key={question}>
                   <summary>{t(`faq.${question}.title`)}</summary>
-                  <p>{t(`faq.${question}.body`)}</p>
+                  <p>{onboarding && question === 'request' ? access.requestFaq : onboarding && question === 'security' ? access.availabilityFaq : t(`faq.${question}.body`)}</p>
                   {question === 'installation' && <p>{t('faq.installation.safari')}</p>}
                 </details>
               ))}

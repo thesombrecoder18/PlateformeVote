@@ -24,18 +24,10 @@ for (const locale of ['fr', 'en'] as const) {
     await page.keyboard.press('Enter')
     await expect(page.getByRole('main')).toBeFocused()
 
-    await page
-      .getByRole('link', {
-        name: french
-          ? 'Organiser un scrutin'
-          : 'Organize an election',
-      })
-      .click()
+    await page.getByRole('navigation').locator('a[href$="#organiser"]').click()
     await expect(page).toHaveURL(/#organiser$/)
     await expect(page.locator('#organiser ol li')).toHaveCount(3)
-    await page
-      .getByRole('link', { name: french ? 'J’ai une invitation' : 'I have an invitation' })
-      .click()
+    await page.getByRole('navigation').locator('a[href$="#participer"]').click()
     await expect(page).toHaveURL(/#participer$/)
     await page
       .getByRole('link', {

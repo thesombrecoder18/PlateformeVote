@@ -137,6 +137,7 @@ export default async function BackofficePage({ params, searchParams }: PageProps
     )
   }
 
+  if (session.state === 'needs-mfa') redirect(`/${locale}/securite`)
   const organizations = await getOrganizations(session)
   if (!slug || slug === 'connexion' || slug === 'espaces') {
     if (item) notFound()

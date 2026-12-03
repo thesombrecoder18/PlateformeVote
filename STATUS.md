@@ -5,6 +5,10 @@ Current phase: Phase B - Identite, tenant, controle d acces
 Current sprint: S05 - Modele organisation/tenant
 Overall status: active
 
+## Demandes d’espace et administration centrale
+
+Parcours FR/EN implémenté sous `WORKSPACE_ONBOARDING_ENABLED`. La migration incrémentale ajoute le registre central, les demandes, les invitations et l’audit. Validation de la pile Supabase Auth, du MFA et de la livraison Brevo en attente sur un environnement de test isolé. Le parcours reste fermé en production.
+
 ## Stack technique
 - Next.js App Router + TypeScript strict
 - Tailwind CSS 3.4

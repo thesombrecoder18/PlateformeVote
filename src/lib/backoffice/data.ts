@@ -1,10 +1,11 @@
 import 'server-only'
 import { cache } from 'react'
+import { onboardingEnabled } from '@/lib/onboarding/config'
 import { createServerSupabaseClient } from '@/lib/supabase/server'
-import { isBackofficeSandboxEnabled } from './config'
+import { backofficeEnabled, isBackofficeSandboxEnabled } from './config'
 
 export const getBackofficeSession = cache(async () => {
-  if (!isBackofficeSandboxEnabled()) return { state: 'unavailable' } as const
+  if (!backofficeEnabled()) return { state: 'unavailable' } as const
   const client = await createServerSupabaseClient({ httpOnly: true })
   const { data, error } = await client.auth.getUser()
   if (
@@ -16,6 +17,11 @@ export const getBackofficeSession = cache(async () => {
     return { state: 'failed' } as const
   }
   if (!data.user) return { state: 'signed-out' } as const
+  if (onboardingEnabled() || !isBackofficeSandboxEnabled()) {
+    const assurance = await client.auth.mfa.getAuthenticatorAssuranceLevel()
+    if (assurance.error) return { state: 'failed' } as const
+    if (assurance.data.currentLevel !== 'aal2') return { state: 'needs-mfa' } as const
+  }
   return { state: 'authenticated', client, userId: data.user.id } as const
 })
 

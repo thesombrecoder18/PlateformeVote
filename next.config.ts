@@ -8,6 +8,9 @@ const config: NextConfig = {
   typedRoutes: true,
   // Keep the install manifest in the document head for browser discovery.
   htmlLimitedBots: /.*/,
+  experimental: {
+    serverActions: { bodySizeLimit: '2mb' },
+  },
   async headers() {
     return [
       {
