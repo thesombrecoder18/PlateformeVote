@@ -41,25 +41,38 @@ export function OnboardingForm({
   )
 }
 
-export function LinkCode({ label }: { label?: string }) {
-  const [code, setCode] = useState('')
+export function useLinkFragment(enabled = true) {
+  const [fragment, setFragment] = useState<string | null>(null)
   useEffect(() => {
-    const fragment = window.location.hash.slice(1)
-    if (!fragment) return
-    setCode(fragment)
-    window.history.replaceState(
-      window.history.state,
-      '',
-      window.location.pathname + window.location.search,
-    )
-  }, [])
+    if (!enabled) return
+    function readFragment() {
+      const fragment = window.location.hash.slice(1)
+      setFragment((previous) => fragment || previous || '')
+      if (!fragment) return
+      window.history.replaceState(
+        window.history.state,
+        '',
+        window.location.pathname + window.location.search,
+      )
+    }
+    readFragment()
+    window.addEventListener('hashchange', readFragment)
+    return () => window.removeEventListener('hashchange', readFragment)
+  }, [enabled])
+  return fragment
+}
+
+export function LinkCode({ label }: { label?: string }) {
+  const fragment = useLinkFragment()
+  const [override, setOverride] = useState<string | null>(null)
+  const code = override ?? fragment ?? ''
   return label ? (
     <label>
       {label}
       <input
         name="code"
         value={code}
-        onChange={(event) => setCode(event.target.value)}
+        onChange={(event) => setOverride(event.target.value)}
         autoCapitalize="off"
         spellCheck={false}
         autoComplete="off"

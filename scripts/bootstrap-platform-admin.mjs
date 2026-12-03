@@ -1,5 +1,6 @@
 import { randomBytes, createHash } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
+import { renderOnboardingEmail } from '../src/lib/onboarding/email-template.mjs'
 
 const [emailArg, flag] = process.argv.slice(2)
 const email = emailArg?.trim().toLowerCase()
@@ -53,16 +54,20 @@ async function main() {
       'Initialisation refusée. Vérifiez la migration et l’absence d’administrateur déjà initialisé.',
     )
   }
-  const link = new URL('/fr/invitation', portal)
-  link.hash = code
   const result = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: { 'api-key': BREVO_API_KEY, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       sender: { email: BREVO_SENDER_EMAIL, name: 'PlateformeVote' },
       to: [{ email }],
-      subject: 'Votre invitation administrateur PlateformeVote',
-      textContent: `Activez votre accès PlateformeVote :\n${link.href}\n\nCode : ${code}`,
+      ...renderOnboardingEmail({
+        locale: 'fr',
+        message: 'administrator',
+        base: portal.origin,
+        path: 'invitation',
+        value: code,
+      }),
+      removeTrackingPixel: true,
     }),
     signal: AbortSignal.timeout(8000),
   }).catch(() => null)

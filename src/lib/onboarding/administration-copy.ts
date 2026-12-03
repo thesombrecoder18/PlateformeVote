@@ -68,6 +68,10 @@ const fr = {
   loading: 'Chargement de l’administration…',
   error: 'Impossible de charger cette page.',
   retry: 'Réessayer',
+  resendInformation: 'Renvoyer la demande de compléments',
+  decisionMailFailed: 'La décision est enregistrée. Le message n’a pas pu être envoyé.',
+  informationMailFailed:
+    'Le dossier attend les compléments. Renvoyez le message depuis cette fiche.',
 }
 
 const en: typeof fr = {
@@ -136,6 +140,9 @@ const en: typeof fr = {
   loading: 'Loading administration…',
   error: 'This page could not be loaded.',
   retry: 'Try again',
+  resendInformation: 'Resend request for more information',
+  decisionMailFailed: 'The decision was saved. The message could not be sent.',
+  informationMailFailed: 'The request is awaiting information. Resend the message from this page.',
 }
 
 export function administrationCopy(locale: Locale) {

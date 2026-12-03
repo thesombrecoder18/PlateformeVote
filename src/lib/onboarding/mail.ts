@@ -1,24 +1,8 @@
 import 'server-only'
 import type { Locale } from '@/types'
+import { renderOnboardingEmail } from './email-template.mjs'
 
 type Message = 'verify' | 'invitation' | 'activate' | 'needs_information' | 'rejected'
-
-const subjects = {
-  fr: {
-    verify: 'Confirmez votre demande d’espace',
-    invitation: 'Votre invitation PlateformeVote',
-    activate: 'Activez votre accès PlateformeVote',
-    needs_information: 'Votre demande nécessite des compléments',
-    rejected: 'Décision concernant votre demande d’espace',
-  },
-  en: {
-    verify: 'Confirm your workspace request',
-    invitation: 'Your PlateformeVote invitation',
-    activate: 'Activate your PlateformeVote access',
-    needs_information: 'Your workspace request needs more information',
-    rejected: 'Decision on your workspace request',
-  },
-}
 
 export async function sendOnboardingMail(
   locale: Locale,
@@ -31,38 +15,34 @@ export async function sendOnboardingMail(
   const apiKey = process.env.BREVO_API_KEY
   const sender = process.env.BREVO_SENDER_EMAIL
   const base = process.env.WORKSPACE_PUBLIC_URL
-  if (!apiKey || !sender || !base) return false
-  const url = new URL(base)
-  if (url.protocol !== 'https:' && !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) {
+  if (!apiKey || !sender || !base) {
+    console.warn('Onboarding email configuration incomplete', {
+      message,
+      apiKey: Boolean(apiKey),
+      sender: Boolean(sender),
+      publicUrl: Boolean(base),
+    })
     return false
   }
-  const link = path ? new URL(`/${locale}/${path}`, url) : null
-  if (link) link.hash = value
-  const subject = subjects[locale][message]
-  const textContent = [
-    subject,
-    link?.href,
-    link && message === 'invitation' ? value : null,
-    link ? null : value,
-    explanation,
-  ]
-    .filter(Boolean)
-    .join('\n\n')
   try {
+    const content = renderOnboardingEmail({ locale, message, base, path, value, explanation })
     const response = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
       headers: { 'api-key': apiKey, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         sender: { email: sender, name: 'PlateformeVote' },
         to: [{ email: to }],
-        subject,
-        textContent,
+        ...content,
+        removeTrackingPixel: true,
       }),
       cache: 'no-store',
       signal: AbortSignal.timeout(8000),
     })
+    if (!response.ok)
+      console.warn('Brevo rejected onboarding email', { message, status: response.status })
     return response.ok
   } catch {
+    console.warn('Onboarding email could not be prepared or sent', { message })
     return false
   }
 }

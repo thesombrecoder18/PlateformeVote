@@ -44,6 +44,28 @@ test('workspace onboarding is gated while production setup is pending', async ({
   }
 })
 
+test('email confirmation distinguishes the page title, the action and an incomplete link', async ({
+  page,
+}) => {
+  test.skip(!enabled, 'Requires the workspace onboarding feature flag')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/fr/confirmer-demande')
+  await expect(page.getByRole('heading', { name: 'Lien incomplet' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Confirmer ma demande' })).toHaveCount(0)
+  await page.goto('/fr/confirmer-demande#malforme')
+  await expect(page.getByRole('heading', { name: 'Vérifiez votre adresse e-mail' })).toBeVisible()
+  await expect(page).toHaveURL(/confirmer-demande$/)
+  const action = page.getByRole('button', { name: 'Confirmer ma demande' })
+  await expect(action).toBeEnabled()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  await page.screenshot({ path: 'test-results/confirmation-mobile.png' })
+  await action.click()
+  await expect(page.getByRole('heading', { name: 'Lien non utilisable' })).toBeVisible()
+  await page.goto('/en/activation#preview')
+  await expect(page.getByRole('heading', { name: 'Your invitation email address' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Activate my access' })).toBeEnabled()
+})
+
 test('the administration sign-in has a dedicated responsive layout', async ({ page }) => {
   test.skip(!enabled, 'Requires the workspace onboarding feature flag')
   for (const width of [360, 390, 768, 1024, 1440, 1920]) {
@@ -52,7 +74,9 @@ test('the administration sign-in has a dedicated responsive layout', async ({ pa
     await expect(page.getByRole('heading', { level: 1, name: 'Administration' })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Organiser', exact: true })).toHaveCount(0)
     await expect(page.getByRole('link', { name: 'Voir le site public' })).toBeVisible()
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    )
     if (width === 390 || width === 1440) {
       await page.screenshot({ path: `test-results/administration-connexion-${width}.png` })
     }

@@ -235,10 +235,18 @@ export async function AdministrationRequest({
   const actors = new Map(directory.data.map(({ user_id, email }) => [user_id, email]))
   const review = { value: 'under_review', label: copy.review }
   const information = { value: 'needs_information', label: copy.needsInformation, reason: true }
+  const previousInformation = history.data.find(({ event }) => event === 'needs_information')
   const options: Decision[] =
     {
       submitted: [review],
-      needs_information: [review, information],
+      needs_information: [
+        {
+          ...information,
+          label: labels.resendInformation,
+          initialReason: previousInformation?.reason ?? '',
+        },
+        review,
+      ],
       under_review: [
         information,
         { value: 'approve', label: copy.approve, reason: true },

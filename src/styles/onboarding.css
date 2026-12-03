@@ -1,3 +1,88 @@
+.email-step {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: var(--color-surface-base);
+}
+
+.email-step-header {
+  padding: 0.9rem clamp(1rem, 5vw, 3rem);
+  background: #fffefa;
+  border-bottom: 1px solid var(--color-surface-border);
+}
+
+.email-step-brand,
+.email-step-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  font-weight: 700;
+}
+
+.email-step-brand img {
+  border-radius: 0.55rem;
+}
+.email-step-main {
+  display: grid;
+  align-items: start;
+  justify-items: center;
+  padding: clamp(1.4rem, 10vh, 5.5rem) 1rem 2rem;
+}
+.email-step-card {
+  width: min(100%, 29rem);
+  border: 1px solid var(--color-surface-border);
+  border-radius: 0.85rem;
+  background: #fffefa;
+  padding: clamp(1.2rem, 5vw, 2rem);
+}
+.email-step-icon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  background: #e7f0e7;
+  color: #245c3f;
+  border-radius: 0.65rem;
+  margin-bottom: 0.95rem;
+}
+.email-step-icon[data-issue='true'] {
+  background: #f7ecd4;
+  color: #61410e;
+}
+.email-step-card h1 {
+  font-size: clamp(1.55rem, 4vw, 2rem);
+  line-height: 1.2;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+.email-step-card p {
+  margin-top: 0.65rem;
+  color: var(--color-ink-muted);
+  line-height: 1.6;
+}
+.email-step-card .email-step-form {
+  gap: 0.9rem;
+  margin-block: 1.2rem 0.7rem;
+}
+.email-step-form > button {
+  width: 100%;
+  justify-content: center;
+}
+.email-step-form small,
+.email-step-back {
+  font-size: 0.875rem;
+}
+.email-step-back {
+  color: var(--color-brand-teal);
+  text-decoration: underline;
+  text-underline-offset: 0.19em;
+  margin-top: 0.25rem;
+}
+.email-step-form .email-step-feedback {
+  color: var(--color-status-danger);
+}
+
 .onboarding-page {
   max-width: 43rem;
   min-height: 65vh;

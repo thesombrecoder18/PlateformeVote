@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { SiteFooter, SiteHeader } from '@/components/site-shell'
 import { LinkCode, MfaForm, OnboardingForm } from '@/components/onboarding/forms'
+import { EmailStep } from '@/components/onboarding/email-step'
 import { AdministrationAccess } from '@/components/onboarding/administration-shell'
 import { administrationCopy } from '@/lib/onboarding/administration-copy'
 import {
@@ -97,6 +98,53 @@ export default async function OnboardingPage({ params, searchParams }: Props) {
       </AdministrationAccess>
     )
   }
+  if (screen === 'confirm' || screen === 'supplement') {
+    return (
+      <EmailStep locale={locale} screen={screen} action={confirmRequest}>
+        {screen === 'supplement' && (
+          <label>
+            {copy.details}
+            <textarea name="details" rows={5} minLength={2} maxLength={4000} required />
+          </label>
+        )}
+      </EmailStep>
+    )
+  }
+  if (screen === 'activation') {
+    return (
+      <EmailStep locale={locale} screen={screen} action={verifyActivation.bind(null, locale)} />
+    )
+  }
+  if (screen === 'setPassword') {
+    return (
+      <EmailStep locale={locale} screen={screen} action={setInvitationPassword.bind(null, locale)}>
+        <label>
+          {copy.password}
+          <input
+            name="password"
+            type="password"
+            autoComplete="new-password"
+            minLength={12}
+            maxLength={72}
+            aria-describedby="email-step-password-help"
+            required
+          />
+          <small id="email-step-password-help">{copy.passwordHelp}</small>
+        </label>
+        <label>
+          {copy.passwordConfirmation}
+          <input
+            name="passwordConfirmation"
+            type="password"
+            autoComplete="new-password"
+            minLength={12}
+            maxLength={72}
+            required
+          />
+        </label>
+      </EmailStep>
+    )
+  }
   return (
     <>
       <SiteHeader
@@ -172,57 +220,6 @@ export default async function OnboardingPage({ params, searchParams }: Props) {
               </>
             )}
           </>
-        )}
-        {(screen === 'confirm' || screen === 'supplement') && (
-          <OnboardingForm action={confirmRequest} copy={copy} submit={copy[screen]}>
-            <LinkCode />
-            {screen === 'supplement' && (
-              <label>
-                {copy.details}
-                <textarea name="details" rows={5} minLength={2} maxLength={4000} required />
-              </label>
-            )}
-          </OnboardingForm>
-        )}
-        {screen === 'activation' && (
-          <OnboardingForm
-            action={verifyActivation.bind(null, locale)}
-            copy={copy}
-            submit={copy.activation}
-          >
-            <LinkCode />
-          </OnboardingForm>
-        )}
-        {screen === 'setPassword' && (
-          <OnboardingForm
-            action={setInvitationPassword.bind(null, locale)}
-            copy={copy}
-            submit={copy.setPassword}
-          >
-            <p>{copy.passwordHelp}</p>
-            <label>
-              {copy.password}
-              <input
-                name="password"
-                type="password"
-                autoComplete="new-password"
-                minLength={12}
-                maxLength={72}
-                required
-              />
-            </label>
-            <label>
-              {copy.passwordConfirmation}
-              <input
-                name="passwordConfirmation"
-                type="password"
-                autoComplete="new-password"
-                minLength={12}
-                maxLength={72}
-                required
-              />
-            </label>
-          </OnboardingForm>
         )}
         {screen === 'mfa' && (
           <>

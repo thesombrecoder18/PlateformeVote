@@ -10,6 +10,7 @@ export type Decision = {
   value: string
   label: string
   reason?: boolean
+  initialReason?: string
   danger?: boolean
 }
 
@@ -67,7 +68,14 @@ export function AdministrationDecision({
           {decision?.reason && (
             <label>
               {copy.reason}
-              <textarea key={decision.value} name="reason" rows={4} maxLength={2000} required />
+              <textarea
+                key={decision.value}
+                name="reason"
+                rows={4}
+                maxLength={2000}
+                defaultValue={decision.initialReason}
+                required
+              />
               <small>{labels.decisionHint}</small>
             </label>
           )}
@@ -94,7 +102,11 @@ export function AdministrationDecision({
           className={`admin-feedback ${result.notice === 'mailFailed' ? 'admin-feedback-warning' : ''}`}
           role="status"
         >
-          {copy.notice[result.notice]}
+          {result.notice === 'mailFailed'
+            ? decision?.value === 'needs_information'
+              ? labels.informationMailFailed
+              : labels.decisionMailFailed
+            : copy.notice[result.notice]}
         </p>
       )}
     </>
