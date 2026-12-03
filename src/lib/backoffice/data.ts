@@ -20,7 +20,8 @@ export const getBackofficeSession = cache(async () => {
   if (onboardingEnabled() || !isBackofficeSandboxEnabled()) {
     const assurance = await client.auth.mfa.getAuthenticatorAssuranceLevel()
     if (assurance.error) return { state: 'failed' } as const
-    if (assurance.data.currentLevel !== 'aal2') return { state: 'needs-mfa' } as const
+    if (assurance.data.nextLevel === 'aal2' && assurance.data.currentLevel !== 'aal2')
+      return { state: 'needs-mfa' } as const
   }
   return { state: 'authenticated', client, userId: data.user.id } as const
 })

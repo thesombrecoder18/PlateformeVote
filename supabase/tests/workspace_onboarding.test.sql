@@ -1,6 +1,6 @@
 begin;
 
-select plan(27);
+select plan(32);
 
 insert into auth.users (id, email, email_confirmed_at) values
   ('380d266f-a580-43b6-b7c7-14e38e861a01', 'central@example.com', now()),
@@ -51,7 +51,21 @@ select is(public.accept_workspace_invitation('second-code'), null::text, 'the in
 select is((select count(slug) from public.organizations), 1::bigint, 'a representative sees their workspace after MFA');
 select is((select count(id) from public.workspace_requests), 0::bigint, 'organization administrators cannot see the central queue');
 select set_config('request.jwt.claims', '{"aal":"aal1"}', true);
-select is((select count(slug) from public.organizations), 0::bigint, 'the organization is hidden without MFA');
+select is((select count(slug) from public.organizations), 1::bigint, 'a representative without an enrolled factor sees their workspace at AAL1');
+select is((select count(id) from public.workspace_requests), 0::bigint, 'the organization role still cannot see the central queue at AAL1');
+reset role;
+insert into auth.mfa_factors (id, user_id, factor_type, status, created_at, updated_at)
+values ('4f68f1ed-fa66-41a6-9199-9d1828c2f099', '380d266f-a580-43b6-b7c7-14e38e861a02', 'totp', 'unverified', now(), now());
+set local role authenticated;
+select is((select count(slug) from public.organizations), 1::bigint, 'an unverified factor does not block organization access');
+reset role;
+update auth.mfa_factors set status = 'verified' where id = '4f68f1ed-fa66-41a6-9199-9d1828c2f099';
+set local role authenticated;
+select is((select count(slug) from public.organizations), 0::bigint, 'an enrolled factor blocks workspace access at AAL1');
+select set_config('request.jwt.claims', '{"aal":"aal2"}', true);
+select is((select count(slug) from public.organizations), 1::bigint, 'a representative with an enrolled factor can access their workspace at AAL2');
+select set_config('request.jwt.claim.sub', '380d266f-a580-43b6-b7c7-14e38e861a03', true);
+select is((select count(slug) from public.organizations), 0::bigint, 'removing mandatory enrollment does not expose other organizations');
 
 reset role;
 select * from finish();

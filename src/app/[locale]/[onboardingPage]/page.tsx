@@ -76,7 +76,11 @@ export default async function OnboardingPage({ params, searchParams }: Props) {
     if (isCentral && !(await hasCentralRole(user.id))) redirect(`/${locale}/backoffice`)
     const assurance = await client.auth.mfa.getAuthenticatorAssuranceLevel()
     if (assurance.error) throw new Error('Unable to verify assurance level')
-    if (assurance.data.currentLevel === 'aal2') redirect(onboardingPath(locale, destination))
+    if (
+      assurance.data.currentLevel === 'aal2' ||
+      (!isCentral && assurance.data.nextLevel !== 'aal2')
+    )
+      redirect(onboardingPath(locale, destination))
     const factors = await client.auth.mfa.listFactors()
     if (factors.error) throw new Error('Unable to list authentication factors')
     factor = factors.data.totp[0]?.id

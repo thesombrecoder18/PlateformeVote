@@ -222,7 +222,7 @@ AprÃ¨s approbation uniquement : crÃ©er le tenant, gÃ©nÃ©rer un slug cont
 
 ## 7.1 MFA
 
-MFA obligatoire par TOTP pour le super administrateur, l'administrateur d'organisation et les gestionnaires ayant des permissions sensibles. L'auditeur est soumis au MFA selon le niveau d'accÃ¨s ; le systÃ¨me peut l'imposer par politique. L'Ã©lecteur dispose d'un MFA facultatif ou activable par organisation.
+MFA TOTP obligatoire pour le super administrateur de plateforme et pour les opérations électorales sensibles définies par politique. L’accès courant à l’espace d’organisation et aux brouillons ne requiert pas d’enrôlement. Un facteur déjà vérifié reste demandé à la connexion. L’auditeur est soumis au MFA selon le niveau d’accès. L’électeur dispose d’un MFA facultatif ou activable par organisation.
 
 PrÃ©voir enrÃ´lement, QR code, vÃ©rification initiale, challenge Ã  la connexion, codes de rÃ©cupÃ©ration si pris en charge par la stratÃ©gie retenue, rÃ©vocation, rÃ©-enrÃ´lement et journalisation des changements MFA. Un Ã©cran MFA ne suffit pas : les actions et endpoints sensibles doivent vÃ©rifier le niveau d'assurance de session cÃ´tÃ© serveur et, quand possible, en RLS.
 

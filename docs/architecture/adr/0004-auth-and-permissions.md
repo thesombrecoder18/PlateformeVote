@@ -28,7 +28,8 @@ Un utilisateur ne peut pas s attribuer des permissions superieures.
 
 ## MFA
 
-Obligatoire pour super admin, admin org, gestionnaires sensibles.
+Obligatoire pour le super administrateur de plateforme et pour les actions électorales sensibles à leur mise en service.
+L’accès au backoffice d’organisation et aux brouillons est possible sans enrôlement MFA. Un facteur déjà vérifié reste exigé à la connexion.
 Auditeur selon niveau d acces.
 Electeur : facultatif ou configurable par organisation.
 
@@ -43,4 +44,4 @@ Electeur : facultatif ou configurable par organisation.
 
 Les rôles centraux sont conservés dans un registre Supabase indépendant des adhésions aux organisations. Une opération centrale vérifie la présence d’un compte actif et le niveau AAL2. Une fonction réservée au rôle service prépare une première invitation avant le premier administrateur actif.
 
-Une invitation lie une empreinte SHA-256 d’un code aléatoire de 192 bits à une adresse vérifiée et, pour l’accès d’organisation, à un tenant. La consommation et l’attribution de l’adhésion partagent une transaction et verrouillent l’invitation. Le MFA s’applique avant de lire ou d’écrire dans le backoffice d’organisation. Les confirmations par e-mail utilisent un formulaire POST et transmettent le code dans le fragment de l’URL, hors de la requête HTTP de navigation.
+Une invitation lie une empreinte SHA-256 d’un code aléatoire de 192 bits à une adresse vérifiée et, pour l’accès d’organisation, à un tenant. La consommation et l’attribution de l’adhésion partagent une transaction et verrouillent l’invitation. La politique RLS d’adhésion vérifie le second facteur pour les comptes qui en ont déjà enregistré un. Les confirmations par e-mail utilisent un formulaire POST et transmettent le code dans le fragment de l’URL, hors de la requête HTTP de navigation.
