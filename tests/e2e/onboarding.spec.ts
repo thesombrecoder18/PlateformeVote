@@ -43,3 +43,22 @@ test('workspace onboarding is gated while production setup is pending', async ({
     expect((await page.goto(`/fr/${path}`))?.status()).toBe(404)
   }
 })
+
+test('the administration sign-in has a dedicated responsive layout', async ({ page }) => {
+  test.skip(!enabled, 'Requires the workspace onboarding feature flag')
+  for (const width of [360, 390, 768, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/fr/administration')
+    await expect(page.getByRole('heading', { level: 1, name: 'Administration' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Organiser', exact: true })).toHaveCount(0)
+    await expect(page.getByRole('link', { name: 'Voir le site public' })).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    if (width === 390 || width === 1440) {
+      await page.screenshot({ path: `test-results/administration-connexion-${width}.png` })
+    }
+  }
+  const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+  expect(axe.violations).toEqual([])
+  await page.getByRole('link', { name: 'English' }).click()
+  await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible()
+})

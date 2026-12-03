@@ -3,6 +3,8 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { SiteFooter, SiteHeader } from '@/components/site-shell'
 import { LinkCode, MfaForm, OnboardingForm } from '@/components/onboarding/forms'
+import { AdministrationAccess } from '@/components/onboarding/administration-shell'
+import { administrationCopy } from '@/lib/onboarding/administration-copy'
 import {
   beginMfa,
   confirmRequest,
@@ -73,6 +75,27 @@ export default async function OnboardingPage({ params, searchParams }: Props) {
     const factors = await client.auth.mfa.listFactors()
     if (factors.error) throw new Error('Unable to list authentication factors')
     factor = factors.data.totp[0]?.id
+  }
+  if (screen === 'mfa' && destination === 'administration') {
+    return (
+      <AdministrationAccess
+        locale={locale}
+        title={copy.mfa}
+        description={administrationCopy(locale).securityIntro}
+        alternatePath="/securite?destination=administration"
+      >
+        <MfaForm
+          copy={copy}
+          enroll={beginMfa}
+          verify={verifyMfa.bind(null, locale)}
+          factor={factor}
+          destination={destination}
+        />
+        <form action={signOutOnboarding.bind(null, locale, destination)}>
+          <button className="admin-link">{copy.logout}</button>
+        </form>
+      </AdministrationAccess>
+    )
   }
   return (
     <>
