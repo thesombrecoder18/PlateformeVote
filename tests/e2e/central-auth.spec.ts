@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js'
 import { TOTP } from 'otpauth'
 
 test.use({ trace: 'off' })
+test.describe.configure({ retries: 0 })
 
 test('the invited first administrator must complete real Supabase MFA', async ({ page }) => {
   test.skip(process.env.CENTRAL_AUTH_E2E !== 'true', 'Requires a disposable Supabase instance')
