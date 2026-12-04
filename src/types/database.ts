@@ -277,6 +277,7 @@ export type Database = {
       }
       organization_branding: {
         Row: {
+          logo_png: string | null
           display_name: string | null
           accent_color: string | null
           support_email: string | null
@@ -288,6 +289,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          logo_png?: string | null
           display_name?: string | null
           accent_color?: string | null
           support_email?: string | null
@@ -299,6 +301,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          logo_png?: string | null
           display_name?: string | null
           accent_color?: string | null
           support_email?: string | null

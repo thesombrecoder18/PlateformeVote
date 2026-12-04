@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { OrganizationLogo } from './organization-logo'
 import { accentText, safeAccent, type IdentityIssue } from '@/lib/backoffice/organization-identity'
 
 type Result = IdentityIssue | 'saved' | null
@@ -17,6 +18,7 @@ export function OrganizationIdentityForm({
   labels,
   inheritedAccent,
   inheritedSupport,
+  logo,
 }: {
   action: (previous: Result, form: FormData) => Promise<Exclude<Result, null>>
   values: { display_name: string | null; accent_color: string | null; support_email: string | null }
@@ -24,6 +26,7 @@ export function OrganizationIdentityForm({
   labels: IdentityLabels
   inheritedAccent?: string
   inheritedSupport?: string | null
+  logo?: { source?: string; label: string; help: string; remove: string }
 }) {
   const [result, submit, pending] = useActionState(action, null)
   const [name, setName] = useState(values.display_name ?? '')
@@ -66,6 +69,27 @@ export function OrganizationIdentityForm({
             onChange={(event) => setEmail(event.target.value)}
           />
         </label>
+        {logo && (
+          <>
+            <label>
+              {logo.label}
+              <input
+                type="file"
+                name="logo"
+                accept="image/png"
+                aria-describedby="organization-logo-help"
+              />
+            </label>
+            <p id="organization-logo-help">{logo.help}</p>
+            {logo.source && (
+              <label className="bo-check">
+                <input type="checkbox" name="removeLogo" />
+                {logo.remove}
+              </label>
+            )}
+          </>
+        )}
+        <OrganizationLogo source={logo?.source} />
         <p
           className="bo-message-cta"
           style={{ background: previewColor, color: accentText(previewColor) }}

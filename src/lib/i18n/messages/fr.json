@@ -182,6 +182,10 @@
     }
   },
   "organizationIdentity": {
+    "logo": "Logo de l’organisation",
+    "logoHelp": "PNG uniquement, 128 Kio maximum, jusqu’à 1 024 × 1 024 pixels.",
+    "removeLogo": "Retirer le logo enregistré",
+    "invalidWithLogo": "Vérifiez les champs et le format du logo si vous avez ajouté un fichier.",
     "electionHeading": "Présentation du scrutin",
     "electionIntro": "Les champs vides reprennent le nom, la couleur et le contact de l’organisation. Ces réglages s’appliquent aux aperçus de ce scrutin.",
     "electionSave": "Enregistrer la présentation",

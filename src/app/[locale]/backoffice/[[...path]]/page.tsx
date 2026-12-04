@@ -25,6 +25,7 @@ import { VoterEligibilityForm, VoterImportForm } from '@/components/backoffice/v
 import { ElectionRulesForm } from '@/components/backoffice/election-rules-form'
 import { ElectionMessageForm } from '@/components/backoffice/election-message-form'
 import { OrganizationIdentityForm } from '@/components/backoffice/organization-identity-form'
+import { OrganizationLogo } from '@/components/backoffice/organization-logo'
 import { buttonClassName } from '@/components/ui/button'
 import {
   applyElectionTemplate,
@@ -43,6 +44,7 @@ import {
 import { reviewContest } from '@/lib/backoffice/ballot-review'
 import { electionRulesColumns } from '@/lib/backoffice/election-rules'
 import { electionMessageKinds } from '@/lib/backoffice/election-messages'
+import { logoDataUrl } from '@/lib/backoffice/organization-logo'
 import {
   accentText,
   defaultAccent,
@@ -270,6 +272,7 @@ export default async function BackofficePage({ params, searchParams }: PageProps
     color: defaultAccent,
     supportEmail: null,
   })
+  const organizationLogo = logoDataUrl(identity?.data?.logo_png)
   if (item === 'identite') {
     return (
       <Workspace
@@ -293,6 +296,12 @@ export default async function BackofficePage({ params, searchParams }: PageProps
         ) : (
           <OrganizationIdentityForm
             officialName={tenant.name}
+            logo={{
+              source: organizationLogo,
+              label: identityCopy('logo'),
+              help: identityCopy('logoHelp'),
+              remove: identityCopy('removeLogo'),
+            }}
             values={
               identity?.data ?? { display_name: null, accent_color: null, support_email: null }
             }
@@ -308,7 +317,7 @@ export default async function BackofficePage({ params, searchParams }: PageProps
               supportEmail: identityCopy('supportEmail'),
               save: identityCopy('save'),
               saving: t('saving'),
-              invalid: identityCopy('invalid'),
+              invalid: identityCopy('invalidWithLogo'),
               conflict: identityCopy('conflict'),
               unavailable: identityCopy('unavailable'),
               saved: identityCopy('saved'),
@@ -781,6 +790,7 @@ export default async function BackofficePage({ params, searchParams }: PageProps
       {ballot?.data && (
         <section id="ballot-preview" className="bo-ballot" aria-labelledby="preview-heading">
           <h2 id="preview-heading">{ballotCopy('preview')}</h2>
+          <OrganizationLogo source={organizationLogo} />
           {customIdentity && (
             <a className="bo-text" href="#election-identity">
               {identityCopy('electionHeading')}
@@ -1046,6 +1056,7 @@ export default async function BackofficePage({ params, searchParams }: PageProps
                     values={savedMessage ?? defaults}
                     defaults={defaults}
                     context={{ election: draft.title, organization: presentation.name }}
+                    logo={organizationLogo}
                     accent={presentation.color}
                     supportEmail={presentation.supportEmail}
                     callToAction={messageCopy(`${kind}.action`)}

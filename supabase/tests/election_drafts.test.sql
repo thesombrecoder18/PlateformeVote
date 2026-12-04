@@ -1,6 +1,6 @@
 begin;
 
-select plan(48);
+select plan(51);
 
 insert into auth.users (id, email) values
   ('b1000000-0000-4000-8000-000000000001', 'rls-a@example.com'),
@@ -21,6 +21,11 @@ select lives_ok($$insert into public.organization_branding (tenant_id, display_n
   'Le responsable de A peut configurer son identité');
 select throws_ok($$update public.organization_branding set accent_color = 'red'$$,
   '23514', null, 'La couleur doit être hexadécimale');
+select lives_ok($$update public.organization_branding set logo_png =
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1sAAAAASUVORK5CYII='$$,
+  'Le responsable de A peut enregistrer un logo PNG');
+select throws_ok($$update public.organization_branding set logo_png = '<svg />'$$,
+  '23514', null, 'Un logo hors format est refusé');
 select lives_ok($$insert into public.elections (id, tenant_id, title) values
   ('c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000001', 'Premier brouillon')$$,
   'A peut creer son brouillon');
@@ -100,6 +105,7 @@ select throws_ok($$insert into public.election_contests
 
 set local request.jwt.claim.sub = 'b1000000-0000-4000-8000-000000000002';
 select is((select count(tenant_id) from public.organization_branding), 0::bigint, 'B ne voit pas l’identité de A');
+select is((select count(logo_png) from public.organization_branding), 0::bigint, 'B ne voit pas le logo de A');
 select throws_ok($$insert into public.organization_branding (tenant_id, display_name)
   values ('a1000000-0000-4000-8000-000000000002', 'Identité fictive B')$$,
   '42501', null, 'Un gestionnaire ne change pas l’identité de son organisation');

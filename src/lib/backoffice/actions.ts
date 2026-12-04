@@ -19,6 +19,7 @@ import {
   type ElectionMessageIssue,
 } from './election-messages'
 import { readOrganizationIdentity, type IdentityIssue } from './organization-identity'
+import { readOrganizationLogo } from './organization-logo'
 
 function field(form: FormData, name: string) {
   const value = form.get(name)
@@ -42,15 +43,18 @@ export async function saveOrganizationIdentity(
     (entry) => entry.slug === slug && entry.role === 'organization_admin',
   )
   if (!organization) return 'unavailable'
+  const upload = await readOrganizationLogo(form)
+  if (upload.error) return 'invalid'
+  const update = upload.logo === undefined ? values : { ...values, logo_png: upload.logo }
   const branding = session.client.from('organization_branding')
   const result =
     version === null
       ? await branding
-          .insert({ ...values, tenant_id: organization.tenant_id })
+          .insert({ ...update, tenant_id: organization.tenant_id })
           .select('updated_at')
           .single()
       : await branding
-          .update(values)
+          .update(update)
           .eq('tenant_id', organization.tenant_id)
           .eq('updated_at', version)
           .select('updated_at')

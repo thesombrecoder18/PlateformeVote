@@ -1,6 +1,6 @@
 import { contrastRatio } from '@/lib/design/contrast'
 
-export const identityColumns = 'display_name, accent_color, support_email, updated_at' as const
+export const identityColumns = 'display_name, accent_color, support_email, updated_at, logo_png' as const
 export const electionIdentityColumns =
   'brand_name, brand_accent_color, brand_support_email' as const
 export const defaultAccent = '#15392b'

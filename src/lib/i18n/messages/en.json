@@ -182,6 +182,10 @@
     }
   },
   "organizationIdentity": {
+    "logo": "Organization logo",
+    "logoHelp": "PNG only, up to 128 KiB and 1,024 × 1,024 pixels.",
+    "removeLogo": "Remove the saved logo",
+    "invalidWithLogo": "Check the fields and the logo format if you attached a file.",
     "electionHeading": "Election presentation",
     "electionIntro": "Empty fields inherit your organization’s name, color and contact. These settings apply to previews for this election.",
     "electionSave": "Save presentation",

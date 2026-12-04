@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { OrganizationLogo } from './organization-logo'
 import { accentText } from '@/lib/backoffice/organization-identity'
 import {
   renderElectionMessage,
@@ -31,6 +32,7 @@ export function ElectionMessageForm({
   callToAction,
   accent,
   supportEmail,
+  logo,
 }: {
   action: (previous: Result, form: FormData) => Promise<Exclude<Result, null>>
   values: ElectionMessage
@@ -40,6 +42,7 @@ export function ElectionMessageForm({
   callToAction: string
   accent: string
   supportEmail: string | null
+  logo?: string
 }) {
   const [result, submit, pending] = useActionState(action, null)
   const [draft, setDraft] = useState(values)
@@ -85,6 +88,7 @@ export function ElectionMessageForm({
       {result && <p role={result === 'saved' ? 'status' : 'alert'}>{labels[result]}</p>}
       {preview && (
         <article className="bo-message-preview" aria-label={labels.preview}>
+          <OrganizationLogo source={logo} />
           <strong>{context.organization}</strong>
           <h4>{renderElectionMessage(draft.subject, context)}</h4>
           <p>{renderElectionMessage(draft.body, context)}</p>
