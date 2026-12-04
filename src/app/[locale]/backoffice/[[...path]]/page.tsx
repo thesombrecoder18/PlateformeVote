@@ -414,14 +414,14 @@ export default async function BackofficePage({ params, searchParams }: PageProps
               {t('searchTitle')}
               <input type="search" name="recherche" maxLength={160} defaultValue={term} />
             </label>
-            <label>
-              {t('scheduleFilter')}
-              <select name="calendrier" defaultValue={schedule}>
+            <div className="bo-search-field">
+              <label htmlFor="draft-schedule-filter">{t('scheduleFilter')}</label>
+              <select id="draft-schedule-filter" name="calendrier" defaultValue={schedule}>
                 <option value="all">{t('allSchedules')}</option>
                 <option value="complete">{t('completeSchedule')}</option>
                 <option value="incomplete">{t('incompleteSchedule')}</option>
               </select>
-            </label>
+            </div>
             <button className={buttonClassName({ variant: 'secondary' })} type="submit">
               {t('filterSubmit')}
             </button>
