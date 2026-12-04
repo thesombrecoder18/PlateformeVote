@@ -42,7 +42,7 @@ test('sandbox managers create and persist a draft within their own organization'
   const presidency = page.locator('details').filter({ hasText: 'Présidence' })
   await presidency.locator('summary').click()
   await expect(presidency.getByLabel('Intitulé')).toHaveValue('Présidence')
-  await presidency.getByText('Ajouter un candidat', { exact: true }).click()
+  await presidency.locator('summary').filter({ hasText: /^Ajouter un candidat$/ }).click()
   await presidency.getByLabel('Nom du candidat').fill('Candidature fictive')
   await presidency.getByRole('button', { name: 'Ajouter un candidat' }).click()
   await expect(presidency.getByText('1. Candidature fictive', { exact: true })).toBeVisible()

@@ -50,7 +50,10 @@ try {
   run('pnpm', ['build'], pnpmOptions)
   run(
     'pnpm',
-    ['exec', 'playwright', 'test', 'tests/e2e/backoffice.spec.ts', '--reporter=line'],
+    [
+      'exec', 'playwright', 'test', 'tests/e2e/backoffice.spec.ts',
+      process.env.GITHUB_ACTIONS === 'true' ? '--reporter=line,github' : '--reporter=line',
+    ],
     pnpmOptions,
   )
   if (full) {
