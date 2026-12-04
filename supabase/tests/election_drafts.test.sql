@@ -1,6 +1,6 @@
 begin;
 
-select plan(58);
+select plan(62);
 
 insert into auth.users (id, email) values
   ('b1000000-0000-4000-8000-000000000001', 'rls-a@example.com'),
@@ -120,8 +120,20 @@ select is((select body from public.election_messages where election_id = 'c10000
   'Message fictif', 'La copie conserve les messages');
 select is((select count(*) from public.election_voters where election_id = 'c1000000-0000-4000-8000-000000000005'),
   0::bigint, 'La copie ne transfère aucune donnée électeur');
+select is((select count(id) from public.search_election_drafts(
+  'a1000000-0000-4000-8000-000000000001', 'BROUILLON', 'complete')),
+  1::bigint, 'Recherche par titre sans distinction de casse et avec calendrier complet');
+select is((select count(id) from public.search_election_drafts(
+  'a1000000-0000-4000-8000-000000000001', 'Copie', 'incomplete')),
+  1::bigint, 'Le filtre trouve la copie sans dates');
+select is((select count(id) from public.search_election_drafts(
+  'a1000000-0000-4000-8000-000000000001', '%_*', 'all')),
+  0::bigint, 'Les caractères de motif sont recherchés littéralement');
 
 set local request.jwt.claim.sub = 'b1000000-0000-4000-8000-000000000002';
+select is((select count(id) from public.search_election_drafts(
+  'a1000000-0000-4000-8000-000000000001', '', 'all')),
+  0::bigint, 'La recherche ne révèle aucun brouillon de A à B');
 select is(public.duplicate_election_draft('c1000000-0000-4000-8000-000000000001',
   'c1000000-0000-4000-8000-000000000006', 'Copie interdite'), false, 'B ne duplique pas A');
 select is((select count(tenant_id) from public.organization_branding), 0::bigint, 'B ne voit pas l’identité de A');

@@ -32,6 +32,10 @@ Exécuter `node --env-file=.env.local scripts/seed-backoffice.mjs`, puis `pnpm d
 
 ## Scénario de validation
 
+### Retrouver et reprendre un brouillon
+
+La liste cherche une partie du titre sans distinguer la casse et filtre selon la présence des dates. La pagination conserve la recherche et le filtre. Les résultats sont limités à l’organisation autorisée par les politiques existantes. Une navigation dans le brouillon permet d’accéder au calendrier, au bulletin, à l’aperçu, à la liste électorale, aux règles, à la présentation et aux messages.
+
 ### Réutiliser un brouillon
 
 La duplication crée un nouveau brouillon dans la même organisation. La copie reprend la structure du bulletin, les choix, les règles, la présentation et les messages personnalisés dans la même transaction. Les dates et la liste électorale repartent à vide. Les postes et les choix reçoivent de nouveaux identifiants. Le brouillon source reste disponible et les permissions inter-organisations s’appliquent à la copie.

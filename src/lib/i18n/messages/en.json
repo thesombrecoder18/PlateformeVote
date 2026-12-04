@@ -353,6 +353,16 @@
     "saveFirst": "Save the draft to start building the ballot."
   },
   "backoffice": {
+    "filterHeading": "Draft filters",
+    "searchTitle": "Search by title",
+    "scheduleFilter": "Schedule",
+    "allSchedules": "All schedules",
+    "completeSchedule": "Both dates set",
+    "incompleteSchedule": "At least one date missing",
+    "filterSubmit": "Apply filters",
+    "filterReset": "Clear filters",
+    "searchEmpty": "No drafts match these filters",
+    "draftNavigation": "Draft sections",
     "copyHeading": "Duplicate configuration",
     "copyIntro": "The new draft inherits the ballot, rules, presentation and messages. Add its dates and voter list separately.",
     "copyTitle": "Copy of {title}",

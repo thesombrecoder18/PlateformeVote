@@ -73,6 +73,8 @@ type PageProps = {
     liste?: string
     regles?: string
     langueMessage?: string
+    recherche?: string
+    calendrier?: string
   }>
 }
 
@@ -332,15 +334,37 @@ export default async function BackofficePage({ params, searchParams }: PageProps
   if (!item) {
     const page = /^\d{1,5}$/.test(search.page ?? '') ? Math.max(1, Number(search.page)) : 1
     const offset = (page - 1) * 30
-    const { data, error } = await session.client
-      .from('elections')
-      .select(draftColumns)
-      .eq('tenant_id', tenant.tenant_id)
-      .eq('status', 'draft')
+    const term = typeof search.recherche === 'string' ? search.recherche.trim().slice(0, 160) : ''
+    const schedule =
+      search.calendrier === 'complete' || search.calendrier === 'incomplete'
+        ? search.calendrier
+        : 'all'
+    const filtering = term !== '' || schedule !== 'all'
+    const drafts = filtering
+      ? session.client
+          .rpc('search_election_drafts', {
+            p_tenant: tenant.tenant_id,
+            p_query: term,
+            p_schedule: schedule,
+          })
+          .select(draftColumns)
+      : session.client
+          .from('elections')
+          .select(draftColumns)
+          .eq('tenant_id', tenant.tenant_id)
+          .eq('status', 'draft')
+    const { data, error } = await drafts
       .order('updated_at', { ascending: false })
       .order('id')
       .range(offset, offset + 30)
-    if (error) throw new Error('Draft list failed')
+    if (error && !filtering) throw new Error('Draft list failed')
+    const results = data ?? []
+    const pageLink = (next: number) => {
+      const params = new URLSearchParams({ page: String(next) })
+      if (term) params.set('recherche', term)
+      if (schedule !== 'all') params.set('calendrier', schedule)
+      return `${list}?${params}` as Route
+    }
     return (
       <Workspace
         locale={locale}
@@ -365,13 +389,39 @@ export default async function BackofficePage({ params, searchParams }: PageProps
             <LinkProgress message={common('loading')} />
           </Link>
         </div>
-        {data.length ? (
+        {(results.length > 0 || filtering || page > 1) && (
+          <form className="bo-draft-search" action={list} aria-label={t('filterHeading')}>
+            <label>
+              {t('searchTitle')}
+              <input type="search" name="recherche" maxLength={160} defaultValue={term} />
+            </label>
+            <label>
+              {t('scheduleFilter')}
+              <select name="calendrier" defaultValue={schedule}>
+                <option value="all">{t('allSchedules')}</option>
+                <option value="complete">{t('completeSchedule')}</option>
+                <option value="incomplete">{t('incompleteSchedule')}</option>
+              </select>
+            </label>
+            <button className={buttonClassName({ variant: 'secondary' })} type="submit">
+              {t('filterSubmit')}
+            </button>
+            {filtering && (
+              <Link className="bo-text" href={list}>
+                {t('filterReset')}
+              </Link>
+            )}
+          </form>
+        )}
+        {error ? (
+          <p role="status">{t('retryBody')}</p>
+        ) : results.length ? (
           <section aria-labelledby="workspace-drafts">
             <h2 id="workspace-drafts" className="bo-section-title">
               {t('drafts')}
             </h2>
             <ul className="bo-rows">
-              {data.slice(0, 30).map((draft) => (
+              {results.slice(0, 30).map((draft) => (
                 <li key={draft.id}>
                   <div>
                     <Link href={`${list}/${draft.id}` as Route}>
@@ -406,16 +456,14 @@ export default async function BackofficePage({ params, searchParams }: PageProps
         ) : (
           <div className="bo-empty">
             <ClipboardList size={25} aria-hidden="true" />
-            <h2>{t(page === 1 ? 'emptyTitle' : 'noPage')}</h2>
-            {page === 1 && <p>{t('emptyBody')}</p>}
+            <h2>{t(filtering ? 'searchEmpty' : page === 1 ? 'emptyTitle' : 'noPage')}</h2>
+            {!filtering && page === 1 && <p>{t('emptyBody')}</p>}
           </div>
         )}
-        {(page > 1 || data.length > 30) && (
+        {!error && (page > 1 || results.length > 30) && (
           <nav className="bo-pagination" aria-label={t('pagination')}>
-            {page > 1 && <Link href={`${list}?page=${page - 1}` as Route}>{t('previous')}</Link>}
-            {data.length > 30 && (
-              <Link href={`${list}?page=${page + 1}` as Route}>{t('next')}</Link>
-            )}
+            {page > 1 && <Link href={pageLink(page - 1)}>{t('previous')}</Link>}
+            {results.length > 30 && <Link href={pageLink(page + 1)}>{t('next')}</Link>}
           </nav>
         )}
       </Workspace>
@@ -565,6 +613,17 @@ export default async function BackofficePage({ params, searchParams }: PageProps
         </div>
       </div>
       {draft && (
+        <nav className="bo-section-nav" aria-label={t('draftNavigation')}>
+          <a href="#draft-details">{t('details')}</a>
+          {ballot && <a href="#ballot">{ballotCopy('heading')}</a>}
+          {ballot?.data && <a href="#ballot-preview">{ballotCopy('preview')}</a>}
+          {voters && <a href="#voters">{votersCopy('heading')}</a>}
+          <a href="#rules">{rulesCopy('heading')}</a>
+          <a href="#election-identity">{identityCopy('electionHeading')}</a>
+          {messages && <a href="#messages">{communicationsCopy('heading')}</a>}
+        </nav>
+      )}
+      {draft && (
         <DuplicateDraftForm
           action={duplicateElectionDraft.bind(null, locale, slug, id, randomUUID())}
           title={t('copyTitle', { title: draft.title }).slice(0, 160)}
@@ -581,7 +640,7 @@ export default async function BackofficePage({ params, searchParams }: PageProps
         />
       )}
       <div className="bo-detail">
-        <section aria-label={t('details')}>
+        <section id="draft-details" aria-label={t('details')}>
           {saved && (
             <p role="status" className="bo-success">
               {t('saved')}

@@ -343,6 +343,10 @@ export type Database = {
     }
     Views: Record<string, never>
     Functions: {
+      search_election_drafts: {
+        Args: { p_tenant: string; p_query: string; p_schedule: string }
+        Returns: Database['public']['Tables']['elections']['Row'][]
+      }
       duplicate_election_draft: {
         Args: { p_source: string; p_destination: string; p_title: string }
         Returns: boolean

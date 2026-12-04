@@ -353,6 +353,16 @@
     "saveFirst": "Enregistrez d’abord le brouillon pour composer le bulletin."
   },
   "backoffice": {
+    "filterHeading": "Filtres de brouillons",
+    "searchTitle": "Rechercher par titre",
+    "scheduleFilter": "Calendrier",
+    "allSchedules": "Tous les calendriers",
+    "completeSchedule": "Dates de début et de fin renseignées",
+    "incompleteSchedule": "Au moins une date à définir",
+    "filterSubmit": "Appliquer les filtres",
+    "filterReset": "Effacer les filtres",
+    "searchEmpty": "Aucun brouillon ne correspond à ces filtres",
+    "draftNavigation": "Sections du brouillon",
     "copyHeading": "Dupliquer la configuration",
     "copyIntro": "Le nouveau brouillon reprend le bulletin, les règles, la présentation et les messages. Ajoutez ensuite ses dates et sa liste électorale.",
     "copyTitle": "Copie de {title}",
