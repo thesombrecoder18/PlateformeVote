@@ -32,6 +32,10 @@ Exécuter `node --env-file=.env.local scripts/seed-backoffice.mjs`, puis `pnpm d
 
 ## Scénario de validation
 
+### Présentation du scrutin
+
+La migration `20261204000800_election_draft_identity.sql` permet d’adapter le nom d’affichage, la couleur et l’adresse d’assistance au brouillon. Chaque champ vide reprend indépendamment le réglage de l’organisation. Les aperçus du bulletin et des communications utilisent cette présentation. L’adresse reste informative et n’affecte pas le transport e-mail.
+
 ### Communications du scrutin
 
 La migration `20261204000600_election_draft_messages.sql` ajoute les brouillons de messages par scrutin, type et langue. Les modèles d’invitation, de rappel et d’annonce de résultats sont disponibles en français et en anglais. L’organisateur peut modifier l’objet et le corps, reprendre le texte par défaut et prévisualiser les variables du scrutin et de l’organisation. L’aperçu utilise du texte et un bouton factice, sans lien d’accès actif, destinataire ni appel au transport d’e-mail. La recette d’envoi et les événements de déclenchement restent à intégrer.

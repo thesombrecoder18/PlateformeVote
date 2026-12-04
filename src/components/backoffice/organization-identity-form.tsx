@@ -15,17 +15,21 @@ export function OrganizationIdentityForm({
   values,
   officialName,
   labels,
+  inheritedAccent,
+  inheritedSupport,
 }: {
   action: (previous: Result, form: FormData) => Promise<Exclude<Result, null>>
   values: { display_name: string | null; accent_color: string | null; support_email: string | null }
   officialName: string
   labels: IdentityLabels
+  inheritedAccent?: string
+  inheritedSupport?: string | null
 }) {
   const [result, submit, pending] = useActionState(action, null)
   const [name, setName] = useState(values.display_name ?? '')
   const [color, setColor] = useState(values.accent_color ?? '')
   const [email, setEmail] = useState(values.support_email ?? '')
-  const previewColor = safeAccent(color.trim().toLowerCase())
+  const previewColor = safeAccent(color.trim().toLowerCase() || inheritedAccent)
 
   return (
     <form className="bo-contest-form" action={submit}>
@@ -47,7 +51,7 @@ export function OrganizationIdentityForm({
             maxLength={7}
             pattern="#[0-9a-fA-F]{6}"
             value={color}
-            placeholder="#15392b"
+            placeholder={inheritedAccent ?? '#15392b'}
             onChange={(event) => setColor(event.target.value)}
           />
         </label>
@@ -57,6 +61,7 @@ export function OrganizationIdentityForm({
             name="supportEmail"
             type="email"
             maxLength={254}
+            placeholder={inheritedSupport ?? undefined}
             value={email}
             onChange={(event) => setEmail(event.target.value)}
           />

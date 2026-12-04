@@ -103,6 +103,14 @@ test('sandbox managers create and persist a draft within their own organization'
   await invitation.locator('summary').click()
   await expect(invitation.getByLabel('Objet du message')).toHaveValue('Invitation à {{election}}')
 
+  const branding = page.getByRole('region', { name: 'Présentation du scrutin' })
+  await branding.getByLabel('Nom d’affichage').fill('Bureau de recette')
+  await branding.getByRole('button', { name: 'Enregistrer la présentation' }).click()
+  await expect(branding.getByRole('status')).toContainText('Présentation enregistrée.')
+  await expect(preview.getByText('Bureau de recette', { exact: true })).toBeVisible()
+  await page.reload()
+  await expect(branding.getByLabel('Nom d’affichage')).toHaveValue('Bureau de recette')
+
   await page.getByRole('link', { name: 'Retour aux scrutins' }).first().click()
   await page.getByRole('link', { name: 'Créer un scrutin' }).click()
   await page.getByLabel('Titre du scrutin').fill(`Consultation fictive ${Date.now()}`)

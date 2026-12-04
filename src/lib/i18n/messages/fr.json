@@ -182,6 +182,10 @@
     }
   },
   "organizationIdentity": {
+    "electionHeading": "Présentation du scrutin",
+    "electionIntro": "Les champs vides reprennent le nom, la couleur et le contact de l’organisation. Ces réglages s’appliquent aux aperçus de ce scrutin.",
+    "electionSave": "Enregistrer la présentation",
+    "electionSaved": "Présentation enregistrée.",
     "heading": "Identité de l’organisation",
     "intro": "Personnalisez le nom, la couleur et le contact affichés dans vos aperçus de scrutin.",
     "name": "Nom d’affichage",

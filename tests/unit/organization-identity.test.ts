@@ -2,9 +2,19 @@ import { expect, it } from 'vitest'
 import {
   accentText,
   readOrganizationIdentity,
+  resolvePresentation,
   safeAccent,
 } from '@/lib/backoffice/organization-identity'
 import { contrastRatio } from '@/lib/design/contrast'
+
+it('inherits each field independently from the organization', () => {
+  expect(
+    resolvePresentation(
+      { display_name: 'Bureau 2030', accent_color: null, support_email: null },
+      { name: 'Organisation fictive', color: '#15392b', supportEmail: 'aide@example.com' },
+    ),
+  ).toEqual({ name: 'Bureau 2030', color: '#15392b', supportEmail: 'aide@example.com' })
+})
 
 it('normalizes colors and chooses readable text for light or dark accents', () => {
   for (const color of ['#fbf5e8', '#15392b', '#767676']) {

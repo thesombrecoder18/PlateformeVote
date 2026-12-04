@@ -35,6 +35,7 @@ import {
   saveElectionRules,
   saveElectionMessage,
   saveOrganizationIdentity,
+  saveElectionIdentity,
   setVoterEligibility,
   signIn,
   signOut,
@@ -42,7 +43,13 @@ import {
 import { reviewContest } from '@/lib/backoffice/ballot-review'
 import { electionRulesColumns } from '@/lib/backoffice/election-rules'
 import { electionMessageKinds } from '@/lib/backoffice/election-messages'
-import { accentText, identityColumns, safeAccent } from '@/lib/backoffice/organization-identity'
+import {
+  accentText,
+  defaultAccent,
+  electionIdentityColumns,
+  identityColumns,
+  resolvePresentation,
+} from '@/lib/backoffice/organization-identity'
 import { draftColumns, getBackofficeSession, getOrganizations } from '@/lib/backoffice/data'
 import { isElectionId, isOrganizationSlug, workspaceSlug } from '@/lib/backoffice/validation'
 import { onboardingCopy } from '@/lib/onboarding/copy'
@@ -258,11 +265,11 @@ export default async function BackofficePage({ params, searchParams }: PageProps
           .eq('tenant_id', tenant.tenant_id)
           .maybeSingle()
       : null
-  const presentation = {
-    name: identity?.data?.display_name ?? tenant.name,
-    color: safeAccent(identity?.data?.accent_color),
-    supportEmail: identity?.data?.support_email ?? null,
-  }
+  const organizationPresentation = resolvePresentation(identity?.data, {
+    name: tenant.name,
+    color: defaultAccent,
+    supportEmail: null,
+  })
   if (item === 'identite') {
     return (
       <Workspace
@@ -428,7 +435,19 @@ export default async function BackofficePage({ params, searchParams }: PageProps
   const voterOffset = (votersPage - 1) * 25
   const messageLocale =
     search.langueMessage === 'fr' || search.langueMessage === 'en' ? search.langueMessage : locale
-  const [messages, communicationsCopy, messageCopy] = await Promise.all([
+  const [
+    messages,
+    communicationsCopy,
+    messageCopy,
+    ballot,
+    voters,
+    rules,
+    eligible,
+    ballotCopy,
+    votersCopy,
+    rulesCopy,
+    electionIdentity,
+  ] = await Promise.all([
     draft
       ? session.client
           .from('election_messages')
@@ -438,8 +457,6 @@ export default async function BackofficePage({ params, searchParams }: PageProps
       : null,
     getTranslations({ locale, namespace: 'electionMessages' }),
     getTranslations({ locale: messageLocale, namespace: 'electionMessages' }),
-  ])
-  const [ballot, voters, rules, eligible, ballotCopy, votersCopy, rulesCopy] = await Promise.all([
     draft
       ? session.client
           .from('election_contests')
@@ -475,7 +492,22 @@ export default async function BackofficePage({ params, searchParams }: PageProps
     getTranslations({ locale, namespace: 'contest' }),
     getTranslations({ locale, namespace: 'voters' }),
     getTranslations({ locale, namespace: 'electionRules' }),
+    draft
+      ? session.client
+          .from('elections')
+          .select(electionIdentityColumns)
+          .eq('id', id)
+          .eq('tenant_id', tenant.tenant_id)
+          .eq('status', 'draft')
+          .maybeSingle()
+      : null,
   ])
+  const customIdentity = electionIdentity?.data && {
+    display_name: electionIdentity.data.brand_name,
+    accent_color: electionIdentity.data.brand_accent_color,
+    support_email: electionIdentity.data.brand_support_email,
+  }
+  const presentation = resolvePresentation(customIdentity, organizationPresentation)
   const contestLabels: ContestLabels = {
     kind: ballotCopy('kind'),
     office: ballotCopy('office'),
@@ -749,6 +781,11 @@ export default async function BackofficePage({ params, searchParams }: PageProps
       {ballot?.data && (
         <section id="ballot-preview" className="bo-ballot" aria-labelledby="preview-heading">
           <h2 id="preview-heading">{ballotCopy('preview')}</h2>
+          {customIdentity && (
+            <a className="bo-text" href="#election-identity">
+              {identityCopy('electionHeading')}
+            </a>
+          )}
           <p
             className="bo-message-cta"
             style={{ background: presentation.color, color: accentText(presentation.color) }}
@@ -933,6 +970,38 @@ export default async function BackofficePage({ params, searchParams }: PageProps
                 conflict: t('conflict'),
               }}
             />
+          )}
+        </section>
+      )}
+      {draft && (
+        <section
+          id="election-identity"
+          className="bo-ballot"
+          aria-labelledby="election-identity-heading"
+        >
+          <h2 id="election-identity-heading">{identityCopy('electionHeading')}</h2>
+          <p>{identityCopy('electionIntro')}</p>
+          {customIdentity ? (
+            <OrganizationIdentityForm
+              officialName={organizationPresentation.name}
+              inheritedAccent={organizationPresentation.color}
+              inheritedSupport={organizationPresentation.supportEmail}
+              values={customIdentity}
+              action={saveElectionIdentity.bind(null, locale, slug, id, draft.updated_at)}
+              labels={{
+                name: identityCopy('name'),
+                accent: identityCopy('accent'),
+                supportEmail: identityCopy('supportEmail'),
+                save: identityCopy('electionSave'),
+                saving: t('saving'),
+                invalid: identityCopy('invalid'),
+                conflict: t('conflict'),
+                unavailable: identityCopy('unavailable'),
+                saved: identityCopy('electionSaved'),
+              }}
+            />
+          ) : (
+            <p role="status">{identityCopy('unavailable')}</p>
           )}
         </section>
       )}

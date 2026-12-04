@@ -79,6 +79,36 @@ async function getDraftEditor(slug: string, electionId: string) {
   return election.data && !election.error ? session.client : null
 }
 
+export async function saveElectionIdentity(
+  locale: 'fr' | 'en',
+  slug: string,
+  electionId: string,
+  version: string,
+  _result: IdentityIssue | 'saved' | null,
+  form: FormData,
+): Promise<IdentityIssue | 'saved'> {
+  const values = readOrganizationIdentity(form)
+  if (!values) return 'invalid'
+  const client = await getDraftEditor(slug, electionId)
+  if (!client) return 'unavailable'
+  const { data, error } = await client
+    .from('elections')
+    .update({
+      brand_name: values.display_name,
+      brand_accent_color: values.accent_color,
+      brand_support_email: values.support_email,
+    })
+    .eq('id', electionId)
+    .eq('status', 'draft')
+    .eq('updated_at', version)
+    .select('id')
+    .maybeSingle()
+  if (error) return 'unavailable'
+  if (!data) return 'conflict'
+  revalidatePath(`/${locale}/backoffice/${slug}/${electionId}`)
+  return 'saved'
+}
+
 export async function saveElectionMessage(
   locale: 'fr' | 'en',
   slug: string,

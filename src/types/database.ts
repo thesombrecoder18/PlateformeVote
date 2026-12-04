@@ -145,6 +145,9 @@ export type Database = {
           blank_counts_toward_quorum: boolean
           tie_policy: 'runoff' | 'shared' | 'documented' | null
           tie_instructions: string | null
+          brand_name: string | null
+          brand_accent_color: string | null
+          brand_support_email: string | null
           created_at: string
           updated_at: string
         }
@@ -164,6 +167,9 @@ export type Database = {
           blank_counts_toward_quorum?: boolean
           tie_policy?: 'runoff' | 'shared' | 'documented' | null
           tie_instructions?: string | null
+          brand_name?: string | null
+          brand_accent_color?: string | null
+          brand_support_email?: string | null
           id?: string
           tenant_id?: string
           title?: string
