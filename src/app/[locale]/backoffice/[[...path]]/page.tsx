@@ -24,6 +24,7 @@ import { BallotTemplateForm } from '@/components/backoffice/ballot-template-form
 import { VoterEligibilityForm, VoterImportForm } from '@/components/backoffice/voter-forms'
 import { ElectionRulesForm } from '@/components/backoffice/election-rules-form'
 import { ElectionMessageForm } from '@/components/backoffice/election-message-form'
+import { OrganizationIdentityForm } from '@/components/backoffice/organization-identity-form'
 import { buttonClassName } from '@/components/ui/button'
 import {
   applyElectionTemplate,
@@ -33,6 +34,7 @@ import {
   saveDraft,
   saveElectionRules,
   saveElectionMessage,
+  saveOrganizationIdentity,
   setVoterEligibility,
   signIn,
   signOut,
@@ -40,6 +42,7 @@ import {
 import { reviewContest } from '@/lib/backoffice/ballot-review'
 import { electionRulesColumns } from '@/lib/backoffice/election-rules'
 import { electionMessageKinds } from '@/lib/backoffice/election-messages'
+import { accentText, identityColumns, safeAccent } from '@/lib/backoffice/organization-identity'
 import { draftColumns, getBackofficeSession, getOrganizations } from '@/lib/backoffice/data'
 import { isElectionId, isOrganizationSlug, workspaceSlug } from '@/lib/backoffice/validation'
 import { onboardingCopy } from '@/lib/onboarding/copy'
@@ -144,7 +147,8 @@ export default async function BackofficePage({ params, searchParams }: PageProps
   const query = await searchParams
   const destination = slug === 'connexion' ? workspaceSlug(query.espace) : workspaceSlug(slug)
 
-  if (path.length > 2 || (item && item !== 'nouveau' && !isElectionId(item))) notFound()
+  if (path.length > 2 || (item && item !== 'nouveau' && item !== 'identite' && !isElectionId(item)))
+    notFound()
   if (session.state === 'unavailable' || session.state === 'failed') {
     return (
       <Workspace locale={locale} t={t}>
@@ -242,7 +246,71 @@ export default async function BackofficePage({ params, searchParams }: PageProps
 
   const list = `${base}/${tenant.slug}` as Route
   const create = `${list}/nouveau` as Route
+  const identityPath = `${list}/identite` as Route
   const search = query
+  const identityCopy = await getTranslations({ locale, namespace: 'organizationIdentity' })
+  if (item === 'identite' && tenant.role !== 'organization_admin') notFound()
+  const identity =
+    item && item !== 'nouveau'
+      ? await session.client
+          .from('organization_branding')
+          .select(identityColumns)
+          .eq('tenant_id', tenant.tenant_id)
+          .maybeSingle()
+      : null
+  const presentation = {
+    name: identity?.data?.display_name ?? tenant.name,
+    color: safeAccent(identity?.data?.accent_color),
+    supportEmail: identity?.data?.support_email ?? null,
+  }
+  if (item === 'identite') {
+    return (
+      <Workspace
+        locale={locale}
+        organization={tenant.name}
+        canSwitch={organizations.length > 1}
+        signedIn
+        t={t}
+      >
+        <Link className="bo-text" href={list}>
+          {t('backToElections')}
+        </Link>
+        <div className="bo-heading">
+          <div>
+            <h1>{identityCopy('heading')}</h1>
+            <p>{identityCopy('intro')}</p>
+          </div>
+        </div>
+        {identity?.error ? (
+          <p role="status">{identityCopy('unavailable')}</p>
+        ) : (
+          <OrganizationIdentityForm
+            officialName={tenant.name}
+            values={
+              identity?.data ?? { display_name: null, accent_color: null, support_email: null }
+            }
+            action={saveOrganizationIdentity.bind(
+              null,
+              locale,
+              slug,
+              identity?.data?.updated_at ?? null,
+            )}
+            labels={{
+              name: identityCopy('name'),
+              accent: identityCopy('accent'),
+              supportEmail: identityCopy('supportEmail'),
+              save: identityCopy('save'),
+              saving: t('saving'),
+              invalid: identityCopy('invalid'),
+              conflict: identityCopy('conflict'),
+              unavailable: identityCopy('unavailable'),
+              saved: identityCopy('saved'),
+            }}
+          />
+        )}
+      </Workspace>
+    )
+  }
   if (!item) {
     const page = /^\d{1,5}$/.test(search.page ?? '') ? Math.max(1, Number(search.page)) : 1
     const offset = (page - 1) * 30
@@ -267,6 +335,11 @@ export default async function BackofficePage({ params, searchParams }: PageProps
           <div>
             <h1>{t('elections')}</h1>
             <p>{t('workspaceIntro')}</p>
+            {tenant.role === 'organization_admin' && (
+              <Link className="bo-text" href={identityPath}>
+                {identityCopy('heading')}
+              </Link>
+            )}
           </div>
           <Link className={buttonClassName()} href={create}>
             <Plus size={17} aria-hidden="true" />
@@ -676,6 +749,17 @@ export default async function BackofficePage({ params, searchParams }: PageProps
       {ballot?.data && (
         <section id="ballot-preview" className="bo-ballot" aria-labelledby="preview-heading">
           <h2 id="preview-heading">{ballotCopy('preview')}</h2>
+          <p
+            className="bo-message-cta"
+            style={{ background: presentation.color, color: accentText(presentation.color) }}
+          >
+            {presentation.name}
+          </p>
+          {presentation.supportEmail && (
+            <p>
+              {identityCopy('support')} {presentation.supportEmail}
+            </p>
+          )}
           <p>{ballotCopy('previewScope')}</p>
           <h3>{ballotCopy('review')}</h3>
           <ul className="bo-ballot-review">
@@ -892,7 +976,9 @@ export default async function BackofficePage({ params, searchParams }: PageProps
                     )}
                     values={savedMessage ?? defaults}
                     defaults={defaults}
-                    context={{ election: draft.title, organization: tenant.name }}
+                    context={{ election: draft.title, organization: presentation.name }}
+                    accent={presentation.color}
+                    supportEmail={presentation.supportEmail}
                     callToAction={messageCopy(`${kind}.action`)}
                     labels={{
                       subject: communicationsCopy('subject'),

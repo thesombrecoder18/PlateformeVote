@@ -51,3 +51,6 @@ A definir avant demarrage du sprint.
 Voir docs/architecture/adr/.
 ## Questions ouvertes
 A preciser lors du sprint.
+## Identité de l’organisation
+
+L’administrateur d’une organisation active peut régler le nom d’affichage, la couleur d’accentuation et l’adresse d’assistance depuis son espace. Le nom officiel sert de valeur de repli. Le bulletin et les messages reprennent cette identité dans leurs aperçus. Le choix du texte blanc ou noir sur l’accent vise un contraste d’au moins 4,5:1. L’adresse d’assistance reste informative et ne configure ni l’expéditeur ni l’adresse de réponse. Le téléversement du logo et les variantes par scrutin restent à intégrer.

@@ -181,6 +181,19 @@
       "home": "Revenir à l’accueil"
     }
   },
+  "organizationIdentity": {
+    "heading": "Identité de l’organisation",
+    "intro": "Personnalisez le nom, la couleur et le contact affichés dans vos aperçus de scrutin.",
+    "name": "Nom d’affichage",
+    "accent": "Couleur d’accentuation (format #RRGGBB)",
+    "supportEmail": "E-mail d’assistance",
+    "save": "Enregistrer l’identité",
+    "invalid": "Vérifiez le nom, la couleur et l’adresse d’assistance.",
+    "conflict": "L’identité a été modifiée ailleurs. Rechargez la page avant de réessayer.",
+    "unavailable": "L’identité est temporairement indisponible.",
+    "saved": "Identité enregistrée.",
+    "support": "Assistance"
+  },
   "electionMessages": {
     "heading": "Communications du scrutin",
     "draftOnly": "Préparez les messages et vérifiez leur rendu. Aucun e-mail n’est envoyé depuis cet écran.",

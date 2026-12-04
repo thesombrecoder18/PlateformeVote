@@ -271,6 +271,9 @@ export type Database = {
       }
       organization_branding: {
         Row: {
+          display_name: string | null
+          accent_color: string | null
+          support_email: string | null
           tenant_id: string
           logo_path: string | null
           cover_path: string | null
@@ -279,6 +282,9 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          display_name?: string | null
+          accent_color?: string | null
+          support_email?: string | null
           tenant_id: string
           logo_path?: string | null
           cover_path?: string | null
@@ -287,6 +293,9 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          display_name?: string | null
+          accent_color?: string | null
+          support_email?: string | null
           tenant_id?: string
           logo_path?: string | null
           cover_path?: string | null

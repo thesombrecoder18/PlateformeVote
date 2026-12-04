@@ -181,6 +181,19 @@
       "home": "Back to home"
     }
   },
+  "organizationIdentity": {
+    "heading": "Organization identity",
+    "intro": "Customize the name, color and contact shown in your election previews.",
+    "name": "Display name",
+    "accent": "Accent color (#RRGGBB format)",
+    "supportEmail": "Support email",
+    "save": "Save identity",
+    "invalid": "Check the name, color and support email.",
+    "conflict": "The identity was changed elsewhere. Reload before trying again.",
+    "unavailable": "The identity is temporarily unavailable.",
+    "saved": "Identity saved.",
+    "support": "Support"
+  },
   "electionMessages": {
     "heading": "Election communications",
     "draftOnly": "Prepare messages and check their appearance. This screen sends no email.",

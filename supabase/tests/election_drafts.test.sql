@@ -1,6 +1,6 @@
 begin;
 
-select plan(41);
+select plan(45);
 
 insert into auth.users (id, email) values
   ('b1000000-0000-4000-8000-000000000001', 'rls-a@example.com'),
@@ -9,13 +9,18 @@ insert into public.organizations (tenant_id, slug, name, status) values
   ('a1000000-0000-4000-8000-000000000001', 'rls-a', 'Organisation fictive A', 'active'),
   ('a1000000-0000-4000-8000-000000000002', 'rls-b', 'Organisation fictive B', 'active');
 insert into public.organization_memberships values
-  ('a1000000-0000-4000-8000-000000000001', 'b1000000-0000-4000-8000-000000000001', 'election_manager'),
+  ('a1000000-0000-4000-8000-000000000001', 'b1000000-0000-4000-8000-000000000001', 'organization_admin'),
   ('a1000000-0000-4000-8000-000000000002', 'b1000000-0000-4000-8000-000000000002', 'election_manager');
 
 set local role authenticated;
 set local request.jwt.claim.sub = 'b1000000-0000-4000-8000-000000000001';
 select is((select count(*) from public.organizations), 1::bigint, 'A voit son organisation');
 select is((select count(*) from public.organization_memberships), 1::bigint, 'A voit son adhesion');
+select lives_ok($$insert into public.organization_branding (tenant_id, display_name, accent_color)
+  values ('a1000000-0000-4000-8000-000000000001', 'Identité fictive A', '#15392b')$$,
+  'Le responsable de A peut configurer son identité');
+select throws_ok($$update public.organization_branding set accent_color = 'red'$$,
+  '23514', null, 'La couleur doit être hexadécimale');
 select lives_ok($$insert into public.elections (id, tenant_id, title) values
   ('c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000001', 'Premier brouillon')$$,
   'A peut creer son brouillon');
@@ -89,6 +94,10 @@ select throws_ok($$insert into public.election_contests
   '23514', null, 'Une question ne comporte pas de sièges');
 
 set local request.jwt.claim.sub = 'b1000000-0000-4000-8000-000000000002';
+select is((select count(tenant_id) from public.organization_branding), 0::bigint, 'B ne voit pas l’identité de A');
+select throws_ok($$insert into public.organization_branding (tenant_id, display_name)
+  values ('a1000000-0000-4000-8000-000000000002', 'Identité fictive B')$$,
+  '42501', null, 'Un gestionnaire ne change pas l’identité de son organisation');
 select is((select count(*) from public.elections where id = 'c1000000-0000-4000-8000-000000000001'), 0::bigint, 'B ne lit pas A par UUID');
 with changed as (
   update public.elections set title = 'Ecriture interdite'

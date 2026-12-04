@@ -18,10 +18,48 @@ import {
   type ElectionMessageKind,
   type ElectionMessageIssue,
 } from './election-messages'
+import { readOrganizationIdentity, type IdentityIssue } from './organization-identity'
 
 function field(form: FormData, name: string) {
   const value = form.get(name)
   return typeof value === 'string' ? value : ''
+}
+
+export async function saveOrganizationIdentity(
+  locale: 'fr' | 'en',
+  slug: string,
+  version: string | null,
+  _result: IdentityIssue | 'saved' | null,
+  form: FormData,
+): Promise<IdentityIssue | 'saved'> {
+  if (!isOrganizationSlug(slug)) return 'unavailable'
+  const values = readOrganizationIdentity(form)
+  if (!values) return 'invalid'
+  const session = await getBackofficeSession()
+  if (session.state !== 'authenticated') return 'unavailable'
+  const organizations = await getOrganizations(session).catch(() => null)
+  const organization = organizations?.find(
+    (entry) => entry.slug === slug && entry.role === 'organization_admin',
+  )
+  if (!organization) return 'unavailable'
+  const branding = session.client.from('organization_branding')
+  const result =
+    version === null
+      ? await branding
+          .insert({ ...values, tenant_id: organization.tenant_id })
+          .select('updated_at')
+          .single()
+      : await branding
+          .update(values)
+          .eq('tenant_id', organization.tenant_id)
+          .eq('updated_at', version)
+          .select('updated_at')
+          .maybeSingle()
+  if (result.error) return result.error.code === '23505' ? 'conflict' : 'unavailable'
+  if (!result.data) return 'conflict'
+  revalidatePath(`/${locale}/backoffice/${slug}`, 'page')
+  revalidatePath(`/${locale}/backoffice/${slug}/identite`)
+  return 'saved'
 }
 
 async function getDraftEditor(slug: string, electionId: string) {
