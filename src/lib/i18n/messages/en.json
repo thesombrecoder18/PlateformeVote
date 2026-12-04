@@ -353,6 +353,17 @@
     "saveFirst": "Save the draft to start building the ballot."
   },
   "backoffice": {
+    "archiveHeading": "Archive",
+    "archiveIntro": "Find archived drafts and restore them when needed.",
+    "archiveResults": "Archived drafts",
+    "archived": "Archived",
+    "archiveEmpty": "No archived drafts",
+    "archivedDetail": "This draft is archived. Restore it to edit its configuration.",
+    "restoreArchive": "Restore draft",
+    "restoreConfirm": "Restore this draft to the working list?",
+    "archiveDraft": "Archive draft",
+    "archiveConfirm": "Archive this draft? You can restore it later.",
+    "draftViews": "Draft lists",
     "filterHeading": "Draft filters",
     "searchTitle": "Search by title",
     "scheduleFilter": "Schedule",

@@ -1,6 +1,6 @@
 begin;
 
-select plan(62);
+select plan(69);
 
 insert into auth.users (id, email) values
   ('b1000000-0000-4000-8000-000000000001', 'rls-a@example.com'),
@@ -129,8 +129,31 @@ select is((select count(id) from public.search_election_drafts(
 select is((select count(id) from public.search_election_drafts(
   'a1000000-0000-4000-8000-000000000001', '%_*', 'all')),
   0::bigint, 'Les caractères de motif sont recherchés littéralement');
+select is((select public.set_election_draft_archive(id, tenant_id, updated_at, true)
+  from public.elections where id = 'c1000000-0000-4000-8000-000000000005'),
+  true, 'A archive son brouillon');
+select is((select count(id) from public.search_election_drafts(
+  'a1000000-0000-4000-8000-000000000001', 'Copie', 'all', 'archived')),
+  1::bigint, 'Le brouillon apparaît dans les archives');
+select is((select count(id) from public.search_election_drafts(
+  'a1000000-0000-4000-8000-000000000001', 'Copie', 'all')),
+  0::bigint, 'Le brouillon disparaît de la liste active');
+select throws_ok($$insert into public.election_voters (election_id, email)
+  values ('c1000000-0000-4000-8000-000000000005', 'blocked@example.com')$$,
+  '42501', null, 'Une archive refuse les ajouts à la liste électorale');
+with changed_archive as (
+  update public.elections set title = 'Modification interdite'
+  where id = 'c1000000-0000-4000-8000-000000000005' returning id
+)
+select is((select count(*) from changed_archive), 0::bigint, 'L’archive est en lecture seule');
+select is((select public.set_election_draft_archive(id, tenant_id, updated_at, false)
+  from public.elections where id = 'c1000000-0000-4000-8000-000000000005'),
+  true, 'A restaure son brouillon dans la liste active');
 
 set local request.jwt.claim.sub = 'b1000000-0000-4000-8000-000000000002';
+select is(public.set_election_draft_archive('c1000000-0000-4000-8000-000000000005',
+  'a1000000-0000-4000-8000-000000000001', now(), true),
+  false, 'B ne peut pas archiver un scrutin de A');
 select is((select count(id) from public.search_election_drafts(
   'a1000000-0000-4000-8000-000000000001', '', 'all')),
   0::bigint, 'La recherche ne révèle aucun brouillon de A à B');

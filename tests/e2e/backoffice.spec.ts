@@ -125,6 +125,16 @@ test('sandbox managers create and persist a draft within their own organization'
   await expect(preview.getByRole('radio', { name: 'Candidature fictive' })).toBeVisible()
   await expect(preview.getByText('Bureau de recette', { exact: true })).toBeVisible()
 
+  page.once('dialog', (dialog) => dialog.accept())
+  await page.getByRole('button', { name: 'Archiver le brouillon' }).click()
+  await expect(page.getByRole('button', { name: 'Restaurer le brouillon' })).toBeVisible()
+  await expect(page.getByLabel('Titre du scrutin')).toHaveCount(0)
+  await page.getByRole('link', { name: 'Archives', exact: true }).click()
+  await page.getByRole('link', { name: `Copie ${title}`, exact: true }).click()
+  page.once('dialog', (dialog) => dialog.accept())
+  await page.getByRole('button', { name: 'Restaurer le brouillon' }).click()
+  await expect(page.getByLabel('Titre du scrutin')).toHaveValue(`Copie ${title}`)
+
   await page.getByRole('link', { name: 'Retour aux scrutins' }).first().click()
   await page.getByLabel('Rechercher par titre').fill(`copie ${title.toLowerCase()}`)
   await page.getByLabel('Calendrier', { exact: true }).selectOption('incomplete')

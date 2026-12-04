@@ -32,6 +32,10 @@ Exécuter `node --env-file=.env.local scripts/seed-backoffice.mjs`, puis `pnpm d
 
 ## Scénario de validation
 
+### Archives des brouillons
+
+Un gestionnaire autorisé peut archiver un brouillon et le restaurer depuis l’onglet Archives. L’archive conserve le calendrier et le bulletin, interdit les modifications et conserve le reste de sa configuration pour la restauration. La transition contrôle le tenant, le rôle, le niveau d’assurance et la dernière version connue. Les écritures concurrentes sur les postes, choix, listes électorales et messages verrouillent le brouillon parent pour respecter la transition.
+
 ### Retrouver et reprendre un brouillon
 
 La liste cherche une partie du titre sans distinguer la casse et filtre selon la présence des dates. La pagination conserve la recherche et le filtre. Les résultats sont limités à l’organisation autorisée par les politiques existantes. Une navigation dans le brouillon permet d’accéder au calendrier, au bulletin, à l’aperçu, à la liste électorale, aux règles, à la présentation et aux messages.

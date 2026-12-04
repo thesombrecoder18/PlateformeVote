@@ -139,7 +139,7 @@ export type Database = {
           title: string
           starts_on: string | null
           ends_on: string | null
-          status: 'draft'
+          status: 'draft' | 'archived'
           quorum_percent: number | null
           allow_blank_ballot: boolean
           blank_counts_toward_quorum: boolean
@@ -344,8 +344,12 @@ export type Database = {
     Views: Record<string, never>
     Functions: {
       search_election_drafts: {
-        Args: { p_tenant: string; p_query: string; p_schedule: string }
+        Args: { p_tenant: string; p_query: string; p_schedule: string; p_status?: string }
         Returns: Database['public']['Tables']['elections']['Row'][]
+      }
+      set_election_draft_archive: {
+        Args: { p_election: string; p_tenant: string; p_version: string; p_archive: boolean }
+        Returns: boolean
       }
       duplicate_election_draft: {
         Args: { p_source: string; p_destination: string; p_title: string }

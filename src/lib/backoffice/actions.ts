@@ -26,6 +26,33 @@ function field(form: FormData, name: string) {
   return typeof value === 'string' ? value : ''
 }
 
+export async function updateDraftArchive(
+  locale: 'fr' | 'en',
+  slug: string,
+  electionId: string,
+  version: string,
+  archive: boolean,
+): Promise<'conflict' | 'unavailable' | null> {
+  if (!isElectionId(electionId) || !isOrganizationSlug(slug)) return 'unavailable'
+  const session = await getBackofficeSession()
+  if (session.state !== 'authenticated') return 'unavailable'
+  const organizations = await getOrganizations(session).catch(() => null)
+  const tenant = organizations?.find((entry) => entry.slug === slug)
+  if (!tenant) return 'unavailable'
+  const { data, error } = await session.client.rpc('set_election_draft_archive', {
+    p_election: electionId,
+    p_tenant: tenant.tenant_id,
+    p_version: version,
+    p_archive: archive,
+  })
+  if (error) return 'unavailable'
+  if (!data) return 'conflict'
+  const path = `/${locale}/backoffice/${slug}/${electionId}`
+  revalidatePath(path)
+  revalidatePath(`/${locale}/backoffice/${slug}`)
+  redirect(path as Route)
+}
+
 export async function saveOrganizationIdentity(
   locale: 'fr' | 'en',
   slug: string,

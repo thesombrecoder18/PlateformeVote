@@ -27,10 +27,12 @@ import { ElectionMessageForm } from '@/components/backoffice/election-message-fo
 import { OrganizationIdentityForm } from '@/components/backoffice/organization-identity-form'
 import { OrganizationLogo } from '@/components/backoffice/organization-logo'
 import { DuplicateDraftForm } from '@/components/backoffice/duplicate-draft-form'
+import { DraftArchiveForm } from '@/components/backoffice/draft-archive-form'
 import { buttonClassName } from '@/components/ui/button'
 import {
   applyElectionTemplate,
   duplicateElectionDraft,
+  updateDraftArchive,
   importVoters,
   saveChoice,
   saveContest,
@@ -75,6 +77,7 @@ type PageProps = {
     langueMessage?: string
     recherche?: string
     calendrier?: string
+    archives?: string
   }>
 }
 
@@ -332,6 +335,9 @@ export default async function BackofficePage({ params, searchParams }: PageProps
     )
   }
   if (!item) {
+    const archived = search.archives === '1'
+    const status = archived ? 'archived' : 'draft'
+    const archivesPath = `${list}?archives=1` as Route
     const page = /^\d{1,5}$/.test(search.page ?? '') ? Math.max(1, Number(search.page)) : 1
     const offset = (page - 1) * 30
     const term = typeof search.recherche === 'string' ? search.recherche.trim().slice(0, 160) : ''
@@ -346,13 +352,14 @@ export default async function BackofficePage({ params, searchParams }: PageProps
             p_tenant: tenant.tenant_id,
             p_query: term,
             p_schedule: schedule,
+            p_status: status,
           })
           .select(draftColumns)
       : session.client
           .from('elections')
           .select(draftColumns)
           .eq('tenant_id', tenant.tenant_id)
-          .eq('status', 'draft')
+          .eq('status', status)
     const { data, error } = await drafts
       .order('updated_at', { ascending: false })
       .order('id')
@@ -363,6 +370,7 @@ export default async function BackofficePage({ params, searchParams }: PageProps
       const params = new URLSearchParams({ page: String(next) })
       if (term) params.set('recherche', term)
       if (schedule !== 'all') params.set('calendrier', schedule)
+      if (archived) params.set('archives', '1')
       return `${list}?${params}` as Route
     }
     return (
@@ -375,22 +383,33 @@ export default async function BackofficePage({ params, searchParams }: PageProps
       >
         <div className="bo-heading">
           <div>
-            <h1>{t('elections')}</h1>
-            <p>{t('workspaceIntro')}</p>
+            <h1>{t(archived ? 'archiveHeading' : 'elections')}</h1>
+            <p>{t(archived ? 'archiveIntro' : 'workspaceIntro')}</p>
             {tenant.role === 'organization_admin' && (
               <Link className="bo-text" href={identityPath}>
                 {identityCopy('heading')}
               </Link>
             )}
           </div>
-          <Link className={buttonClassName()} href={create}>
-            <Plus size={17} aria-hidden="true" />
-            {t('create')}
-            <LinkProgress message={common('loading')} />
-          </Link>
+          {!archived && (
+            <Link className={buttonClassName()} href={create}>
+              <Plus size={17} aria-hidden="true" />
+              {t('create')}
+              <LinkProgress message={common('loading')} />
+            </Link>
+          )}
         </div>
+        <nav className="bo-section-nav" aria-label={t('draftViews')}>
+          <Link href={list} aria-current={!archived ? 'page' : undefined}>
+            {t('drafts')}
+          </Link>
+          <Link href={archivesPath} aria-current={archived ? 'page' : undefined}>
+            {t('archiveHeading')}
+          </Link>
+        </nav>
         {(results.length > 0 || filtering || page > 1) && (
           <form className="bo-draft-search" action={list} aria-label={t('filterHeading')}>
+            {archived && <input type="hidden" name="archives" value="1" />}
             <label>
               {t('searchTitle')}
               <input type="search" name="recherche" maxLength={160} defaultValue={term} />
@@ -407,7 +426,7 @@ export default async function BackofficePage({ params, searchParams }: PageProps
               {t('filterSubmit')}
             </button>
             {filtering && (
-              <Link className="bo-text" href={list}>
+              <Link className="bo-text" href={archived ? archivesPath : list}>
                 {t('filterReset')}
               </Link>
             )}
@@ -418,7 +437,7 @@ export default async function BackofficePage({ params, searchParams }: PageProps
         ) : results.length ? (
           <section aria-labelledby="workspace-drafts">
             <h2 id="workspace-drafts" className="bo-section-title">
-              {t('drafts')}
+              {t(archived ? 'archiveResults' : 'drafts')}
             </h2>
             <ul className="bo-rows">
               {results.slice(0, 30).map((draft) => (
@@ -442,7 +461,7 @@ export default async function BackofficePage({ params, searchParams }: PageProps
                     </span>
                   </div>
                   <div className="bo-row-meta">
-                    <span>{t('draft')}</span>
+                    <span>{t(archived ? 'archived' : 'draft')}</span>
                     <time dateTime={draft.updated_at}>
                       {t('lastUpdated', {
                         date: formatDateTime(new Date(draft.updated_at), locale),
@@ -456,8 +475,18 @@ export default async function BackofficePage({ params, searchParams }: PageProps
         ) : (
           <div className="bo-empty">
             <ClipboardList size={25} aria-hidden="true" />
-            <h2>{t(filtering ? 'searchEmpty' : page === 1 ? 'emptyTitle' : 'noPage')}</h2>
-            {!filtering && page === 1 && <p>{t('emptyBody')}</p>}
+            <h2>
+              {t(
+                filtering
+                  ? 'searchEmpty'
+                  : page > 1
+                    ? 'noPage'
+                    : archived
+                      ? 'archiveEmpty'
+                      : 'emptyTitle',
+              )}
+            </h2>
+            {!archived && !filtering && page === 1 && <p>{t('emptyBody')}</p>}
           </div>
         )}
         {!error && (page > 1 || results.length > 30) && (
@@ -479,11 +508,67 @@ export default async function BackofficePage({ params, searchParams }: PageProps
       .select(draftColumns)
       .eq('tenant_id', tenant.tenant_id)
       .eq('id', id)
-      .eq('status', 'draft')
       .maybeSingle()
     if (error) throw new Error('Draft lookup failed')
     if (!data) notFound()
     draft = data
+  }
+  if (draft?.status === 'archived') {
+    const { data: archivedBallot } = await session.client
+      .from('election_contests')
+      .select('id, title, election_choices(id, title)')
+      .eq('election_id', id)
+      .order('position')
+      .order('position', { referencedTable: 'election_choices' })
+    return (
+      <Workspace
+        locale={locale}
+        organization={tenant.name}
+        canSwitch={organizations.length > 1}
+        signedIn
+        t={t}
+      >
+        <Link className="bo-text" href={`${list}?archives=1` as Route}>
+          {t('archiveHeading')}
+        </Link>
+        <div className="bo-heading">
+          <div>
+            <h1>{draft.title}</h1>
+            <p>{t('archivedDetail')}</p>
+          </div>
+          <DraftArchiveForm
+            action={updateDraftArchive.bind(null, locale, slug, id, draft.updated_at, false)}
+            label={t('restoreArchive')}
+            confirm={t('restoreConfirm')}
+            conflict={t('conflict')}
+            unavailable={t('retryBody')}
+          />
+        </div>
+        <section aria-label={t('details')}>
+          <p>
+            {[
+              t('starts'),
+              draft.starts_on ? formatDate(new Date(draft.starts_on), locale) : '—',
+            ].join(' · ')}
+          </p>
+          <p>
+            {[t('ends'), draft.ends_on ? formatDate(new Date(draft.ends_on), locale) : '—'].join(
+              ' · ',
+            )}
+          </p>
+          {archivedBallot?.map((contest) => (
+            <section key={contest.id}>
+              <h2>{contest.title}</h2>
+              <ul>
+                {contest.election_choices.map((choice) => (
+                  <li key={choice.id}>{choice.title}</li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </section>
+      </Workspace>
+    )
   }
 
   const confirmation =
@@ -637,6 +722,15 @@ export default async function BackofficePage({ params, searchParams }: PageProps
             unavailable: t('retryBody'),
             conflict: t('copyConflict'),
           }}
+        />
+      )}
+      {draft && (
+        <DraftArchiveForm
+          action={updateDraftArchive.bind(null, locale, slug, id, draft.updated_at, true)}
+          label={t('archiveDraft')}
+          confirm={t('archiveConfirm')}
+          conflict={t('conflict')}
+          unavailable={t('retryBody')}
         />
       )}
       <div className="bo-detail">

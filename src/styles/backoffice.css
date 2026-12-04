@@ -378,6 +378,10 @@
   font: inherit;
 }
 
+.bo-archive-action {
+  margin-block: 0.75rem;
+}
+
 .bo-draft-search,
 .bo-section-nav {
   display: flex;

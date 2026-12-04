@@ -353,6 +353,17 @@
     "saveFirst": "Enregistrez d’abord le brouillon pour composer le bulletin."
   },
   "backoffice": {
+    "archiveHeading": "Archives",
+    "archiveIntro": "Retrouvez les brouillons mis de côté et restaurez-les au besoin.",
+    "archiveResults": "Brouillons archivés",
+    "archived": "Archivé",
+    "archiveEmpty": "Aucun brouillon archivé",
+    "archivedDetail": "Ce brouillon est archivé. Restaurez-le pour modifier sa configuration.",
+    "restoreArchive": "Restaurer le brouillon",
+    "restoreConfirm": "Restaurer ce brouillon dans la liste de travail ?",
+    "archiveDraft": "Archiver le brouillon",
+    "archiveConfirm": "Archiver ce brouillon ? Vous pourrez le restaurer.",
+    "draftViews": "Listes de brouillons",
     "filterHeading": "Filtres de brouillons",
     "searchTitle": "Rechercher par titre",
     "scheduleFilter": "Calendrier",
