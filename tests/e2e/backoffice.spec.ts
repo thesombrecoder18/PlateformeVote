@@ -39,8 +39,10 @@ test('sandbox managers create and persist a draft within their own organization'
   await newContest.getByRole('button', { name: 'Ajouter au bulletin' }).click()
   await expect(page.locator('summary').filter({ hasText: 'Présidence' })).toBeVisible()
   await page.reload()
-  const presidency = page.locator('details').filter({ hasText: 'Présidence' })
-  await presidency.locator('summary').click()
+  const presidency = page.locator('details').filter({
+    has: page.locator('summary').filter({ hasText: /^1\. Présidence$/ }),
+  })
+  await presidency.locator(':scope > summary').click()
   await expect(presidency.getByLabel('Intitulé')).toHaveValue('Présidence')
   await presidency.locator('summary').filter({ hasText: /^Ajouter un candidat$/ }).click()
   await presidency.getByLabel('Nom du candidat').fill('Candidature fictive')
