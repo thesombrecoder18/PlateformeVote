@@ -343,6 +343,10 @@ export type Database = {
     }
     Views: Record<string, never>
     Functions: {
+      duplicate_election_draft: {
+        Args: { p_source: string; p_destination: string; p_title: string }
+        Returns: boolean
+      }
       apply_election_template: {
         Args: { p_election: string; p_template: string; p_locale: string }
         Returns: boolean

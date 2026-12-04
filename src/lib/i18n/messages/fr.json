@@ -353,6 +353,12 @@
     "saveFirst": "Enregistrez d’abord le brouillon pour composer le bulletin."
   },
   "backoffice": {
+    "copyHeading": "Dupliquer la configuration",
+    "copyIntro": "Le nouveau brouillon reprend le bulletin, les règles, la présentation et les messages. Ajoutez ensuite ses dates et sa liste électorale.",
+    "copyTitle": "Copie de {title}",
+    "copyTitleLabel": "Titre du nouveau brouillon",
+    "copySubmit": "Créer une copie",
+    "copyConflict": "Une copie a déjà été demandée. Revenez à la liste des scrutins pour la retrouver.",
     "signOut": "Se déconnecter",
     "workspaces": "Vos espaces",
     "switchWorkspace": "Changer d’espace",

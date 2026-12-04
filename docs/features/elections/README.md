@@ -32,6 +32,10 @@ Exécuter `node --env-file=.env.local scripts/seed-backoffice.mjs`, puis `pnpm d
 
 ## Scénario de validation
 
+### Réutiliser un brouillon
+
+La duplication crée un nouveau brouillon dans la même organisation. La copie reprend la structure du bulletin, les choix, les règles, la présentation et les messages personnalisés dans la même transaction. Les dates et la liste électorale repartent à vide. Les postes et les choix reçoivent de nouveaux identifiants. Le brouillon source reste disponible et les permissions inter-organisations s’appliquent à la copie.
+
 ### Simulation de dépouillement
 
 La simulation réutilise la structure du brouillon et permet de composer plusieurs bulletins d’essai. Son nombre d’électeurs est fictif et indépendant de la liste électorale enregistrée. Elle affiche les totaux par option, les bulletins blancs séparément, le quorum simulé et les égalités au seuil de classement. Un bulletin d’essai ordinaire demande au moins un choix dans chaque poste ou question. Ce comportement de recette ne fixe pas la règle d’abstention du futur protocole. Les seuls agrégats sont conservés en mémoire dans la page. Ils disparaissent au rechargement et ne donnent lieu à aucun envoi, ouverture ou résultat officiel.

@@ -113,6 +113,18 @@ test('sandbox managers create and persist a draft within their own organization'
   await page.reload()
   await expect(branding.getByLabel('Nom d’affichage')).toHaveValue('Bureau de recette')
 
+  await page
+    .locator('summary')
+    .filter({ hasText: /^Dupliquer la configuration$/ })
+    .click()
+  await page.getByLabel('Titre du nouveau brouillon').fill(`Copie ${title}`)
+  await page.getByRole('button', { name: 'Créer une copie' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Copie ${title}`)
+  await expect(page.getByLabel('Date de début prévue')).toHaveValue('')
+  await expect(voterList.getByText('electeur@example.com', { exact: true })).toHaveCount(0)
+  await expect(preview.getByRole('radio', { name: 'Candidature fictive' })).toBeVisible()
+  await expect(preview.getByText('Bureau de recette', { exact: true })).toBeVisible()
+
   await page.getByRole('link', { name: 'Retour aux scrutins' }).first().click()
   await page.getByRole('link', { name: 'Créer un scrutin' }).click()
   await page.getByLabel('Titre du scrutin').fill(`Consultation fictive ${Date.now()}`)

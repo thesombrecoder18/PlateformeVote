@@ -1,6 +1,6 @@
 begin;
 
-select plan(51);
+select plan(58);
 
 insert into auth.users (id, email) values
   ('b1000000-0000-4000-8000-000000000001', 'rls-a@example.com'),
@@ -103,7 +103,27 @@ select throws_ok($$insert into public.election_contests
   values ('c1000000-0000-4000-8000-000000000001', 'Question', 'question', 3, 1, 1)$$,
   '23514', null, 'Une question ne comporte pas de sièges');
 
+update public.elections set starts_on = '2030-06-01', ends_on = '2030-06-02'
+  where id = 'c1000000-0000-4000-8000-000000000001';
+select is(public.duplicate_election_draft('c1000000-0000-4000-8000-000000000001',
+  'c1000000-0000-4000-8000-000000000005', 'Copie fictive'), true, 'A peut dupliquer son brouillon');
+select is(public.duplicate_election_draft('c1000000-0000-4000-8000-000000000001',
+  'c1000000-0000-4000-8000-000000000005', 'Copie fictive'), false, 'Une relance ne crée pas de seconde copie');
+select is((select title = 'Copie fictive' and status = 'draft' and starts_on is null and ends_on is null
+  and quorum_percent = 60 and tie_policy = 'runoff' and brand_name = 'Présentation fictive'
+  from public.elections where id = 'c1000000-0000-4000-8000-000000000005'),
+  true, 'La copie garde les règles et la présentation et repart sans dates');
+select is((select count(*) from public.election_choices choice join public.election_contests contest
+  on contest.id = choice.contest_id where contest.election_id = 'c1000000-0000-4000-8000-000000000005'
+  and choice.title = 'Candidature fictive'), 1::bigint, 'La copie garde les options dans les nouveaux postes');
+select is((select body from public.election_messages where election_id = 'c1000000-0000-4000-8000-000000000005'),
+  'Message fictif', 'La copie conserve les messages');
+select is((select count(*) from public.election_voters where election_id = 'c1000000-0000-4000-8000-000000000005'),
+  0::bigint, 'La copie ne transfère aucune donnée électeur');
+
 set local request.jwt.claim.sub = 'b1000000-0000-4000-8000-000000000002';
+select is(public.duplicate_election_draft('c1000000-0000-4000-8000-000000000001',
+  'c1000000-0000-4000-8000-000000000006', 'Copie interdite'), false, 'B ne duplique pas A');
 select is((select count(tenant_id) from public.organization_branding), 0::bigint, 'B ne voit pas l’identité de A');
 select is((select count(logo_png) from public.organization_branding), 0::bigint, 'B ne voit pas le logo de A');
 select throws_ok($$insert into public.organization_branding (tenant_id, display_name)

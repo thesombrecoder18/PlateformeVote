@@ -83,6 +83,29 @@ async function getDraftEditor(slug: string, electionId: string) {
   return election.data && !election.error ? session.client : null
 }
 
+export async function duplicateElectionDraft(
+  locale: 'fr' | 'en',
+  slug: string,
+  source: string,
+  destination: string,
+  _result: 'invalid' | 'unavailable' | 'conflict' | null,
+  form: FormData,
+): Promise<'invalid' | 'unavailable' | 'conflict'> {
+  const title = field(form, 'title').trim()
+  if (!title || title.length > 160 || !isElectionId(destination) || destination === source)
+    return 'invalid'
+  const client = await getDraftEditor(slug, source)
+  if (!client) return 'unavailable'
+  const { data, error } = await client.rpc('duplicate_election_draft', {
+    p_source: source,
+    p_destination: destination,
+    p_title: title,
+  })
+  if (error) return 'unavailable'
+  if (!data) return 'conflict'
+  redirect(`/${locale}/backoffice/${slug}/${destination}` as Route)
+}
+
 export async function saveElectionIdentity(
   locale: 'fr' | 'en',
   slug: string,

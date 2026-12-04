@@ -26,9 +26,11 @@ import { ElectionRulesForm } from '@/components/backoffice/election-rules-form'
 import { ElectionMessageForm } from '@/components/backoffice/election-message-form'
 import { OrganizationIdentityForm } from '@/components/backoffice/organization-identity-form'
 import { OrganizationLogo } from '@/components/backoffice/organization-logo'
+import { DuplicateDraftForm } from '@/components/backoffice/duplicate-draft-form'
 import { buttonClassName } from '@/components/ui/button'
 import {
   applyElectionTemplate,
+  duplicateElectionDraft,
   importVoters,
   saveChoice,
   saveContest,
@@ -562,6 +564,22 @@ export default async function BackofficePage({ params, searchParams }: PageProps
           <p>{t(creating ? 'createIntro' : 'editIntro')}</p>
         </div>
       </div>
+      {draft && (
+        <DuplicateDraftForm
+          action={duplicateElectionDraft.bind(null, locale, slug, id, randomUUID())}
+          title={t('copyTitle', { title: draft.title }).slice(0, 160)}
+          labels={{
+            heading: t('copyHeading'),
+            intro: t('copyIntro'),
+            title: t('copyTitleLabel'),
+            submit: t('copySubmit'),
+            pending: t('saving'),
+            invalid: t('requiredTitle'),
+            unavailable: t('retryBody'),
+            conflict: t('copyConflict'),
+          }}
+        />
+      )}
       <div className="bo-detail">
         <section aria-label={t('details')}>
           {saved && (

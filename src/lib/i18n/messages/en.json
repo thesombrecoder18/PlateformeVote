@@ -353,6 +353,12 @@
     "saveFirst": "Save the draft to start building the ballot."
   },
   "backoffice": {
+    "copyHeading": "Duplicate configuration",
+    "copyIntro": "The new draft inherits the ballot, rules, presentation and messages. Add its dates and voter list separately.",
+    "copyTitle": "Copy of {title}",
+    "copyTitleLabel": "New draft title",
+    "copySubmit": "Create copy",
+    "copyConflict": "A copy was already requested. Return to the election list to find it.",
     "signOut": "Sign out",
     "workspaces": "Your workspaces",
     "switchWorkspace": "Switch workspace",
