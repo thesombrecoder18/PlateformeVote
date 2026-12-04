@@ -856,6 +856,27 @@ export default async function BackofficePage({ params, searchParams }: PageProps
                 ]),
               )}
               reset={ballotCopy('resetPreview')}
+              rules={rules?.data}
+              simulationLabels={{
+                heading: ballotCopy('simulation.heading'),
+                intro: ballotCopy('simulation.intro'),
+                eligible: ballotCopy('simulation.eligible'),
+                record: ballotCopy('simulation.record'),
+                recordBlank: ballotCopy('simulation.recordBlank'),
+                reset: ballotCopy('simulation.reset'),
+                invalid: ballotCopy('simulation.invalid'),
+                submitted: ballotCopy.raw('simulation.submitted'),
+                blank: ballotCopy.raw('simulation.blank'),
+                quorumMet: ballotCopy.raw('simulation.quorumMet'),
+                quorumNotMet: ballotCopy.raw('simulation.quorumNotMet'),
+                noQuorum: ballotCopy('simulation.noQuorum'),
+                votes: ballotCopy.raw('simulation.votes'),
+                tie: ballotCopy('simulation.tie'),
+                runoff: ballotCopy('simulation.runoff'),
+                shared: ballotCopy('simulation.shared'),
+                documented: ballotCopy('simulation.documented'),
+                unspecified: ballotCopy('simulation.unspecified'),
+              }}
             />
           )}
         </section>

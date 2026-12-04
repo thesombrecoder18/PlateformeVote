@@ -358,6 +358,26 @@
   border-radius: 0.4rem;
 }
 
+.bo-simulation {
+  margin-block-start: 1.5rem;
+}
+
+.bo-simulation label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-block: 1rem;
+}
+
+.bo-simulation input {
+  width: 6rem;
+  padding: 0.4rem;
+  border: 1px solid var(--bo-border, #829181);
+  border-radius: 0.4rem;
+  font: inherit;
+}
+
 .bo-section-title {
   margin: 0 0 var(--space-3, 0.75rem);
   font-size: 1.25rem;

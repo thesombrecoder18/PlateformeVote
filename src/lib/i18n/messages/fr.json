@@ -282,6 +282,26 @@
     "file": "Ouvrir un CSV"
   },
   "contest": {
+    "simulation": {
+      "heading": "Simulation de dépouillement",
+      "intro": "Utilisez le bulletin ci-dessus pour ajouter des sélections fictives. Les résultats sont effacés lorsque vous quittez ou rechargez la page.",
+      "eligible": "Nombre d’électeurs fictifs",
+      "record": "Ajouter un bulletin fictif",
+      "recordBlank": "Ajouter un bulletin blanc fictif",
+      "reset": "Réinitialiser la simulation",
+      "invalid": "Sélectionnez au moins un choix dans chaque poste ou question avant d’ajouter un bulletin.",
+      "submitted": "Bulletins fictifs : {count}.",
+      "blank": "Bulletins blancs : {count}.",
+      "quorumMet": "Quorum atteint : {participants} participations retenues, minimum {minimum}.",
+      "quorumNotMet": "Quorum non atteint : {participants} participations retenues, minimum {minimum}.",
+      "noQuorum": "Aucun quorum configuré.",
+      "votes": "{count} voix",
+      "tie": "Égalité au seuil de classement.",
+      "runoff": "Règle prévue : second tour.",
+      "shared": "Règle prévue : maintenir les ex æquo si le règlement l’autorise.",
+      "documented": "Appliquer la procédure de départage renseignée dans le brouillon.",
+      "unspecified": "La règle de départage reste à définir."
+    },
     "templateHeading": "Démarrer avec un modèle",
     "templateOffice": "Élection à un poste",
     "templateOfficeHelp": "Un poste et une sélection par électeur.",

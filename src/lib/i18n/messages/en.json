@@ -282,6 +282,26 @@
     "file": "Open a CSV"
   },
   "contest": {
+    "simulation": {
+      "heading": "Tally simulation",
+      "intro": "Use the ballot above to add simulated choices. Results clear when you leave or reload the page.",
+      "eligible": "Number of fictional voters",
+      "record": "Add a simulated ballot",
+      "recordBlank": "Add a simulated blank ballot",
+      "reset": "Reset simulation",
+      "invalid": "Select at least one choice in each office or question before adding a ballot.",
+      "submitted": "Simulated ballots: {count}.",
+      "blank": "Blank ballots: {count}.",
+      "quorumMet": "Quorum met: {participants} counted participants, minimum {minimum}.",
+      "quorumNotMet": "Quorum not met: {participants} counted participants, minimum {minimum}.",
+      "noQuorum": "No quorum configured.",
+      "votes": "Votes: {count}",
+      "tie": "Tie at the ranking cutoff.",
+      "runoff": "Configured rule: runoff.",
+      "shared": "Configured rule: keep the tie if the rules allow it.",
+      "documented": "Apply the tie-breaking procedure documented in the draft.",
+      "unspecified": "A tie-breaking rule has yet to be chosen."
+    },
     "templateHeading": "Start from a template",
     "templateOffice": "Single-office election",
     "templateOfficeHelp": "One office and one selection per voter.",

@@ -32,6 +32,10 @@ Exécuter `node --env-file=.env.local scripts/seed-backoffice.mjs`, puis `pnpm d
 
 ## Scénario de validation
 
+### Simulation de dépouillement
+
+La simulation réutilise la structure du brouillon et permet de composer plusieurs bulletins d’essai. Son nombre d’électeurs est fictif et indépendant de la liste électorale enregistrée. Elle affiche les totaux par option, les bulletins blancs séparément, le quorum simulé et les égalités au seuil de classement. Un bulletin d’essai ordinaire demande au moins un choix dans chaque poste ou question. Ce comportement de recette ne fixe pas la règle d’abstention du futur protocole. Les seuls agrégats sont conservés en mémoire dans la page. Ils disparaissent au rechargement et ne donnent lieu à aucun envoi, ouverture ou résultat officiel.
+
 ### Présentation du scrutin
 
 La migration `20261204000800_election_draft_identity.sql` permet d’adapter le nom d’affichage, la couleur et l’adresse d’assistance au brouillon. Chaque champ vide reprend indépendamment le réglage de l’organisation. Les aperçus du bulletin et des communications utilisent cette présentation. L’adresse reste informative et n’affecte pas le transport e-mail.
