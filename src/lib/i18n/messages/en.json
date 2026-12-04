@@ -356,7 +356,24 @@
     "empty": "Add your first office or question.",
     "saveFirst": "Save the draft to start building the ballot."
   },
+  "draftActivity": {
+    "heading": "Draft activity",
+    "empty": "No activity has been recorded for this draft.",
+    "unavailable": "Draft activity is temporarily unavailable.",
+    "pagination": "Draft activity pages",
+    "previous": "Previous",
+    "next": "Next",
+    "created": "Draft created",
+    "archived": "Draft archived",
+    "restored": "Draft restored",
+    "settings": "Draft settings changed",
+    "contests": "{count, plural, one {# office or question changed} other {# offices or questions changed}}",
+    "choices": "{count, plural, one {# choice changed} other {# choices changed}}",
+    "voters": "{count, plural, one {# voter list entry changed} other {# voter list entries changed}}",
+    "messages": "{count, plural, one {# message changed} other {# messages changed}}"
+  },
   "backoffice": {
+    "activity": "Draft activity",
     "archiveHeading": "Archive",
     "archiveIntro": "Find archived drafts and restore them when needed.",
     "archiveResults": "Archived drafts",

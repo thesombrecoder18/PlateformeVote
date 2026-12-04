@@ -356,7 +356,24 @@
     "empty": "Ajoutez le premier poste à pourvoir ou la première question.",
     "saveFirst": "Enregistrez d’abord le brouillon pour composer le bulletin."
   },
+  "draftActivity": {
+    "heading": "Historique du brouillon",
+    "empty": "Aucune action enregistrée sur ce brouillon.",
+    "unavailable": "L’historique est temporairement indisponible.",
+    "pagination": "Pages de l’historique",
+    "previous": "Précédente",
+    "next": "Suivante",
+    "created": "Brouillon créé",
+    "archived": "Brouillon archivé",
+    "restored": "Brouillon restauré",
+    "settings": "Paramètres du brouillon modifiés",
+    "contests": "{count, plural, one {# poste ou question modifié} other {# postes ou questions modifiés}}",
+    "choices": "{count, plural, one {# choix modifié} other {# choix modifiés}}",
+    "voters": "{count, plural, one {# entrée de la liste électorale modifiée} other {# entrées de la liste électorale modifiées}}",
+    "messages": "{count, plural, one {# message modifié} other {# messages modifiés}}"
+  },
   "backoffice": {
+    "activity": "Historique du brouillon",
     "archiveHeading": "Archives",
     "archiveIntro": "Retrouvez les brouillons mis de côté et restaurez-les au besoin.",
     "archiveResults": "Brouillons archivés",

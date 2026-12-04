@@ -1,6 +1,6 @@
 begin;
 
-select plan(72);
+select plan(77);
 
 insert into auth.users (id, email) values
   ('b1000000-0000-4000-8000-000000000001', 'rls-a@example.com'),
@@ -157,8 +157,20 @@ select is((select count(*) from changed_archive), 0::bigint, 'L’archive est en
 select is((select public.set_election_draft_archive(id, tenant_id, updated_at, false)
   from public.elections where id = 'c1000000-0000-4000-8000-000000000005'),
   true, 'A restaure son brouillon dans la liste active');
+select is((select count(id) from public.election_draft_activity
+  where election_id = 'c1000000-0000-4000-8000-000000000005' and event in ('archived', 'restored')),
+  2::bigint, 'Archiver et restaurer écrit deux événements');
+select is((select sum(affected_count) from public.election_draft_activity
+  where election_id = 'c1000000-0000-4000-8000-000000000001' and event = 'voters'),
+  1::bigint, 'Un doublon ignoré n’ajoute pas une entrée de journal');
+select throws_ok('select actor_id from public.election_draft_activity', '42501', null,
+  'Les identifiants des auteurs restent internes');
+select throws_ok($$insert into public.election_draft_activity (election_id, event)
+  values ('c1000000-0000-4000-8000-000000000001', 'created')$$,
+  '42501', null, 'Le gestionnaire ne peut pas fabriquer un événement');
 
 set local request.jwt.claim.sub = 'b1000000-0000-4000-8000-000000000002';
+select is((select count(id) from public.election_draft_activity), 0::bigint, 'B ne lit pas le journal de A');
 select is((select count(*) from public.inspect_election_draft(
   'c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000001')),
   0::bigint, 'Le rapport ne révèle même pas les compteurs à une autre organisation');

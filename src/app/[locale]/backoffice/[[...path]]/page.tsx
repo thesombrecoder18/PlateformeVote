@@ -28,6 +28,7 @@ import { OrganizationIdentityForm } from '@/components/backoffice/organization-i
 import { OrganizationLogo } from '@/components/backoffice/organization-logo'
 import { DuplicateDraftForm } from '@/components/backoffice/duplicate-draft-form'
 import { DraftArchiveForm } from '@/components/backoffice/draft-archive-form'
+import { DraftActivity } from '@/components/backoffice/draft-activity'
 import { buttonClassName } from '@/components/ui/button'
 import {
   applyElectionTemplate,
@@ -78,6 +79,7 @@ type PageProps = {
     recherche?: string
     calendrier?: string
     archives?: string
+    activite?: string
   }>
 }
 
@@ -567,6 +569,13 @@ export default async function BackofficePage({ params, searchParams }: PageProps
             </section>
           ))}
         </section>
+        <DraftActivity
+          client={session.client}
+          electionId={id}
+          path={`${list}/${id}` as Route}
+          page={search.activite}
+          locale={locale}
+        />
       </Workspace>
     )
   }
@@ -706,6 +715,7 @@ export default async function BackofficePage({ params, searchParams }: PageProps
           <a href="#rules">{rulesCopy('heading')}</a>
           <a href="#election-identity">{identityCopy('electionHeading')}</a>
           {messages && <a href="#messages">{communicationsCopy('heading')}</a>}
+          <a href="#draft-activity">{t('activity')}</a>
         </nav>
       )}
       {draft && (
@@ -1301,6 +1311,15 @@ export default async function BackofficePage({ params, searchParams }: PageProps
             })
           )}
         </section>
+      )}
+      {draft && (
+        <DraftActivity
+          client={session.client}
+          electionId={id}
+          path={`${list}/${id}` as Route}
+          page={search.activite}
+          locale={locale}
+        />
       )}
     </Workspace>
   )

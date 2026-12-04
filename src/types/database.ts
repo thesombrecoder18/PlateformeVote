@@ -76,6 +76,18 @@ export type Database = {
         }
         Relationships: []
       }
+      election_draft_activity: {
+        Row: {
+          id: number
+          election_id: string
+          occurred_at: string
+          event: 'created' | 'archived' | 'restored' | 'settings' | 'contests' | 'choices' | 'voters' | 'messages'
+          affected_count: number
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       election_messages: {
         Row: {
           election_id: string

@@ -140,6 +140,9 @@ test('sandbox managers create and persist a draft within their own organization'
   page.once('dialog', (dialog) => dialog.accept())
   await page.getByRole('button', { name: 'Restaurer le brouillon' }).click()
   await expect(page.getByLabel('Titre du scrutin')).toHaveValue(`Copie ${title}`)
+  const activity = page.getByRole('region', { name: 'Historique du brouillon' })
+  await expect(activity.getByText('Brouillon restauré', { exact: true })).toBeVisible()
+  await expect(activity.getByText('Brouillon archivé', { exact: true })).toBeVisible()
 
   await page.getByRole('link', { name: 'Retour aux scrutins' }).first().click()
   await page.getByLabel('Rechercher par titre').fill(`copie ${title.toLowerCase()}`)
