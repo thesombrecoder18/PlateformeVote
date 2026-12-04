@@ -206,6 +206,145 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.9rem;
 }
+.bo-ballot {
+  margin-block-start: 2rem;
+  scroll-margin-top: 1rem;
+}
+
+.bo-ballot-review {
+  padding-inline-start: 1.5rem;
+}
+
+.bo-preview-contest {
+  margin: 1rem 0;
+  padding: 0.9rem;
+  min-width: 0;
+  border: 1px solid var(--bo-border, #829181);
+  border-radius: 0.6rem;
+  overflow-wrap: anywhere;
+}
+
+.bo-preview-contest legend {
+  padding-inline: 0.35rem;
+  font-weight: 700;
+}
+
+.bo-preview-choice {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  padding-block: 0.5rem;
+}
+
+.bo-preview-choice small {
+  display: block;
+}
+
+.bo-contest {
+  margin-block: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--bo-border, #d6e0d2);
+  border-radius: 0.75rem;
+}
+
+.bo-contest summary {
+  cursor: pointer;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.bo-contest-form fieldset {
+  display: grid;
+  justify-items: start;
+  gap: 0.9rem;
+  min-width: 0;
+  padding: 1rem 0 0;
+  border: 0;
+}
+
+.bo-contest-form label,
+.bo-contest-numbers {
+  display: grid;
+  gap: 0.4rem;
+  width: 100%;
+}
+
+.bo-contest-numbers {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+}
+
+.bo-contest-form :is(input, select, textarea) {
+  color: inherit;
+  background: var(--bo-surface, #fffdf8);
+  padding: 0.65rem;
+  border: 1px solid var(--bo-border, #829181);
+  border-radius: 0.4rem;
+  font: inherit;
+  width: 100%;
+}
+
+.bo-voter-email {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.bo-contest-form .bo-check {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.bo-contest-form .bo-check input {
+  width: auto;
+}
+
+.bo-templates fieldset {
+  padding: 1rem 0;
+  border: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.bo-templates legend {
+  padding: 1rem 0 0;
+  font-weight: 700;
+}
+
+.bo-templates ul {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.bo-templates p {
+  margin-block: 0.5rem 0;
+}
+
+.bo-section-title {
+  margin: 0 0 var(--space-3, 0.75rem);
+  font-size: 1.25rem;
+}
+
+.bo-preparation {
+  display: grid;
+  gap: 1rem;
+  margin: 1rem 0 0;
+  padding-inline-start: 1.5rem;
+}
+
+.bo-preparation strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.bo-aside .bo-preparation p {
+  margin: 0.25rem 0 0;
+}
+
 .bo-rows {
   border-top: 1px solid var(--color-control-border);
 }

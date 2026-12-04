@@ -9,6 +9,7 @@ import type { ReactNode } from 'react'
 import {
   ArrowLeftRight,
   ArrowUpRight,
+  CalendarDays,
   ChevronDown,
   ClipboardList,
   LogOut,
@@ -16,8 +17,26 @@ import {
   UserRound,
 } from 'lucide-react'
 import { DraftForm, LinkProgress, LoginForm } from '@/components/backoffice/forms'
+import { ContestForm, type ContestLabels } from '@/components/backoffice/contest-form'
+import { ChoiceForm, type ChoiceLabels } from '@/components/backoffice/choice-form'
+import { BallotPreview } from '@/components/backoffice/ballot-preview'
+import { BallotTemplateForm } from '@/components/backoffice/ballot-template-form'
+import { VoterEligibilityForm, VoterImportForm } from '@/components/backoffice/voter-forms'
+import { ElectionRulesForm } from '@/components/backoffice/election-rules-form'
 import { buttonClassName } from '@/components/ui/button'
-import { saveDraft, signIn, signOut } from '@/lib/backoffice/actions'
+import {
+  applyElectionTemplate,
+  importVoters,
+  saveChoice,
+  saveContest,
+  saveDraft,
+  saveElectionRules,
+  setVoterEligibility,
+  signIn,
+  signOut,
+} from '@/lib/backoffice/actions'
+import { reviewContest } from '@/lib/backoffice/ballot-review'
+import { electionRulesColumns } from '@/lib/backoffice/election-rules'
 import { draftColumns, getBackofficeSession, getOrganizations } from '@/lib/backoffice/data'
 import { isElectionId, isOrganizationSlug, workspaceSlug } from '@/lib/backoffice/validation'
 import { onboardingCopy } from '@/lib/onboarding/copy'
@@ -29,7 +48,14 @@ import '../../../../styles/backoffice.css'
 type Translate = Awaited<ReturnType<typeof getTranslations<'backoffice'>>>
 type PageProps = {
   params: Promise<{ locale: string; path?: string[] }>
-  searchParams: Promise<{ page?: string; saved?: string; espace?: string }>
+  searchParams: Promise<{
+    page?: string
+    saved?: string
+    espace?: string
+    poste?: string
+    liste?: string
+    regles?: string
+  }>
 }
 
 export const metadata: Metadata = { robots: { index: false, follow: false } }
@@ -220,6 +246,7 @@ export default async function BackofficePage({ params, searchParams }: PageProps
       .from('elections')
       .select(draftColumns)
       .eq('tenant_id', tenant.tenant_id)
+      .eq('status', 'draft')
       .order('updated_at', { ascending: false })
       .order('id')
       .range(offset, offset + 30)
@@ -235,7 +262,7 @@ export default async function BackofficePage({ params, searchParams }: PageProps
         <div className="bo-heading">
           <div>
             <h1>{t('elections')}</h1>
-            {!!data.length && <p>{t('listIntro')}</p>}
+            <p>{t('workspaceIntro')}</p>
           </div>
           <Link className={buttonClassName()} href={create}>
             <Plus size={17} aria-hidden="true" />
@@ -244,31 +271,43 @@ export default async function BackofficePage({ params, searchParams }: PageProps
           </Link>
         </div>
         {data.length ? (
-          <ul className="bo-rows">
-            {data.slice(0, 30).map((draft) => (
-              <li key={draft.id}>
-                <div>
-                  <Link href={`${list}/${draft.id}` as Route}>
-                    {draft.title}
-                    <LinkProgress message={common('loading')} />
-                  </Link>
-                  <span className="bo-dates-summary">
-                    {draft.starts_on || draft.ends_on
-                      ? [draft.starts_on, draft.ends_on]
-                          .map((date) => (date ? formatDate(new Date(date), locale) : '—'))
-                          .join(' → ')
-                      : t('noDates')}
-                  </span>
-                </div>
-                <div className="bo-row-meta">
-                  <span>{t('draft')}</span>
-                  <time dateTime={draft.updated_at}>
-                    {t('lastUpdated', { date: formatDateTime(new Date(draft.updated_at), locale) })}
-                  </time>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <section aria-labelledby="workspace-drafts">
+            <h2 id="workspace-drafts" className="bo-section-title">
+              {t('drafts')}
+            </h2>
+            <ul className="bo-rows">
+              {data.slice(0, 30).map((draft) => (
+                <li key={draft.id}>
+                  <div>
+                    <Link href={`${list}/${draft.id}` as Route}>
+                      {draft.title}
+                      <LinkProgress message={common('loading')} />
+                    </Link>
+                    <span className="bo-dates-summary">
+                      {draft.starts_on && draft.ends_on
+                        ? t('dateRange', {
+                            start: formatDate(new Date(draft.starts_on), locale),
+                            end: formatDate(new Date(draft.ends_on), locale),
+                          })
+                        : draft.starts_on
+                          ? t('startOnly', { date: formatDate(new Date(draft.starts_on), locale) })
+                          : draft.ends_on
+                            ? t('endOnly', { date: formatDate(new Date(draft.ends_on), locale) })
+                            : t('noDates')}
+                    </span>
+                  </div>
+                  <div className="bo-row-meta">
+                    <span>{t('draft')}</span>
+                    <time dateTime={draft.updated_at}>
+                      {t('lastUpdated', {
+                        date: formatDateTime(new Date(draft.updated_at), locale),
+                      })}
+                    </time>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
         ) : (
           <div className="bo-empty">
             <ClipboardList size={25} aria-hidden="true" />
@@ -304,8 +343,76 @@ export default async function BackofficePage({ params, searchParams }: PageProps
     draft = data
   }
 
-  const saved =
-    !creating && search.saved === '1' && (await cookies()).get('pv-draft-saved')?.value === id
+  const confirmation =
+    draft && (search.saved === '1' || search.regles === '1') ? await cookies() : null
+  const saved = search.saved === '1' && confirmation?.get('pv-draft-saved')?.value === id
+  const rulesSaved = search.regles === '1' && confirmation?.get('pv-rules-saved')?.value === id
+  const votersPage = /^\d{1,5}$/.test(search.liste ?? '') ? Math.max(1, Number(search.liste)) : 1
+  const voterOffset = (votersPage - 1) * 25
+  const [ballot, voters, rules, eligible, ballotCopy, votersCopy, rulesCopy] = await Promise.all([
+    draft
+      ? session.client
+          .from('election_contests')
+          .select('*, election_choices(*)')
+          .eq('election_id', id)
+          .order('position')
+          .order('position', { referencedTable: 'election_choices' })
+      : null,
+    draft
+      ? session.client
+          .from('election_voters')
+          .select('id, email, eligible, revision')
+          .eq('election_id', id)
+          .order('email')
+          .range(voterOffset, voterOffset + 25)
+      : null,
+    draft
+      ? session.client
+          .from('elections')
+          .select(electionRulesColumns)
+          .eq('id', id)
+          .eq('tenant_id', tenant.tenant_id)
+          .eq('status', 'draft')
+          .maybeSingle()
+      : null,
+    draft
+      ? session.client
+          .from('election_voters')
+          .select('id', { count: 'exact', head: true })
+          .eq('election_id', id)
+          .eq('eligible', true)
+      : null,
+    getTranslations({ locale, namespace: 'contest' }),
+    getTranslations({ locale, namespace: 'voters' }),
+    getTranslations({ locale, namespace: 'electionRules' }),
+  ])
+  const contestLabels: ContestLabels = {
+    kind: ballotCopy('kind'),
+    office: ballotCopy('office'),
+    question: ballotCopy('question'),
+    title: ballotCopy('title'),
+    description: ballotCopy('description'),
+    position: ballotCopy('position'),
+    seats: ballotCopy('seats'),
+    selections: ballotCopy('selections'),
+    save: ballotCopy('save'),
+    add: ballotCopy('add'),
+    remove: ballotCopy('remove'),
+    removeConfirmation: ballotCopy('removeConfirmation'),
+    saving: t('saving'),
+    invalid: ballotCopy('invalid'),
+    conflict: ballotCopy('conflict'),
+    unavailable: ballotCopy('unavailable'),
+    positionUsed: ballotCopy('positionUsed'),
+  }
+  const usedPositions = new Set(ballot?.data?.map((contest) => contest.position))
+  const nextPosition = Array.from({ length: 100 }, (_, index) => index + 1).find(
+    (position) => !usedPositions.has(position),
+  )
+  const reviews = ballot?.data?.flatMap((contest) => {
+    const issues = reviewContest(contest)
+    return issues.length ? [{ id: contest.id, title: contest.title, issues }] : []
+  })
 
   return (
     <Workspace
@@ -360,14 +467,374 @@ export default async function BackofficePage({ params, searchParams }: PageProps
             back={list}
           />
         </section>
-        <aside className="bo-aside" aria-label={t('nextSteps')}>
-          <h2>{t('draft')}</h2>
-          <p>{t('draftOnly')}</p>
-          {draft && (
-            <p>{t('lastUpdated', { date: formatDateTime(new Date(draft.updated_at), locale) })}</p>
-          )}
+        <aside className="bo-aside" aria-labelledby="election-preparation">
+          <h2 id="election-preparation">{t('preparation')}</h2>
+          <ol className="bo-preparation">
+            <li>
+              <strong>{t('details')}</strong>
+              <p>{t(draft ? 'detailsSaved' : 'detailsPending')}</p>
+            </li>
+            <li>
+              <strong>
+                <CalendarDays size={16} aria-hidden="true" />
+                {t('calendar')}
+              </strong>
+              <p>{t(draft?.starts_on && draft?.ends_on ? 'calendarSaved' : 'calendarPending')}</p>
+            </li>
+            <li>
+              <strong>
+                {draft && ballot?.data ? (
+                  <a href="#ballot">{ballotCopy('heading')}</a>
+                ) : (
+                  ballotCopy('heading')
+                )}
+              </strong>
+              <p>
+                {ballot?.data?.length
+                  ? ballotCopy('configured', { count: ballot.data.length })
+                  : ballotCopy(draft ? 'empty' : 'saveFirst')}
+              </p>
+            </li>
+            <li>
+              <strong>
+                {voters?.data ? (
+                  <a href="#voters">{votersCopy('heading')}</a>
+                ) : (
+                  votersCopy('heading')
+                )}
+              </strong>
+              <p>
+                {eligible?.count == null
+                  ? votersCopy('unavailableCount')
+                  : votersCopy('eligibleCount', { count: eligible.count })}
+              </p>
+            </li>
+            <li>
+              <strong>
+                {rules?.data ? <a href="#rules">{rulesCopy('heading')}</a> : rulesCopy('heading')}
+              </strong>
+              <p>{rulesCopy(rules?.data?.tie_policy ? 'saved' : 'incomplete')}</p>
+            </li>
+          </ol>
         </aside>
       </div>
+      {ballot && (
+        <section id="ballot" className="bo-ballot" aria-labelledby="ballot-heading">
+          <h2 id="ballot-heading">{ballotCopy('heading')}</h2>
+          {ballot.data && (
+            <a className="bo-text" href="#ballot-preview">
+              {ballotCopy('preview')}
+            </a>
+          )}
+          {ballot.error ? (
+            <p role="status">{ballotCopy('unavailable')}</p>
+          ) : (
+            <>
+              {ballot.data.length === 0 && (
+                <BallotTemplateForm
+                  action={applyElectionTemplate.bind(null, locale, slug, id)}
+                  heading={ballotCopy('templateHeading')}
+                  options={[
+                    {
+                      key: 'office',
+                      label: ballotCopy('templateOffice'),
+                      description: ballotCopy('templateOfficeHelp'),
+                    },
+                    {
+                      key: 'board',
+                      label: ballotCopy('templateBoard'),
+                      description: ballotCopy('templateBoardHelp'),
+                    },
+                    {
+                      key: 'yes_no',
+                      label: ballotCopy('templateQuestion'),
+                      description: ballotCopy('templateQuestionHelp'),
+                    },
+                  ]}
+                  pendingText={t('saving')}
+                  descriptions={{
+                    conflict: ballotCopy('templateConflict'),
+                    unavailable: ballotCopy('unavailable'),
+                  }}
+                />
+              )}
+              {ballot.data.map(({ election_choices: choices, ...contest }) => {
+                const firstFreeChoice = Array.from({ length: 100 }, (_, index) => index + 1).find(
+                  (position) => !choices.some((choice) => choice.position === position),
+                )
+                const choiceLabels: ChoiceLabels = {
+                  ...contestLabels,
+                  title: ballotCopy(contest.kind === 'office' ? 'candidateName' : 'optionName'),
+                  add: ballotCopy(contest.kind === 'office' ? 'addCandidate' : 'addOption'),
+                  confirm: ballotCopy('removeChoiceConfirmation'),
+                  duplicate: ballotCopy('duplicateChoice'),
+                }
+                return (
+                  <details
+                    className="bo-contest"
+                    key={`${contest.id}:${contest.revision}`}
+                    id={`contest-${contest.id}`}
+                    open={search.poste === contest.id || undefined}
+                  >
+                    <summary>
+                      {contest.position}. {contest.title}
+                    </summary>
+                    <ContestForm
+                      contest={contest}
+                      position={contest.position}
+                      action={saveContest.bind(
+                        null,
+                        locale,
+                        slug,
+                        id,
+                        contest.id,
+                        contest.revision,
+                      )}
+                      labels={contestLabels}
+                    />
+                    <h3>{ballotCopy(contest.kind === 'office' ? 'candidates' : 'options')}</h3>
+                    {choices.length === 0 && <p>{ballotCopy('noChoices')}</p>}
+                    {choices.map((choice) => (
+                      <details className="bo-contest" key={`${choice.id}:${choice.revision}`}>
+                        <summary>
+                          {choice.position}. {choice.title}
+                        </summary>
+                        <ChoiceForm
+                          choice={choice}
+                          position={choice.position}
+                          labels={choiceLabels}
+                          action={saveChoice.bind(
+                            null,
+                            locale,
+                            slug,
+                            id,
+                            contest.id,
+                            choice.id,
+                            choice.revision,
+                          )}
+                        />
+                      </details>
+                    ))}
+                    {firstFreeChoice ? (
+                      <details className="bo-contest">
+                        <summary>{choiceLabels.add}</summary>
+                        <ChoiceForm
+                          key={firstFreeChoice}
+                          position={firstFreeChoice}
+                          labels={choiceLabels}
+                          action={saveChoice.bind(
+                            null,
+                            locale,
+                            slug,
+                            id,
+                            contest.id,
+                            randomUUID(),
+                            null,
+                          )}
+                        />
+                      </details>
+                    ) : (
+                      <p>{ballotCopy('choiceLimit')}</p>
+                    )}
+                  </details>
+                )
+              })}
+              {nextPosition ? (
+                <details className="bo-contest" open={!ballot.data.length}>
+                  <summary>{ballotCopy('new')}</summary>
+                  <ContestForm
+                    key={nextPosition}
+                    position={nextPosition}
+                    action={saveContest.bind(null, locale, slug, id, randomUUID(), null)}
+                    labels={contestLabels}
+                  />
+                </details>
+              ) : (
+                <p>{ballotCopy('limit')}</p>
+              )}
+            </>
+          )}
+        </section>
+      )}
+      {ballot?.data && (
+        <section id="ballot-preview" className="bo-ballot" aria-labelledby="preview-heading">
+          <h2 id="preview-heading">{ballotCopy('preview')}</h2>
+          <p>{ballotCopy('previewScope')}</p>
+          <h3>{ballotCopy('review')}</h3>
+          <ul className="bo-ballot-review">
+            {(!draft?.starts_on || !draft.ends_on) && <li>{t('calendarPending')}</li>}
+            {ballot.data.length === 0 && (
+              <li>
+                <a href="#ballot">{ballotCopy('empty')}</a>
+              </li>
+            )}
+            {reviews?.map(({ id, title, issues }) => (
+              <li key={id}>
+                {title}
+                <ul>
+                  {issues.map((issue) => (
+                    <li key={issue}>{ballotCopy(issue)}</li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+            {!rules?.data?.tie_policy && <li>{rulesCopy('incomplete')}</li>}
+            {eligible?.count === 0 && (
+              <li>
+                <a href="#voters">{votersCopy('noEligible')}</a>
+              </li>
+            )}
+            <li>{ballotCopy('publicationPending')}</li>
+          </ul>
+          {ballot.data.length > 0 && (
+            <BallotPreview
+              contests={ballot.data.map((contest) => ({
+                id: contest.id,
+                title: contest.title,
+                description: contest.description,
+                kind: contest.kind,
+                seats: contest.seats,
+                max_selections: contest.max_selections,
+                election_choices: contest.election_choices.map(({ id, title, description }) => ({
+                  id,
+                  title,
+                  description,
+                })),
+              }))}
+              headings={Object.fromEntries(
+                ballot.data.map((contest) => [
+                  contest.id,
+                  ballotCopy('previewSelectionLimit', { count: contest.max_selections }),
+                ]),
+              )}
+              reset={ballotCopy('resetPreview')}
+            />
+          )}
+        </section>
+      )}
+      {voters && (
+        <section id="voters" className="bo-ballot" aria-labelledby="voters-heading">
+          <h2 id="voters-heading">{votersCopy('heading')}</h2>
+          {voters.error ? (
+            <p role="status">{votersCopy('unavailable')}</p>
+          ) : (
+            <>
+              <details className="bo-contest" open={voters.data.length === 0 && votersPage === 1}>
+                <summary>{votersCopy('importHeading')}</summary>
+                <a
+                  className="bo-text"
+                  href="data:text/csv;charset=utf-8,email%0A"
+                  download="liste-electorale.csv"
+                >
+                  {votersCopy('template')}
+                </a>
+                <VoterImportForm
+                  action={importVoters.bind(null, locale, slug, id)}
+                  labels={{
+                    addresses: votersCopy('addresses'),
+                    file: votersCopy('file'),
+                    help: votersCopy('help'),
+                    preview: votersCopy('preview'),
+                    submit: votersCopy('submit'),
+                    saving: t('saving'),
+                    empty: votersCopy('empty'),
+                    invalid: votersCopy('invalid'),
+                    limit: votersCopy('limit'),
+                    unavailable: votersCopy('unavailable'),
+                    validCount: votersCopy.raw('validCount'),
+                    duplicateCount: votersCopy.raw('duplicateCount'),
+                    invalidLines: votersCopy.raw('invalidLines'),
+                    added: votersCopy.raw('added'),
+                    skipped: votersCopy.raw('skipped'),
+                  }}
+                />
+              </details>
+              {voters.data.length === 0 ? (
+                <p>{votersCopy('none')}</p>
+              ) : (
+                <ul className="bo-rows">
+                  {voters.data.slice(0, 25).map((voter) => (
+                    <li key={`${voter.id}:${voter.revision}`}>
+                      <div className="bo-voter-email">
+                        <strong>{voter.email}</strong>
+                        <span className="bo-dates-summary">
+                          {votersCopy(voter.eligible ? 'eligible' : 'ineligible')}
+                        </span>
+                      </div>
+                      <VoterEligibilityForm
+                        action={setVoterEligibility.bind(
+                          null,
+                          locale,
+                          slug,
+                          id,
+                          voter.id,
+                          voter.revision,
+                          !voter.eligible,
+                        )}
+                        label={votersCopy(voter.eligible ? 'exclude' : 'include')}
+                        conflict={ballotCopy('conflict')}
+                        unavailable={votersCopy('unavailable')}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {(votersPage > 1 || voters.data.length > 25) && (
+                <nav className="bo-pagination" aria-label={votersCopy('pagination')}>
+                  {votersPage > 1 && (
+                    <Link href={`${list}/${id}?liste=${votersPage - 1}#voters` as Route}>
+                      {t('previous')}
+                    </Link>
+                  )}
+                  {voters.data.length > 25 && (
+                    <Link href={`${list}/${id}?liste=${votersPage + 1}#voters` as Route}>
+                      {t('next')}
+                    </Link>
+                  )}
+                </nav>
+              )}
+            </>
+          )}
+        </section>
+      )}
+      {draft && (
+        <section id="rules" className="bo-ballot" aria-labelledby="rules-heading">
+          <h2 id="rules-heading">{rulesCopy('heading')}</h2>
+          {rulesSaved && (
+            <p role="status" className="bo-success">
+              {rulesCopy('saved')}
+            </p>
+          )}
+          {!rules?.data ? (
+            <p role="status">{rulesCopy('unavailable')}</p>
+          ) : (
+            <ElectionRulesForm
+              key={draft.updated_at}
+              values={rules.data}
+              eligible={eligible?.count ?? null}
+              action={saveElectionRules.bind(null, locale, slug, id, draft.updated_at)}
+              labels={{
+                quorum: rulesCopy('quorum'),
+                quorumHelp: rulesCopy('quorumHelp'),
+                quorumEstimate: rulesCopy.raw('quorumEstimate'),
+                blank: rulesCopy('blank'),
+                blankCounts: rulesCopy('blankCounts'),
+                tie: rulesCopy('tie'),
+                choose: rulesCopy('choose'),
+                runoff: rulesCopy('runoff'),
+                shared: rulesCopy('shared'),
+                documented: rulesCopy('documented'),
+                instructions: rulesCopy('instructions'),
+                submit: rulesCopy('submit'),
+                saving: t('saving'),
+                invalid: rulesCopy('invalid'),
+                unavailable: rulesCopy('unavailable'),
+                conflict: t('conflict'),
+              }}
+            />
+          )}
+        </section>
+      )}
     </Workspace>
   )
 }

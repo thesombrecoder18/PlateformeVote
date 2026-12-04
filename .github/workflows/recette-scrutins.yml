@@ -1,0 +1,39 @@
+name: Recette des brouillons de scrutin
+
+on:
+  push:
+    branches: [feat/scrutins-preparation]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  recette:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.16.1
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.121.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint && pnpm test
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Démarrer Supabase en local
+        run: supabase start --exclude studio,imgproxy,realtime,edge-runtime,logflare,vector,supavisor,postgres-meta >/dev/null
+      - name: Vérifier les migrations et le parcours organisateur
+        run: node scripts/verify-backoffice.mjs
+      - name: Conserver les traces des tests en échec
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: traces-recette-scrutins
+          path: test-results/
+          if-no-files-found: ignore

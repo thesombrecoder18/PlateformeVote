@@ -1,6 +1,6 @@
 begin;
 
-select plan(11);
+select plan(37);
 
 insert into auth.users (id, email) values
   ('b1000000-0000-4000-8000-000000000001', 'rls-a@example.com'),
@@ -26,6 +26,63 @@ select is((select title from public.elections where id = 'c1000000-0000-4000-800
 select throws_ok($$update public.elections set starts_on = '2026-12-08', ends_on = '2026-12-04'
   where id = 'c1000000-0000-4000-8000-000000000001'$$, '23514', null, 'Dates refusees par la base');
 
+select lives_ok($$insert into public.election_contests
+  (election_id, title, kind, position, seats, max_selections)
+  values ('c1000000-0000-4000-8000-000000000001', 'Présidence', 'office', 1, 1, 1),
+         ('c1000000-0000-4000-8000-000000000001', 'Personnes déléguées', 'office', 2, 2, 2)$$,
+  'A peut configurer plusieurs postes');
+with changed as (
+  update public.election_contests set title = 'Présidence du bureau'
+  where election_id = 'c1000000-0000-4000-8000-000000000001' and position = 1 and revision = 0
+  returning revision
+)
+select is((select revision from changed), 1, 'Une édition avance la révision du poste');
+select lives_ok($$insert into public.election_choices (contest_id, title, position)
+  select id, 'Candidature fictive', 1 from public.election_contests where position = 1$$,
+  'A ajoute une candidature à son poste');
+select throws_ok($$insert into public.election_choices (contest_id, title, position)
+  select id, 'CANDIDATURE FICTIVE', 2 from public.election_contests where position = 1$$,
+  '23505', null, 'Le nom doit être unique dans le poste');
+select lives_ok($$insert into public.election_voters (election_id, email) values
+  ('c1000000-0000-4000-8000-000000000001', 'voter@example.com')
+  on conflict (election_id, email) do nothing$$, 'A importe un électeur');
+select lives_ok($$insert into public.election_voters (election_id, email) values
+  ('c1000000-0000-4000-8000-000000000001', 'voter@example.com')
+  on conflict (election_id, email) do nothing$$, 'Relancer l’import ignore les doublons');
+select is((select count(*) from public.election_voters where email = 'voter@example.com'),
+  1::bigint, 'Une adresse ne figure qu’une fois sur la liste');
+select lives_ok($$update public.elections set quorum_percent = 60, allow_blank_ballot = true,
+  blank_counts_toward_quorum = true, tie_policy = 'runoff'
+  where id = 'c1000000-0000-4000-8000-000000000001'$$, 'A peut enregistrer ses règles');
+select throws_ok($$update public.elections set allow_blank_ballot = false
+  where id = 'c1000000-0000-4000-8000-000000000001'$$,
+  '23514', null, 'Un blanc interdit ne compte pas dans le quorum');
+select throws_ok($$update public.elections set tie_policy = 'documented'
+  where id = 'c1000000-0000-4000-8000-000000000001'$$,
+  '23514', null, 'Une règle documentée exige des instructions');
+insert into public.elections (id, tenant_id, title) values
+  ('c1000000-0000-4000-8000-000000000002', 'a1000000-0000-4000-8000-000000000001', 'Consultation fictive'),
+  ('c1000000-0000-4000-8000-000000000003', 'a1000000-0000-4000-8000-000000000001', 'Bureau fictif'),
+  ('c1000000-0000-4000-8000-000000000004', 'a1000000-0000-4000-8000-000000000001', 'Brouillon vide');
+select is(public.apply_election_template('c1000000-0000-4000-8000-000000000002', 'yes_no', 'fr'),
+  true, 'Le modèle Oui/Non est appliqué');
+select is((
+  select array_agg(choice.title order by choice.position) from public.election_choices choice
+  join public.election_contests contest on contest.id = choice.contest_id
+  where contest.election_id = 'c1000000-0000-4000-8000-000000000002'
+), array['Oui', 'Non'], 'Les deux réponses sont ordonnées');
+select is(public.apply_election_template('c1000000-0000-4000-8000-000000000002', 'board', 'en'),
+  false, 'Un modèle ne remplace pas un bulletin existant');
+select is(public.apply_election_template('c1000000-0000-4000-8000-000000000003', 'board', 'en'),
+  true, 'Le modèle bureau est appliqué');
+select is((select count(*) from public.election_contests
+  where election_id = 'c1000000-0000-4000-8000-000000000003' and kind = 'office'),
+  4::bigint, 'Le bureau contient les quatre postes prévus');
+select throws_ok($$insert into public.election_contests
+  (election_id, title, kind, position, seats, max_selections)
+  values ('c1000000-0000-4000-8000-000000000001', 'Question', 'question', 3, 1, 1)$$,
+  '23514', null, 'Une question ne comporte pas de sièges');
+
 set local request.jwt.claim.sub = 'b1000000-0000-4000-8000-000000000002';
 select is((select count(*) from public.elections where id = 'c1000000-0000-4000-8000-000000000001'), 0::bigint, 'B ne lit pas A par UUID');
 with changed as (
@@ -33,13 +90,38 @@ with changed as (
   where id = 'c1000000-0000-4000-8000-000000000001' returning id
 )
 select is((select count(*) from changed), 0::bigint, 'B ne modifie pas A');
+with changed_rule as (
+  update public.elections set quorum_percent = 20 where id = 'c1000000-0000-4000-8000-000000000001'
+  returning id
+)
+select is((select count(*) from changed_rule), 0::bigint, 'B ne change pas le quorum de A');
+select is(public.apply_election_template('c1000000-0000-4000-8000-000000000004', 'office', 'fr'),
+  false, 'B ne modifie pas le brouillon vide de A avec un modèle');
 select throws_ok($$insert into public.elections (tenant_id, title)
   values ('a1000000-0000-4000-8000-000000000001', 'Creation interdite')$$,
   '42501', null, 'B ne cree pas pour A');
+select is((select count(*) from public.election_contests), 0::bigint, 'B ne lit pas les postes de A');
+select is((select count(*) from public.election_choices), 0::bigint, 'B ne lit pas les candidatures de A');
+select is((select count(*) from public.election_voters), 0::bigint, 'B ne lit pas la liste de A');
+with changed_voter as (update public.election_voters set eligible = false returning id)
+select is((select count(*) from changed_voter), 0::bigint, 'B ne peut pas changer l’éligibilité chez A');
+with changed_choice as (
+  update public.election_choices set title = 'Interdit' returning id
+)
+select is((select count(*) from changed_choice), 0::bigint, 'B ne modifie pas les candidatures de A');
+with removed as (
+  delete from public.election_contests returning id
+)
+select is((select count(*) from removed), 0::bigint, 'B ne supprime pas les postes de A');
+select throws_ok($$insert into public.election_contests
+  (election_id, title, kind, position, max_selections)
+  values ('c1000000-0000-4000-8000-000000000001', 'Question', 'question', 3, 1)$$,
+  '42501', null, 'B ne crée pas de question pour A');
 
 reset role;
 set local role anon;
 select throws_ok('select id from public.elections', '42501', null, 'Anonyme sans droit de lecture');
+select throws_ok('select id from public.election_contests', '42501', null, 'Anonyme sans accès aux postes');
 
 reset role;
 select * from finish();

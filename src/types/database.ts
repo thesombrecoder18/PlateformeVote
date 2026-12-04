@@ -76,6 +76,49 @@ export type Database = {
         }
         Relationships: []
       }
+      election_voters: {
+        Row: { id: string; election_id: string; email: string; eligible: boolean; revision: number }
+        Insert: { election_id: string; email: string }
+        Update: { email?: string; eligible?: boolean }
+        Relationships: []
+      }
+      election_choices: {
+        Row: {
+          id: string
+          contest_id: string
+          title: string
+          description: string
+          position: number
+          revision: number
+        }
+        Insert: Omit<Database['public']['Tables']['election_choices']['Row'], 'revision'>
+        Update: Partial<
+          Pick<Database['public']['Tables']['election_choices']['Row'], 'title' | 'description' | 'position'>
+        >
+        Relationships: [{
+          foreignKeyName: 'election_choices_contest_id_fkey'
+          columns: ['contest_id']
+          isOneToOne: false
+          referencedRelation: 'election_contests'
+          referencedColumns: ['id']
+        }]
+      }
+      election_contests: {
+        Row: {
+          id: string
+          election_id: string
+          title: string
+          description: string
+          kind: 'office' | 'question'
+          position: number
+          seats: number | null
+          max_selections: number
+          revision: number
+        }
+        Insert: Omit<Database['public']['Tables']['election_contests']['Row'], 'revision'>
+        Update: Partial<Omit<Database['public']['Tables']['election_contests']['Row'], 'id' | 'election_id' | 'revision'>>
+        Relationships: []
+      }
       elections: {
         Row: {
           id: string
@@ -84,6 +127,11 @@ export type Database = {
           starts_on: string | null
           ends_on: string | null
           status: 'draft'
+          quorum_percent: number | null
+          allow_blank_ballot: boolean
+          blank_counts_toward_quorum: boolean
+          tie_policy: 'runoff' | 'shared' | 'documented' | null
+          tie_instructions: string | null
           created_at: string
           updated_at: string
         }
@@ -98,6 +146,11 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          quorum_percent?: number | null
+          allow_blank_ballot?: boolean
+          blank_counts_toward_quorum?: boolean
+          tie_policy?: 'runoff' | 'shared' | 'documented' | null
+          tie_instructions?: string | null
           id?: string
           tenant_id?: string
           title?: string
@@ -259,6 +312,10 @@ export type Database = {
     }
     Views: Record<string, never>
     Functions: {
+      apply_election_template: {
+        Args: { p_election: string; p_template: string; p_locale: string }
+        Returns: boolean
+      }
       is_platform_admin: { Args: Record<string, never>; Returns: boolean }
       list_platform_administrators: {
         Args: Record<string, never>

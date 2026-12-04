@@ -32,12 +32,36 @@ Exécuter `node --env-file=.env.local scripts/seed-backoffice.mjs`, puis `pnpm d
 
 ## Scénario de validation
 
+### Règles du brouillon
+
+Un gestionnaire peut consigner le quorum facultatif, autoriser le bulletin blanc, préciser son effet sur le quorum et choisir une règle de départage. L’estimation se base sur la liste éligible actuelle, avec arrondi supérieur. Le calcul officiel doit utiliser la liste gelée. La règle de départage documentée exige une instruction. Les règles partagent le contrôle de concurrence des autres informations du scrutin. La migration `20261204000400_election_draft_rules.sql` ajoute les champs et leurs contraintes. Cette configuration n’ouvre ni le vote, ni le dépouillement, ni le second tour.
+
+### Liste électorale du brouillon
+
+La migration `20261204000300_election_draft_voters.sql` ajoute une liste par scrutin avec une adresse et un statut d’éligibilité. Les gestionnaires peuvent saisir une adresse, coller plusieurs lignes ou ouvrir un CSV UTF-8 à une colonne `email`. Le contrôle affiche les lignes invalides avant l’import, puis le rapport indique les ajouts et les doublons ignorés. Un import est limité à 250 lignes. Une réimportation conserve l’éligibilité existante. Aucun e-mail n’est expédié lors de la préparation.
+
+La liste est paginée et l’éligibilité est modifiable dans un brouillon. L’isolation et l’import répété ont été vérifiés dans les 27 assertions de la suite des brouillons sous PostgreSQL embarqué. La recette Supabase authentifiée reste à exécuter.
+
+### Postes et questions
+
+Sur un bulletin vide, l’organisateur peut appliquer le modèle poste unique, bureau ou consultation Oui/Non. Les intitulés sont initialisés dans la langue de l’interface, puis restent modifiables dans le brouillon. Le modèle bureau crée les quatre fonctions de base. Le modèle Oui/Non crée une question et ses deux réponses dans la même transaction. La base refuse d’appliquer un modèle à un bulletin qui contient déjà des éléments. Les scénarios SQL couvrent ces cas et l’impossibilité d’utiliser un modèle dans une autre organisation.
+
+L’aperçu affiche les titres et choix enregistrés dans l’ordre du bulletin. Une sélection d’essai est conservée seulement dans l’état de la page et ne transmet aucune donnée. La liste de contrôle signale le calendrier incomplet, les questions sans assez de choix et les limites de sélections ou de sièges incompatibles avec la configuration actuelle. Cette liste aide à relire le brouillon. La validation de l’éligibilité et de la publication relève de contrôles serveur distincts.
+
+La migration `20261204000200_election_draft_choices.sql` ajoute les candidatures par poste et les options par question. Le nom d’affichage suffit. La description est facultative, le nom et la position sont uniques au sein du poste ou de la question, et un même nom peut être utilisé dans plusieurs postes. La modification et la suppression ne s’appliquent qu’aux brouillons et contrôlent la révision. Les 22 assertions du fichier `supabase/tests/election_drafts.test.sql` ont été exécutées sur PostgreSQL embarqué avec des schémas Auth et Storage simulés.
+
+OpaVote regroupe plusieurs postes ou questions dans une même élection. ElectionBuddy configure chaque partie du bulletin indépendamment. Ces références motivent un modèle commun pour un poste unique, un bureau complet ou une consultation, avec l’ordre, le nombre de sièges et le maximum de sélections propres à chaque poste. La migration `20261204000100_election_draft_contests.sql` crée ce modèle pour les brouillons. Les tests SQL couvrent notamment le refus d’un siège pour une question et l’isolation entre organisations. Dans un brouillon enregistré, la section « Postes et questions » permet d’ajouter, de modifier et de retirer des éléments et de choisir leur ordre. L’ordre est unique dans le bulletin. Les modifications et suppressions vérifient la dernière révision connue. Le dépouillement reste à intégrer. [OpaVote](https://opavote.com/help/online-elections) · [ElectionBuddy](https://electionbuddy.com/features/election-customization/)
+
+La préparation du bulletin est indépendante du protocole de vote. Belenios documente les rôles de l’autorité de justificatifs et des autorités de dépouillement ainsi que les limites de son protocole. L’ouverture d’un scrutin réel reste soumise à l’évaluation du protocole et à l’audit indépendant. [Fonctionnement de Belenios](https://www.belenios.org/howitworks.html) · [Limites documentées](https://www.belenios.org/caveats.pdf)
+
+L’espace organisateur propose une action de création et une liste de brouillons à reprendre. Une date saisie seule indique la borne qu’il reste à définir. Dans le détail, le panneau de préparation reflète le titre et le calendrier enregistrés ainsi que les postes, les règles et le nombre d’électeurs éligibles. L’ouverture d’un scrutin reste soumise aux validations du cahier des charges.
+
 1. Se connecter comme A. Créer un brouillon avec un titre, puis ouvrir son détail.
 2. Modifier son titre ou ses dates, enregistrer, recharger et retrouver les valeurs.
 3. Copier l’URL directe du brouillon, se déconnecter et se connecter comme B.
 4. Vérifier que le brouillon est absent de la liste B et que l’accès direct renvoie 404.
 5. Exécuter `supabase test db` pour vérifier l’interdiction d’écriture d’une organisation à l’autre. Le test SQL vérifie également la lecture, l’écriture légitime, la validation des dates et l’accès anonyme.
-6. Pour lancer le scénario Playwright sur la pile locale, définir `BACKOFFICE_E2E=true` et exporter le même `BACKOFFICE_DEMO_PASSWORD` dans le terminal. Lancer `pnpm build` avec la configuration locale, puis `pnpm test:e2e`.
+6. Pour lancer le scénario Playwright, installer Chromium avec `pnpm exec playwright install chromium`, démarrer la pile de test avec `supabase start`, puis exécuter `node scripts/verify-backoffice.mjs`. Le script requiert le binaire `supabase` dans le `PATH`. Il lit la configuration de la pile locale, applique la migration, prépare les deux comptes et lance le test sur un serveur Next neuf. Il génère un mot de passe de test si `BACKOFFICE_DEMO_PASSWORD` est absent et réinitialise celui des deux comptes fictifs.
 
 ## Mails
 

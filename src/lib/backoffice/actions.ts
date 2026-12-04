@@ -1,6 +1,7 @@
 'use server'
 
 import { redirect } from 'next/navigation'
+import { revalidatePath } from 'next/cache'
 import type { Route } from 'next'
 import { cookies } from 'next/headers'
 import { resolveLocale } from '@/lib/i18n/format'
@@ -9,10 +10,224 @@ import { backofficeEnabled } from './config'
 import { getBackofficeSession, getOrganizations } from './data'
 import type { DraftState, LoginState } from './form-state'
 import { isElectionId, isOrganizationSlug, validateDraft, workspaceSlug } from './validation'
+import { readContest, type ContestError } from './contest'
+import { parseVoterImport } from './voter-import'
+import { readElectionRules, type RuleError } from './election-rules'
 
 function field(form: FormData, name: string) {
   const value = form.get(name)
   return typeof value === 'string' ? value : ''
+}
+
+async function getDraftEditor(slug: string, electionId: string) {
+  if (!isOrganizationSlug(slug) || !isElectionId(electionId)) return null
+  const session = await getBackofficeSession()
+  if (session.state !== 'authenticated') return null
+  const organizations = await getOrganizations(session).catch(() => null)
+  const tenant = organizations?.find((entry) => entry.slug === slug)
+  if (!tenant) return null
+  const election = await session.client
+    .from('elections')
+    .select('id')
+    .eq('id', electionId)
+    .eq('tenant_id', tenant.tenant_id)
+    .eq('status', 'draft')
+    .maybeSingle()
+  return election.data && !election.error ? session.client : null
+}
+
+export async function applyElectionTemplate(
+  locale: string,
+  slug: string,
+  electionId: string,
+  _issue: 'conflict' | 'unavailable' | null,
+  form: FormData,
+): Promise<'conflict' | 'unavailable' | null> {
+  const template = form.get('template')
+  if (template !== 'office' && template !== 'board' && template !== 'yes_no') return 'unavailable'
+  const client = await getDraftEditor(slug, electionId)
+  if (!client) return 'unavailable'
+  const { data, error } = await client.rpc('apply_election_template', {
+    p_election: electionId,
+    p_template: template,
+    p_locale: resolveLocale(locale),
+  })
+  if (error) return error.code === '23505' ? 'conflict' : 'unavailable'
+  if (!data) return 'conflict'
+  redirect(`/${resolveLocale(locale)}/backoffice/${slug}/${electionId}#ballot` as Route)
+}
+
+export type VoterImportResult =
+  | { error: 'empty' | 'invalid' | 'limit' | 'unavailable' }
+  | { added: number; skipped: number }
+
+export async function saveElectionRules(
+  locale: string,
+  slug: string,
+  electionId: string,
+  version: string,
+  _error: RuleError | null,
+  form: FormData,
+): Promise<RuleError | null> {
+  const values = readElectionRules(form)
+  if (!values) return 'invalid'
+  const client = await getDraftEditor(slug, electionId)
+  if (!client) return 'unavailable'
+  const { data, error } = await client
+    .from('elections')
+    .update(values)
+    .eq('id', electionId)
+    .eq('status', 'draft')
+    .eq('updated_at', version)
+    .select('id')
+    .maybeSingle()
+  if (error) return 'unavailable'
+  if (!data) return 'conflict'
+  const path = `/${resolveLocale(locale)}/backoffice/${slug}/${electionId}`
+  const jar = await cookies()
+  jar.set('pv-rules-saved', electionId, { path, httpOnly: true, sameSite: 'lax', maxAge: 15 })
+  redirect(`${path}?regles=1#rules` as Route)
+}
+
+export async function importVoters(
+  locale: string,
+  slug: string,
+  electionId: string,
+  _previous: VoterImportResult | null,
+  form: FormData,
+): Promise<VoterImportResult> {
+  const parsed = parseVoterImport(field(form, 'addresses'))
+  if (parsed.error) return { error: parsed.error }
+  const client = await getDraftEditor(slug, electionId)
+  if (!client) return { error: 'unavailable' }
+  const { data, error } = await client
+    .from('election_voters')
+    .upsert(
+      parsed.emails.map((email) => ({ election_id: electionId, email })),
+      { onConflict: 'election_id,email', ignoreDuplicates: true },
+    )
+    .select('id')
+  if (error || !data) return { error: 'unavailable' }
+  revalidatePath(`/${resolveLocale(locale)}/backoffice/${slug}/${electionId}`)
+  return { added: data.length, skipped: parsed.emails.length + parsed.duplicates - data.length }
+}
+
+export async function setVoterEligibility(
+  locale: string,
+  slug: string,
+  electionId: string,
+  voterId: string,
+  revision: number,
+  eligible: boolean,
+): Promise<'conflict' | 'unavailable' | null> {
+  if (!isElectionId(voterId)) return 'unavailable'
+  const client = await getDraftEditor(slug, electionId)
+  if (!client) return 'unavailable'
+  const { data, error } = await client
+    .from('election_voters')
+    .update({ eligible })
+    .eq('id', voterId)
+    .eq('election_id', electionId)
+    .eq('revision', revision)
+    .select('id')
+    .maybeSingle()
+  if (error) return 'unavailable'
+  if (!data) return 'conflict'
+  revalidatePath(`/${resolveLocale(locale)}/backoffice/${slug}/${electionId}`)
+  return null
+}
+
+export async function saveContest(
+  locale: string,
+  slug: string,
+  electionId: string,
+  contestId: string,
+  revision: number | null,
+  _error: ContestError | null,
+  form: FormData,
+): Promise<ContestError | null> {
+  const path = `/${resolveLocale(locale)}/backoffice/${slug}/${electionId}`
+  if (!isOrganizationSlug(slug) || !isElectionId(electionId) || !isElectionId(contestId))
+    return 'invalid'
+  const removing = form.get('operation') === 'remove'
+  const values = readContest(form)
+  if (removing ? revision === null : !values) return 'invalid'
+  const client = await getDraftEditor(slug, electionId)
+  if (!client) return 'unavailable'
+  const contests = client.from('election_contests')
+  const result =
+    revision === null && values
+      ? await contests
+          .insert({ ...values, id: contestId, election_id: electionId })
+          .select('id')
+          .single()
+      : await (removing ? contests.delete() : contests.update(values ?? {}))
+          .eq('election_id', electionId)
+          .eq('id', contestId)
+          .eq('revision', revision ?? 0)
+          .select('id')
+          .maybeSingle()
+  if (result.error) return result.error.code === '23505' ? 'positionUsed' : 'unavailable'
+  if (!result.data) return 'conflict'
+  redirect(`${path}#ballot` as Route)
+}
+
+export type ChoiceError = 'invalid' | 'duplicate' | 'unavailable' | 'conflict'
+
+export async function saveChoice(
+  locale: string,
+  slug: string,
+  electionId: string,
+  contestId: string,
+  choiceId: string,
+  revision: number | null,
+  _error: ChoiceError | null,
+  form: FormData,
+): Promise<ChoiceError | null> {
+  if (!isElectionId(contestId) || !isElectionId(choiceId)) return 'invalid'
+  const removing = form.get('operation') === 'remove'
+  const title = field(form, 'title').trim()
+  const description = field(form, 'description').trim()
+  const order = field(form, 'position')
+  if (
+    removing
+      ? revision === null
+      : !title ||
+        title.length > 160 ||
+        description.length > 2000 ||
+        !/^(?:[1-9][0-9]?|100)$/.test(order)
+  )
+    return 'invalid'
+
+  const client = await getDraftEditor(slug, electionId)
+  if (!client) return 'unavailable'
+  const contest = await client
+    .from('election_contests')
+    .select('id')
+    .eq('id', contestId)
+    .eq('election_id', electionId)
+    .maybeSingle()
+  if (contest.error || !contest.data) return 'unavailable'
+
+  const values = { title, description, position: Number(order) }
+  const choices = client.from('election_choices')
+  const result =
+    revision === null
+      ? await choices
+          .insert({ ...values, id: choiceId, contest_id: contestId })
+          .select('id')
+          .single()
+      : await (removing ? choices.delete() : choices.update(values))
+          .eq('contest_id', contestId)
+          .eq('id', choiceId)
+          .eq('revision', revision)
+          .select('id')
+          .maybeSingle()
+  if (result.error) return result.error.code === '23505' ? 'duplicate' : 'unavailable'
+  if (!result.data) return 'conflict'
+  redirect(
+    `/${resolveLocale(locale)}/backoffice/${slug}/${electionId}?poste=${contestId}#contest-${contestId}` as Route,
+  )
 }
 
 export async function signIn(
