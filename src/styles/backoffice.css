@@ -37,21 +37,58 @@
 .bo-main p {
   color: var(--color-ink-muted);
 }
-.bo-context {
+.bo-header-actions,
+.bo-header-workspace {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   gap: 0.7rem;
   flex-wrap: wrap;
-  border-bottom: 1px solid var(--color-surface-border);
-  margin-bottom: 2rem;
-  padding-bottom: 0.45rem;
 }
-.bo-context span {
+.bo-header-workspace span {
   font-weight: 650;
   overflow-wrap: anywhere;
 }
-.bo-context a,
+.bo-header-workspace a,
+.bo-account summary,
+.bo-account button,
+.bo-workspace-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+}
+.bo-header-workspace a,
+.bo-account summary {
+  padding-inline: 0.65rem;
+  border: 1px solid var(--color-surface-border);
+  border-radius: 0.45rem;
+  font-size: 0.875rem;
+}
+.bo-account {
+  position: relative;
+}
+.bo-account summary {
+  cursor: pointer;
+  list-style: none;
+}
+.bo-account summary::-webkit-details-marker {
+  display: none;
+}
+.bo-account form {
+  position: absolute;
+  z-index: 2;
+  inset-inline-end: 0;
+  min-width: max-content;
+  background: #fffdf8;
+  border: 1px solid var(--color-surface-border);
+  border-radius: 0.45rem;
+  padding: 0.25rem 0.65rem;
+}
+.bo-header-workspace a:hover,
+.bo-account summary:hover,
+.bo-account button:hover {
+  background: #edf2ec;
+}
 .bo-pagination a,
 .bo-text,
 .bo-quiet {
@@ -205,8 +242,14 @@
   font-weight: 650;
 }
 .bo-empty {
-  border-block: 1px solid var(--color-surface-border);
-  padding: 2rem 0;
+  border: 1px dashed var(--color-surface-border);
+  border-radius: 0.65rem;
+  padding: 2.4rem 1rem;
+  text-align: center;
+}
+.bo-empty > svg {
+  margin: 0 auto 0.65rem;
+  color: var(--color-brand-teal);
 }
 .bo-empty h2,
 .bo-aside h2 {
@@ -248,6 +291,12 @@
   color: var(--color-status-success);
 }
 @media (max-width: 40rem) {
+  .bo-header {
+    flex-wrap: wrap;
+  }
+  .bo-header-workspace {
+    flex: 1 1 auto;
+  }
   .bo-detail,
   .bo-dates {
     grid-template-columns: 1fr;

@@ -36,6 +36,11 @@ export async function SiteHeader({
           <Link href={`/${locale}#organiser`}>{t('organize')}</Link>
           <Link href={`/${locale}#participer`}>{t('participate')}</Link>
           <Link href={`/${locale}#aide`}>{t('help')}</Link>
+          {onboardingEnabled() && (
+            <Link href={`/${locale}/backoffice/connexion` as Route}>
+              {onboardingCopy(locale).organizationSpace}
+            </Link>
+          )}
         </nav>
         <Link
           href={
@@ -58,7 +63,6 @@ export async function SiteHeader({
 
 export async function SiteFooter({ locale }: { locale: Locale }) {
   const t = await getTranslations('site')
-  const access = onboardingCopy(locale)
 
   return (
     <footer className="site-footer">
@@ -66,11 +70,6 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
         <p className="text-sm">
           <strong>PlateformeVote</strong>
         </p>
-        {onboardingEnabled() && (
-          <Link className="portal-text-link" href={`/${locale}/backoffice`}>
-            {access.organizationSpace}
-          </Link>
-        )}
         <Link
           className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4"
           href={`/${locale}#aide`}

@@ -6,12 +6,22 @@ import { cookies } from 'next/headers'
 import { getTranslations } from 'next-intl/server'
 import { randomUUID } from 'node:crypto'
 import type { ReactNode } from 'react'
+import {
+  ArrowLeftRight,
+  ArrowUpRight,
+  ChevronDown,
+  ClipboardList,
+  LogOut,
+  Plus,
+  UserRound,
+} from 'lucide-react'
 import { DraftForm, LinkProgress, LoginForm } from '@/components/backoffice/forms'
 import { buttonClassName } from '@/components/ui/button'
 import { saveDraft, signIn, signOut } from '@/lib/backoffice/actions'
 import { draftColumns, getBackofficeSession, getOrganizations } from '@/lib/backoffice/data'
 import { isElectionId, isOrganizationSlug, workspaceSlug } from '@/lib/backoffice/validation'
 import { onboardingCopy } from '@/lib/onboarding/copy'
+import { onboardingEnabled } from '@/lib/onboarding/config'
 import { formatDate, formatDateTime, resolveLocale } from '@/lib/i18n/format'
 import type { Locale } from '@/types'
 import '../../../../styles/backoffice.css'
@@ -27,6 +37,7 @@ export const metadata: Metadata = { robots: { index: false, follow: false } }
 function Workspace({
   locale,
   organization,
+  canSwitch,
   signedIn,
   loginScreen,
   t,
@@ -34,6 +45,7 @@ function Workspace({
 }: {
   locale: Locale
   organization?: string
+  canSwitch?: boolean
   signedIn?: boolean
   loginScreen?: boolean
   t: Translate
@@ -50,25 +62,40 @@ function Workspace({
             <small className="bo-brand-context">{onboardingCopy(locale).organizationSpace}</small>
           </span>
         </Link>
-        {signedIn && (
-          <form action={signOut.bind(null, locale)}>
-            <button className="bo-quiet" type="submit">
-              {t('signOut')}
-            </button>
-          </form>
-        )}
+        <div className="bo-header-actions">
+          {organization && (
+            <div className="bo-header-workspace">
+              <span>{organization}</span>
+              {canSwitch && (
+                <Link href={`${home}/backoffice/espaces` as Route}>
+                  <ArrowLeftRight size={16} aria-hidden="true" />
+                  {t('switchWorkspace')}
+                </Link>
+              )}
+            </div>
+          )}
+          {signedIn && (
+            <details className="bo-account">
+              <summary>
+                <UserRound size={18} aria-hidden="true" />
+                {t('accountMenu')}
+                <ChevronDown size={14} aria-hidden="true" />
+              </summary>
+              <form action={signOut.bind(null, locale)}>
+                <button type="submit">
+                  <LogOut size={17} aria-hidden="true" />
+                  {t('signOut')}
+                </button>
+              </form>
+            </details>
+          )}
+        </div>
       </header>
       <main
         id="content"
         tabIndex={-1}
         className={loginScreen ? 'bo-main bo-main-login' : 'bo-main'}
       >
-        {organization && (
-          <div className="bo-context">
-            <span>{organization}</span>
-            <Link href={`${home}/backoffice/espaces` as Route}>{t('workspaces')}</Link>
-          </div>
-        )}
         {children}
       </main>
     </div>
@@ -125,10 +152,15 @@ export default async function BackofficePage({ params, searchParams }: PageProps
               }}
             />
             <div className="bo-login-help">
-              <p>{t('loginHelp')}</p>
-              <Link href={`/${locale}#aide`} className="bo-text">
-                {t('loginHelpLink')}
-              </Link>
+              {onboardingEnabled() ? (
+                <Link href={`/${locale}/invitation` as Route} className="bo-text">
+                  {t('useInvitation')}
+                </Link>
+              ) : (
+                <Link href={`/${locale}#aide`} className="bo-text">
+                  {t('loginHelpLink')}
+                </Link>
+              )}
             </div>
           </div>
           <div className="bo-login-image" aria-hidden="true">
@@ -161,7 +193,10 @@ export default async function BackofficePage({ params, searchParams }: PageProps
           <ul className="bo-rows">
             {organizations.map((organization) => (
               <li key={organization.tenant_id}>
-                <Link href={`${base}/${organization.slug}` as Route}>{organization.name}</Link>
+                <Link className="bo-workspace-link" href={`${base}/${organization.slug}` as Route}>
+                  {organization.name}
+                  <ArrowUpRight size={17} aria-hidden="true" />
+                </Link>
               </li>
             ))}
           </ul>
@@ -190,18 +225,23 @@ export default async function BackofficePage({ params, searchParams }: PageProps
       .range(offset, offset + 30)
     if (error) throw new Error('Draft list failed')
     return (
-      <Workspace locale={locale} organization={tenant.name} signedIn t={t}>
+      <Workspace
+        locale={locale}
+        organization={tenant.name}
+        canSwitch={organizations.length > 1}
+        signedIn
+        t={t}
+      >
         <div className="bo-heading">
           <div>
             <h1>{t('elections')}</h1>
-            <p>{t('listIntro')}</p>
+            {!!data.length && <p>{t('listIntro')}</p>}
           </div>
-          {data.length > 0 && (
-            <Link className={buttonClassName()} href={create}>
-              {t('create')}
-              <LinkProgress message={common('loading')} />
-            </Link>
-          )}
+          <Link className={buttonClassName()} href={create}>
+            <Plus size={17} aria-hidden="true" />
+            {t('create')}
+            <LinkProgress message={common('loading')} />
+          </Link>
         </div>
         {data.length ? (
           <ul className="bo-rows">
@@ -231,16 +271,9 @@ export default async function BackofficePage({ params, searchParams }: PageProps
           </ul>
         ) : (
           <div className="bo-empty">
+            <ClipboardList size={25} aria-hidden="true" />
             <h2>{t(page === 1 ? 'emptyTitle' : 'noPage')}</h2>
-            {page === 1 && (
-              <>
-                <p>{t('emptyBody')}</p>
-                <Link className={buttonClassName()} href={create}>
-                  {t('create')}
-                  <LinkProgress message={common('loading')} />
-                </Link>
-              </>
-            )}
+            {page === 1 && <p>{t('emptyBody')}</p>}
           </div>
         )}
         {(page > 1 || data.length > 30) && (
@@ -275,7 +308,13 @@ export default async function BackofficePage({ params, searchParams }: PageProps
     !creating && search.saved === '1' && (await cookies()).get('pv-draft-saved')?.value === id
 
   return (
-    <Workspace locale={locale} organization={tenant.name} signedIn t={t}>
+    <Workspace
+      locale={locale}
+      organization={tenant.name}
+      canSwitch={organizations.length > 1}
+      signedIn
+      t={t}
+    >
       <Link className="bo-text" href={list}>
         {t('backToElections')}
       </Link>
