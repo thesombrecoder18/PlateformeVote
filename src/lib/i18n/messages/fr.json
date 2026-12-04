@@ -181,6 +181,38 @@
       "home": "Revenir à l’accueil"
     }
   },
+  "electionMessages": {
+    "heading": "Communications du scrutin",
+    "draftOnly": "Préparez les messages et vérifiez leur rendu. Aucun e-mail n’est envoyé depuis cet écran.",
+    "language": "Langue du message",
+    "subject": "Objet du message",
+    "body": "Corps du message",
+    "preview": "Aperçu du message",
+    "save": "Enregistrer le message",
+    "restore": "Reprendre le texte par défaut",
+    "variables": "Variables disponibles",
+    "saved": "Message enregistré.",
+    "invalid": "Renseignez un objet sur une seule ligne et un corps de message.",
+    "unavailable": "Les messages sont temporairement indisponibles.",
+    "invitation": {
+      "label": "Invitation à voter",
+      "subject": "{{organization}} vous invite à participer à {{election}}",
+      "body": "Bonjour,\n\n{{organization}} vous invite à participer à {{election}}. Consultez les modalités et votre accès dans l’espace de vote.\n\nL’équipe organisatrice",
+      "action": "Accéder au scrutin"
+    },
+    "reminder": {
+      "label": "Rappel de participation",
+      "subject": "Rappel concernant {{election}}",
+      "body": "Bonjour,\n\nSi vous n’avez pas encore participé à {{election}}, consultez les horaires du scrutin et utilisez votre lien personnel avant la clôture.\n\nL’équipe de {{organization}}",
+      "action": "Consulter le scrutin"
+    },
+    "results": {
+      "label": "Annonce des résultats",
+      "subject": "Résultats de {{election}}",
+      "body": "Bonjour,\n\n{{organization}} vous informe que les résultats de {{election}} sont disponibles dans l’espace prévu à cet effet.\n\nL’équipe organisatrice",
+      "action": "Consulter les résultats"
+    }
+  },
   "electionRules": {
     "heading": "Règles électorales",
     "quorum": "Quorum en pourcentage",

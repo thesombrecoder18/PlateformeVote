@@ -76,6 +76,19 @@ export type Database = {
         }
         Relationships: []
       }
+      election_messages: {
+        Row: {
+          election_id: string
+          locale: 'fr' | 'en'
+          kind: 'invitation' | 'reminder' | 'results'
+          subject: string
+          body: string
+          revision: number
+        }
+        Insert: Omit<Database['public']['Tables']['election_messages']['Row'], 'revision'>
+        Update: { subject?: string; body?: string }
+        Relationships: []
+      }
       election_voters: {
         Row: { id: string; election_id: string; email: string; eligible: boolean; revision: number }
         Insert: { election_id: string; email: string }

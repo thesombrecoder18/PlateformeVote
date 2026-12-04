@@ -13,6 +13,11 @@ import { isElectionId, isOrganizationSlug, validateDraft, workspaceSlug } from '
 import { readContest, type ContestError } from './contest'
 import { parseVoterImport } from './voter-import'
 import { readElectionRules, type RuleError } from './election-rules'
+import {
+  validateElectionMessage,
+  type ElectionMessageKind,
+  type ElectionMessageIssue,
+} from './election-messages'
 
 function field(form: FormData, name: string) {
   const value = form.get(name)
@@ -34,6 +39,41 @@ async function getDraftEditor(slug: string, electionId: string) {
     .eq('status', 'draft')
     .maybeSingle()
   return election.data && !election.error ? session.client : null
+}
+
+export async function saveElectionMessage(
+  locale: 'fr' | 'en',
+  slug: string,
+  electionId: string,
+  messageLocale: 'fr' | 'en',
+  kind: ElectionMessageKind,
+  revision: number | null,
+  _result: ElectionMessageIssue | 'saved' | null,
+  form: FormData,
+): Promise<ElectionMessageIssue | 'saved'> {
+  const values = validateElectionMessage(field(form, 'subject'), field(form, 'body'))
+  if (!values) return 'invalid'
+  const client = await getDraftEditor(slug, electionId)
+  if (!client) return 'unavailable'
+  const messages = client.from('election_messages')
+  const result =
+    revision === null
+      ? await messages
+          .insert({ ...values, election_id: electionId, locale: messageLocale, kind })
+          .select('revision')
+          .single()
+      : await messages
+          .update(values)
+          .eq('election_id', electionId)
+          .eq('locale', messageLocale)
+          .eq('kind', kind)
+          .eq('revision', revision)
+          .select('revision')
+          .maybeSingle()
+  if (result.error) return result.error.code === '23505' ? 'conflict' : 'unavailable'
+  if (!result.data) return 'conflict'
+  revalidatePath(`/${locale}/backoffice/${slug}/${electionId}`)
+  return 'saved'
 }
 
 export async function applyElectionTemplate(

@@ -23,6 +23,7 @@ import { BallotPreview } from '@/components/backoffice/ballot-preview'
 import { BallotTemplateForm } from '@/components/backoffice/ballot-template-form'
 import { VoterEligibilityForm, VoterImportForm } from '@/components/backoffice/voter-forms'
 import { ElectionRulesForm } from '@/components/backoffice/election-rules-form'
+import { ElectionMessageForm } from '@/components/backoffice/election-message-form'
 import { buttonClassName } from '@/components/ui/button'
 import {
   applyElectionTemplate,
@@ -31,12 +32,14 @@ import {
   saveContest,
   saveDraft,
   saveElectionRules,
+  saveElectionMessage,
   setVoterEligibility,
   signIn,
   signOut,
 } from '@/lib/backoffice/actions'
 import { reviewContest } from '@/lib/backoffice/ballot-review'
 import { electionRulesColumns } from '@/lib/backoffice/election-rules'
+import { electionMessageKinds } from '@/lib/backoffice/election-messages'
 import { draftColumns, getBackofficeSession, getOrganizations } from '@/lib/backoffice/data'
 import { isElectionId, isOrganizationSlug, workspaceSlug } from '@/lib/backoffice/validation'
 import { onboardingCopy } from '@/lib/onboarding/copy'
@@ -55,6 +58,7 @@ type PageProps = {
     poste?: string
     liste?: string
     regles?: string
+    langueMessage?: string
   }>
 }
 
@@ -349,6 +353,19 @@ export default async function BackofficePage({ params, searchParams }: PageProps
   const rulesSaved = search.regles === '1' && confirmation?.get('pv-rules-saved')?.value === id
   const votersPage = /^\d{1,5}$/.test(search.liste ?? '') ? Math.max(1, Number(search.liste)) : 1
   const voterOffset = (votersPage - 1) * 25
+  const messageLocale =
+    search.langueMessage === 'fr' || search.langueMessage === 'en' ? search.langueMessage : locale
+  const [messages, communicationsCopy, messageCopy] = await Promise.all([
+    draft
+      ? session.client
+          .from('election_messages')
+          .select('kind, subject, body, revision')
+          .eq('election_id', id)
+          .eq('locale', messageLocale)
+      : null,
+    getTranslations({ locale, namespace: 'electionMessages' }),
+    getTranslations({ locale: messageLocale, namespace: 'electionMessages' }),
+  ])
   const [ballot, voters, rules, eligible, ballotCopy, votersCopy, rulesCopy] = await Promise.all([
     draft
       ? session.client
@@ -832,6 +849,68 @@ export default async function BackofficePage({ params, searchParams }: PageProps
                 conflict: t('conflict'),
               }}
             />
+          )}
+        </section>
+      )}
+      {messages && draft && (
+        <section id="messages" className="bo-ballot" aria-labelledby="messages-heading">
+          <h2 id="messages-heading">{communicationsCopy('heading')}</h2>
+          <p>{communicationsCopy('draftOnly')}</p>
+          <nav className="bo-pagination" aria-label={communicationsCopy('language')}>
+            {(['fr', 'en'] as const).map((language) => (
+              <Link
+                key={language}
+                href={`${list}/${id}?langueMessage=${language}#messages` as Route}
+                lang={language}
+                aria-current={language === messageLocale ? 'page' : undefined}
+              >
+                {language === 'fr' ? 'Français' : 'English'}
+              </Link>
+            ))}
+          </nav>
+          {messages.error ? (
+            <p role="status">{communicationsCopy('unavailable')}</p>
+          ) : (
+            electionMessageKinds.map((kind) => {
+              const savedMessage = messages.data.find((message) => message.kind === kind)
+              const defaults = {
+                subject: messageCopy.raw(`${kind}.subject`),
+                body: messageCopy.raw(`${kind}.body`),
+              }
+              return (
+                <details className="bo-contest" key={`${messageLocale}:${kind}`}>
+                  <summary>{communicationsCopy(`${kind}.label`)}</summary>
+                  <ElectionMessageForm
+                    action={saveElectionMessage.bind(
+                      null,
+                      locale,
+                      slug,
+                      id,
+                      messageLocale,
+                      kind,
+                      savedMessage?.revision ?? null,
+                    )}
+                    values={savedMessage ?? defaults}
+                    defaults={defaults}
+                    context={{ election: draft.title, organization: tenant.name }}
+                    callToAction={messageCopy(`${kind}.action`)}
+                    labels={{
+                      subject: communicationsCopy('subject'),
+                      body: communicationsCopy('body'),
+                      preview: communicationsCopy('preview'),
+                      save: communicationsCopy('save'),
+                      saving: t('saving'),
+                      restore: communicationsCopy('restore'),
+                      variables: communicationsCopy('variables'),
+                      saved: communicationsCopy('saved'),
+                      invalid: communicationsCopy('invalid'),
+                      conflict: t('conflict'),
+                      unavailable: communicationsCopy('unavailable'),
+                    }}
+                  />
+                </details>
+              )
+            })
           )}
         </section>
       )}

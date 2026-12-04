@@ -1,6 +1,6 @@
 begin;
 
-select plan(37);
+select plan(41);
 
 insert into auth.users (id, email) values
   ('b1000000-0000-4000-8000-000000000001', 'rls-a@example.com'),
@@ -78,6 +78,11 @@ select is(public.apply_election_template('c1000000-0000-4000-8000-000000000003',
 select is((select count(*) from public.election_contests
   where election_id = 'c1000000-0000-4000-8000-000000000003' and kind = 'office'),
   4::bigint, 'Le bureau contient les quatre postes prévus');
+select lives_ok($$insert into public.election_messages (election_id, locale, kind, subject, body) values
+  ('c1000000-0000-4000-8000-000000000001', 'fr', 'invitation', 'Invitation', 'Message fictif')$$,
+  'A enregistre un message dans son scrutin');
+select throws_ok($$update public.election_messages set subject = 'Objet' || chr(10) || 'Suite'$$,
+  '23514', null, 'Un objet multi-ligne est refusé');
 select throws_ok($$insert into public.election_contests
   (election_id, title, kind, position, seats, max_selections)
   values ('c1000000-0000-4000-8000-000000000001', 'Question', 'question', 3, 1, 1)$$,
@@ -95,6 +100,11 @@ with changed_rule as (
   returning id
 )
 select is((select count(*) from changed_rule), 0::bigint, 'B ne change pas le quorum de A');
+select is((select count(*) from public.election_messages), 0::bigint, 'B ne lit pas les messages de A');
+with changed_message as (
+  update public.election_messages set body = 'Modification interdite' returning revision
+)
+select is((select count(*) from changed_message), 0::bigint, 'B ne modifie pas les messages de A');
 select is(public.apply_election_template('c1000000-0000-4000-8000-000000000004', 'office', 'fr'),
   false, 'B ne modifie pas le brouillon vide de A avec un modèle');
 select throws_ok($$insert into public.elections (tenant_id, title)

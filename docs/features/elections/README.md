@@ -32,6 +32,10 @@ Exécuter `node --env-file=.env.local scripts/seed-backoffice.mjs`, puis `pnpm d
 
 ## Scénario de validation
 
+### Communications du scrutin
+
+La migration `20261204000600_election_draft_messages.sql` ajoute les brouillons de messages par scrutin, type et langue. Les modèles d’invitation, de rappel et d’annonce de résultats sont disponibles en français et en anglais. L’organisateur peut modifier l’objet et le corps, reprendre le texte par défaut et prévisualiser les variables du scrutin et de l’organisation. L’aperçu utilise du texte et un bouton factice, sans lien d’accès actif, destinataire ni appel au transport d’e-mail. La recette d’envoi et les événements de déclenchement restent à intégrer.
+
 ### Règles du brouillon
 
 Un gestionnaire peut consigner le quorum facultatif, autoriser le bulletin blanc, préciser son effet sur le quorum et choisir une règle de départage. L’estimation se base sur la liste éligible actuelle, avec arrondi supérieur. Le calcul officiel doit utiliser la liste gelée. La règle de départage documentée exige une instruction. Les règles partagent le contrôle de concurrence des autres informations du scrutin. La migration `20261204000400_election_draft_rules.sql` ajoute les champs et leurs contraintes. Cette configuration n’ouvre ni le vote, ni le dépouillement, ni le second tour.

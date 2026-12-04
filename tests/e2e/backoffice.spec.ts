@@ -44,7 +44,10 @@ test('sandbox managers create and persist a draft within their own organization'
   })
   await presidency.locator(':scope > summary').click()
   await expect(presidency.getByLabel('Intitulé')).toHaveValue('Présidence')
-  await presidency.locator('summary').filter({ hasText: /^Ajouter un candidat$/ }).click()
+  await presidency
+    .locator('summary')
+    .filter({ hasText: /^Ajouter un candidat$/ })
+    .click()
   await presidency.getByLabel('Nom du candidat').fill('Candidature fictive')
   await presidency.getByRole('button', { name: 'Ajouter un candidat' }).click()
   await expect(presidency.getByText('1. Candidature fictive', { exact: true })).toBeVisible()
@@ -76,6 +79,22 @@ test('sandbox managers create and persist a draft within their own organization'
   await page.reload()
   await expect(rules.getByLabel('Quorum en pourcentage')).toHaveValue('60')
   await expect(rules.getByLabel('Compter le bulletin blanc dans le quorum')).toBeChecked()
+
+  const messages = page.getByRole('region', { name: 'Communications du scrutin' })
+  const invitation = messages.locator('details').filter({
+    has: page.locator('summary').filter({ hasText: /^Invitation à voter$/ }),
+  })
+  await invitation.locator('summary').click()
+  await invitation.getByLabel('Objet du message').fill('Invitation à {{election}}')
+  await invitation.getByRole('button', { name: 'Aperçu du message' }).click()
+  await expect(
+    invitation.getByRole('heading', { name: `Invitation à ${title} modifié` }),
+  ).toBeVisible()
+  await invitation.getByRole('button', { name: 'Enregistrer le message' }).click()
+  await expect(invitation.getByRole('status')).toContainText('Message enregistré.')
+  await page.reload()
+  await invitation.locator('summary').click()
+  await expect(invitation.getByLabel('Objet du message')).toHaveValue('Invitation à {{election}}')
 
   await page.getByRole('link', { name: 'Retour aux scrutins' }).first().click()
   await page.getByRole('link', { name: 'Créer un scrutin' }).click()

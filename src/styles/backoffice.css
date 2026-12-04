@@ -323,6 +323,33 @@
   margin-block: 0.5rem 0;
 }
 
+.bo-message-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.bo-message-preview {
+  padding: 1rem;
+  margin-block: 1rem;
+  max-width: 38rem;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--bo-border, #829181);
+  border-radius: 0.75rem;
+}
+
+.bo-message-preview p {
+  white-space: pre-wrap;
+}
+
+.bo-message-cta {
+  display: inline-block;
+  padding: 0.65rem 0.9rem;
+  background: #15392b;
+  color: white;
+  border-radius: 0.4rem;
+}
+
 .bo-section-title {
   margin: 0 0 var(--space-3, 0.75rem);
   font-size: 1.25rem;

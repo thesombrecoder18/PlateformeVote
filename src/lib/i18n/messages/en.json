@@ -181,6 +181,38 @@
       "home": "Back to home"
     }
   },
+  "electionMessages": {
+    "heading": "Election communications",
+    "draftOnly": "Prepare messages and check their appearance. This screen sends no email.",
+    "language": "Message language",
+    "subject": "Message subject",
+    "body": "Message body",
+    "preview": "Message preview",
+    "save": "Save message",
+    "restore": "Restore default copy",
+    "variables": "Available variables",
+    "saved": "Message saved.",
+    "invalid": "Enter a single-line subject and a message body.",
+    "unavailable": "Messages are temporarily unavailable.",
+    "invitation": {
+      "label": "Voting invitation",
+      "subject": "{{organization}} invites you to participate in {{election}}",
+      "body": "Hello,\n\n{{organization}} invites you to participate in {{election}}. Open the voting area to review the instructions and your access.\n\nThe organizing team",
+      "action": "Open the election"
+    },
+    "reminder": {
+      "label": "Participation reminder",
+      "subject": "Reminder about {{election}}",
+      "body": "Hello,\n\nIf you have not participated in {{election}} yet, check the election schedule and use your personal link before voting closes.\n\nThe {{organization}} team",
+      "action": "View the election"
+    },
+    "results": {
+      "label": "Results announcement",
+      "subject": "Results for {{election}}",
+      "body": "Hello,\n\n{{organization}} has published the results for {{election}}. You can now view them in the results area.\n\nThe organizing team",
+      "action": "View results"
+    }
+  },
   "electionRules": {
     "heading": "Election rules",
     "quorum": "Quorum percentage",
