@@ -1,6 +1,6 @@
 begin;
 
-select plan(69);
+select plan(72);
 
 insert into auth.users (id, email) values
   ('b1000000-0000-4000-8000-000000000001', 'rls-a@example.com'),
@@ -120,6 +120,14 @@ select is((select body from public.election_messages where election_id = 'c10000
   'Message fictif', 'La copie conserve les messages');
 select is((select count(*) from public.election_voters where election_id = 'c1000000-0000-4000-8000-000000000005'),
   0::bigint, 'La copie ne transfère aucune donnée électeur');
+select is((select not missing_dates and not missing_tie_policy and contest_count = 2
+  and incomplete_contests = 2 and eligible_count = 1 and custom_messages = 1
+  from public.inspect_election_draft('c1000000-0000-4000-8000-000000000001',
+    'a1000000-0000-4000-8000-000000000001')),
+  true, 'Le rapport distingue les éléments complets et ceux à compléter');
+select is((select incomplete_contests from public.inspect_election_draft(
+  'c1000000-0000-4000-8000-000000000002', 'a1000000-0000-4000-8000-000000000001')),
+  0, 'Une question Oui/Non configurée passe le contrôle du nombre de choix');
 select is((select count(id) from public.search_election_drafts(
   'a1000000-0000-4000-8000-000000000001', 'BROUILLON', 'complete')),
   1::bigint, 'Recherche par titre sans distinction de casse et avec calendrier complet');
@@ -151,6 +159,9 @@ select is((select public.set_election_draft_archive(id, tenant_id, updated_at, f
   true, 'A restaure son brouillon dans la liste active');
 
 set local request.jwt.claim.sub = 'b1000000-0000-4000-8000-000000000002';
+select is((select count(*) from public.inspect_election_draft(
+  'c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000001')),
+  0::bigint, 'Le rapport ne révèle même pas les compteurs à une autre organisation');
 select is(public.set_election_draft_archive('c1000000-0000-4000-8000-000000000005',
   'a1000000-0000-4000-8000-000000000001', now(), true),
   false, 'B ne peut pas archiver un scrutin de A');

@@ -32,6 +32,10 @@ Exécuter `node --env-file=.env.local scripts/seed-backoffice.mjs`, puis `pnpm d
 
 ## Scénario de validation
 
+### Contrôle de préparation
+
+Le rapport serveur rassemble les dates, la configuration du bulletin, le nombre d’électeurs éligibles, la règle de départage et le nombre de messages personnalisés à partir d’une même lecture de la base. Il indique les sections à compléter et ne renvoie aucun compteur à une autre organisation. La préparation du brouillon et l’autorisation d’ouvrir un vote sont deux décisions distinctes. Le protocole électoral, l’audit indépendant et les autres conditions de mise en production continuent de conditionner l’ouverture.
+
 ### Archives des brouillons
 
 Un gestionnaire autorisé peut archiver un brouillon et le restaurer depuis l’onglet Archives. L’archive conserve le calendrier et le bulletin, interdit les modifications et conserve le reste de sa configuration pour la restauration. La transition contrôle le tenant, le rôle, le niveau d’assurance et la dernière version connue. Les écritures concurrentes sur les postes, choix, listes électorales et messages verrouillent le brouillon parent pour respecter la transition.

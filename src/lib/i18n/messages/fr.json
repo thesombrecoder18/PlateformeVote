@@ -282,6 +282,10 @@
     "file": "Ouvrir un CSV"
   },
   "contest": {
+    "reviewUnavailable": "Le contrôle de préparation est temporairement indisponible.",
+    "reviewIncompleteContests": "{count, plural, one {# poste ou question à compléter} other {# postes ou questions à compléter}}",
+    "reviewMessages": "{count, plural, =0 {Messages par défaut disponibles} one {# message personnalisé} other {# messages personnalisés}}",
+    "reviewComplete": "Le calendrier, le bulletin, la liste électorale et la règle de départage sont renseignés.",
     "simulation": {
       "heading": "Simulation de dépouillement",
       "intro": "Utilisez le bulletin ci-dessus pour ajouter des sélections fictives. Les résultats sont effacés lorsque vous quittez ou rechargez la page.",
@@ -316,7 +320,7 @@
     "missingChoices": "Vérifiez ce poste ou cette question : moins de deux choix sont renseignés.",
     "selectionsExceedChoices": "Le nombre maximal de sélections dépasse le nombre de choix.",
     "seatsExceedChoices": "Il y a plus de sièges à pourvoir que de candidatures.",
-    "publicationPending": "La publication reste indisponible. L’éligibilité, les communications et les règles doivent encore être vérifiées.",
+    "publicationPending": "L’ouverture du vote reste indisponible tant que le protocole et l’audit indépendant ne sont pas validés.",
     "previewSelectionLimit": "{count, plural, one {Sélectionnez au maximum # choix.} other {Sélectionnez au maximum # choix.}}",
     "resetPreview": "Effacer les sélections d’essai",
     "candidateName": "Nom du candidat",

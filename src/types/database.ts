@@ -343,6 +343,17 @@ export type Database = {
     }
     Views: Record<string, never>
     Functions: {
+      inspect_election_draft: {
+        Args: { p_election: string; p_tenant: string }
+        Returns: {
+          missing_dates: boolean
+          contest_count: number
+          incomplete_contests: number
+          eligible_count: number
+          missing_tie_policy: boolean
+          custom_messages: number
+        }[]
+      }
       search_election_drafts: {
         Args: { p_tenant: string; p_query: string; p_schedule: string; p_status?: string }
         Returns: Database['public']['Tables']['elections']['Row'][]

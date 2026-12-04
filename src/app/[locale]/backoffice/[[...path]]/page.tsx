@@ -586,7 +586,7 @@ export default async function BackofficePage({ params, searchParams }: PageProps
     ballot,
     voters,
     rules,
-    eligible,
+    readiness,
     ballotCopy,
     votersCopy,
     rulesCopy,
@@ -628,10 +628,8 @@ export default async function BackofficePage({ params, searchParams }: PageProps
       : null,
     draft
       ? session.client
-          .from('election_voters')
-          .select('id', { count: 'exact', head: true })
-          .eq('election_id', id)
-          .eq('eligible', true)
+          .rpc('inspect_election_draft', { p_election: id, p_tenant: tenant.tenant_id })
+          .maybeSingle()
       : null,
     getTranslations({ locale, namespace: 'contest' }),
     getTranslations({ locale, namespace: 'voters' }),
@@ -646,6 +644,8 @@ export default async function BackofficePage({ params, searchParams }: PageProps
           .maybeSingle()
       : null,
   ])
+  const preflight = readiness?.data
+  const eligibleCount = preflight?.eligible_count ?? null
   const customIdentity = electionIdentity?.data && {
     display_name: electionIdentity.data.brand_name,
     accent_color: electionIdentity.data.brand_accent_color,
@@ -806,9 +806,9 @@ export default async function BackofficePage({ params, searchParams }: PageProps
                 )}
               </strong>
               <p>
-                {eligible?.count == null
+                {eligibleCount === null
                   ? votersCopy('unavailableCount')
-                  : votersCopy('eligibleCount', { count: eligible.count })}
+                  : votersCopy('eligibleCount', { count: eligibleCount })}
               </p>
             </li>
             <li>
@@ -981,10 +981,22 @@ export default async function BackofficePage({ params, searchParams }: PageProps
           <p>{ballotCopy('previewScope')}</p>
           <h3>{ballotCopy('review')}</h3>
           <ul className="bo-ballot-review">
-            {(!draft?.starts_on || !draft.ends_on) && <li>{t('calendarPending')}</li>}
-            {ballot.data.length === 0 && (
+            {!preflight && <li>{ballotCopy('reviewUnavailable')}</li>}
+            {preflight?.missing_dates && (
+              <li>
+                <a href="#draft-details">{t('calendarPending')}</a>
+              </li>
+            )}
+            {preflight?.contest_count === 0 && (
               <li>
                 <a href="#ballot">{ballotCopy('empty')}</a>
+              </li>
+            )}
+            {preflight && preflight.incomplete_contests > 0 && (
+              <li>
+                <a href="#ballot">
+                  {ballotCopy('reviewIncompleteContests', { count: preflight.incomplete_contests })}
+                </a>
               </li>
             )}
             {reviews?.map(({ id, title, issues }) => (
@@ -997,12 +1009,30 @@ export default async function BackofficePage({ params, searchParams }: PageProps
                 </ul>
               </li>
             ))}
-            {!rules?.data?.tie_policy && <li>{rulesCopy('incomplete')}</li>}
-            {eligible?.count === 0 && (
+            {preflight?.missing_tie_policy && (
+              <li>
+                <a href="#rules">{rulesCopy('incomplete')}</a>
+              </li>
+            )}
+            {eligibleCount === 0 && (
               <li>
                 <a href="#voters">{votersCopy('noEligible')}</a>
               </li>
             )}
+            {preflight && (
+              <li>
+                <a href="#messages">
+                  {ballotCopy('reviewMessages', { count: preflight.custom_messages })}
+                </a>
+              </li>
+            )}
+            {preflight &&
+              !preflight.missing_dates &&
+              preflight.contest_count > 0 &&
+              preflight.incomplete_contests === 0 &&
+              eligibleCount !== null &&
+              eligibleCount > 0 &&
+              !preflight.missing_tie_policy && <li>{ballotCopy('reviewComplete')}</li>}
             <li>{ballotCopy('publicationPending')}</li>
           </ul>
           {ballot.data.length > 0 && (
@@ -1151,7 +1181,7 @@ export default async function BackofficePage({ params, searchParams }: PageProps
             <ElectionRulesForm
               key={draft.updated_at}
               values={rules.data}
-              eligible={eligible?.count ?? null}
+              eligible={eligibleCount}
               action={saveElectionRules.bind(null, locale, slug, id, draft.updated_at)}
               labels={{
                 quorum: rulesCopy('quorum'),

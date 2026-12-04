@@ -282,6 +282,10 @@
     "file": "Open a CSV"
   },
   "contest": {
+    "reviewUnavailable": "The readiness check is temporarily unavailable.",
+    "reviewIncompleteContests": "{count, plural, one {# office or question to complete} other {# offices or questions to complete}}",
+    "reviewMessages": "{count, plural, =0 {Default messages are available} one {# customized message} other {# customized messages}}",
+    "reviewComplete": "The schedule, ballot, voter list and tie-breaking rule are present.",
     "simulation": {
       "heading": "Tally simulation",
       "intro": "Use the ballot above to add simulated choices. Results clear when you leave or reload the page.",
@@ -316,7 +320,7 @@
     "missingChoices": "Review this office or question: fewer than two choices have been entered.",
     "selectionsExceedChoices": "The selection limit exceeds the number of choices.",
     "seatsExceedChoices": "There are more seats than candidates.",
-    "publicationPending": "Publishing is unavailable. Eligibility, communications and rules still need to be verified.",
+    "publicationPending": "Voting remains unavailable until the protocol and independent audit are approved.",
     "previewSelectionLimit": "{count, plural, one {Select up to # choice.} other {Select up to # choices.}}",
     "resetPreview": "Clear preview selections",
     "candidateName": "Candidate name",

@@ -64,6 +64,12 @@ test('sandbox managers create and persist a draft within their own organization'
   await expect(preview.getByText('Organisation de recette', { exact: true })).toBeVisible()
   await expect(preview.locator('img')).toHaveJSProperty('naturalWidth', 192)
   await expect(preview.getByText(/moins de deux choix/)).toBeVisible()
+  await expect(
+    preview.getByRole('link', { name: '1 poste ou question à compléter' }),
+  ).toHaveAttribute('href', '#ballot')
+  await expect(
+    preview.getByRole('link', { name: 'Ajoutez au moins un électeur éligible.' }),
+  ).toHaveAttribute('href', '#voters')
   const candidate = preview.getByRole('radio', { name: 'Candidature fictive' })
   await candidate.check()
   await expect(candidate).toBeChecked()
