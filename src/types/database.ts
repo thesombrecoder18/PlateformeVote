@@ -355,6 +355,10 @@ export type Database = {
     }
     Views: Record<string, never>
     Functions: {
+      find_election_draft_voters: {
+        Args: { p_election: string; p_tenant: string; p_query: string }
+        Returns: { id: string; email: string; eligible: boolean; page: number }[]
+      }
       inspect_election_draft: {
         Args: { p_election: string; p_tenant: string }
         Returns: {

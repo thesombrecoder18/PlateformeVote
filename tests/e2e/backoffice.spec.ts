@@ -7,6 +7,7 @@ test('sandbox managers create and persist a draft within their own organization'
   page,
 }) => {
   test.skip(!ready, 'Requires seeded loopback Supabase sandbox')
+  test.setTimeout(60_000)
   await page.goto('/fr/backoffice')
   await page.getByLabel('Adresse e-mail').fill('gestion-a@example.com')
   await page.getByLabel('Mot de passe', { exact: true }).fill(password ?? '')
@@ -84,6 +85,32 @@ test('sandbox managers create and persist a draft within their own organization'
   await expect(voter.getByText('Éligible', { exact: true })).toBeVisible()
   await voter.getByRole('button', { name: 'Retirer l’éligibilité' }).click()
   await expect(voter.getByText('Non éligible', { exact: true })).toBeVisible()
+  await voterList
+    .locator('summary')
+    .filter({ hasText: /^Rechercher dans la liste$/ })
+    .click()
+  await voterList.getByLabel('Adresse ou fragment d’adresse').fill('ELECTEUR@')
+  await voterList.getByRole('button', { name: 'Rechercher un électeur' }).click()
+  const voterSearchLink = voterList.getByRole('link', { name: 'electeur@example.com' })
+  await expect(voterSearchLink).toHaveAttribute('href', /\?liste=1#voter-/)
+  await voterSearchLink.click()
+  const rosterRow = voterList
+    .locator('li[id^="voter-"]')
+    .filter({ hasText: 'electeur@example.com' })
+  await rosterRow
+    .locator('summary')
+    .filter({ hasText: /^Corriger l’adresse$/ })
+    .click()
+  await rosterRow.getByLabel('Nouvelle adresse e-mail').fill('electeur-corrige@example.com')
+  await rosterRow.getByRole('button', { name: 'Enregistrer l’adresse' }).click()
+  const correctedRow = voterList
+    .locator('li[id^="voter-"]')
+    .filter({ hasText: 'electeur-corrige@example.com' })
+  await expect(correctedRow.getByText('Non éligible', { exact: true })).toBeVisible()
+  await voterList.getByRole('link', { name: 'Éligibles uniquement', exact: true }).click()
+  await expect(correctedRow).toHaveCount(0)
+  await voterList.getByRole('link', { name: 'Tous les électeurs', exact: true }).click()
+  await expect(correctedRow).toBeVisible()
   const rules = page.getByRole('region', { name: 'Règles électorales' })
   await rules.getByLabel('Quorum en pourcentage').fill('60')
   await rules.getByLabel('Autoriser le bulletin blanc').check()

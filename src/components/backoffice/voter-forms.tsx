@@ -1,8 +1,14 @@
 'use client'
 
 import { useActionState, useState } from 'react'
+import Link from 'next/link'
+import type { Route } from 'next'
 import { Button } from '@/components/ui/button'
-import type { VoterImportResult } from '@/lib/backoffice/actions'
+import type {
+  VoterAddressResult,
+  VoterImportResult,
+  VoterSearchResult,
+} from '@/lib/backoffice/actions'
 import { parseVoterImport } from '@/lib/backoffice/voter-import'
 
 type ImportLabels = Record<
@@ -138,5 +144,95 @@ export function VoterEligibilityForm({
       </button>
       {issue && <p role="alert">{issue === 'conflict' ? conflict : unavailable}</p>}
     </form>
+  )
+}
+
+export function VoterSearchForm({
+  action,
+  path,
+  labels,
+}: {
+  action: (previous: VoterSearchResult | null, form: FormData) => Promise<VoterSearchResult>
+  path: Route
+  labels: Record<
+    'query' | 'submit' | 'pending' | 'none' | 'eligible' | 'ineligible' | 'invalid' | 'unavailable',
+    string
+  >
+}) {
+  const [result, submit, pending] = useActionState(action, null)
+  const [query, setQuery] = useState('')
+  return (
+    <form action={submit} className="bo-contest-form">
+      <fieldset disabled={pending}>
+        <label>
+          {labels.query}
+          <input
+            type="search"
+            name="query"
+            minLength={2}
+            maxLength={254}
+            required
+            autoComplete="off"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </label>
+        <Button variant="secondary" type="submit">
+          {pending ? labels.pending : labels.submit}
+        </Button>
+      </fieldset>
+      {result &&
+        ('error' in result ? (
+          <p role="alert">{labels[result.error]}</p>
+        ) : result.rows.length === 0 ? (
+          <p role="status">{labels.none}</p>
+        ) : (
+          <ul className="bo-rows">
+            {result.rows.map((row) => (
+              <li key={row.id}>
+                <Link href={`${path}?liste=${row.page}#voter-${row.id}` as Route}>{row.email}</Link>
+                <span>{labels[row.eligible ? 'eligible' : 'ineligible']}</span>
+              </li>
+            ))}
+          </ul>
+        ))}
+    </form>
+  )
+}
+
+export function VoterAddressForm({
+  action,
+  email,
+  labels,
+}: {
+  action: (previous: VoterAddressResult | null, form: FormData) => Promise<VoterAddressResult>
+  email: string
+  labels: Record<'heading' | 'email' | 'submit' | 'pending' | VoterAddressResult, string>
+}) {
+  const [value, setValue] = useState(email)
+  const [result, submit, pending] = useActionState(action, null)
+  return (
+    <details>
+      <summary>{labels.heading}</summary>
+      <form action={submit} className="bo-contest-form">
+        <fieldset disabled={pending}>
+          <label>
+            {labels.email}
+            <input
+              type="email"
+              name="email"
+              maxLength={254}
+              required
+              value={value}
+              onChange={(event) => setValue(event.target.value)}
+            />
+          </label>
+          <Button variant="secondary" type="submit">
+            {pending ? labels.pending : labels.submit}
+          </Button>
+        </fieldset>
+        {result && <p role={result === 'saved' ? 'status' : 'alert'}>{labels[result]}</p>}
+      </form>
+    </details>
   )
 }

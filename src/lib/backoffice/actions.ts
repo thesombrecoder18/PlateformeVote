@@ -11,7 +11,7 @@ import { getBackofficeSession, getOrganizations } from './data'
 import type { DraftState, LoginState } from './form-state'
 import { isElectionId, isOrganizationSlug, validateDraft, workspaceSlug } from './validation'
 import { readContest, type ContestError } from './contest'
-import { parseVoterImport } from './voter-import'
+import { normalizeVoterEmail, parseVoterImport } from './voter-import'
 import { readElectionRules, type RuleError } from './election-rules'
 import {
   validateElectionMessage,
@@ -222,6 +222,58 @@ export async function applyElectionTemplate(
 export type VoterImportResult =
   | { error: 'empty' | 'invalid' | 'limit' | 'unavailable' }
   | { added: number; skipped: number }
+
+export type VoterSearchResult =
+  | { error: 'invalid' | 'unavailable' }
+  | { rows: { id: string; email: string; eligible: boolean; page: number }[] }
+
+export async function findDraftVoters(
+  slug: string,
+  electionId: string,
+  tenantId: string,
+  _previous: VoterSearchResult | null,
+  form: FormData,
+): Promise<VoterSearchResult> {
+  const query = field(form, 'query').trim()
+  if (query.length < 2 || query.length > 254) return { error: 'invalid' }
+  const client = await getDraftEditor(slug, electionId)
+  if (!client) return { error: 'unavailable' }
+  const { data, error } = await client.rpc('find_election_draft_voters', {
+    p_election: electionId,
+    p_tenant: tenantId,
+    p_query: query,
+  })
+  return error ? { error: 'unavailable' } : { rows: data }
+}
+
+export type VoterAddressResult = 'saved' | 'invalid' | 'duplicate' | 'conflict' | 'unavailable'
+
+export async function updateVoterAddress(
+  locale: 'fr' | 'en',
+  slug: string,
+  electionId: string,
+  voterId: string,
+  revision: number,
+  _previous: VoterAddressResult | null,
+  form: FormData,
+): Promise<VoterAddressResult> {
+  const email = normalizeVoterEmail(field(form, 'email'))
+  if (!email || !isElectionId(voterId)) return 'invalid'
+  const client = await getDraftEditor(slug, electionId)
+  if (!client) return 'unavailable'
+  const { data, error } = await client
+    .from('election_voters')
+    .update({ email })
+    .eq('id', voterId)
+    .eq('election_id', electionId)
+    .eq('revision', revision)
+    .select('id')
+    .maybeSingle()
+  if (error) return error.code === '23505' ? 'duplicate' : 'unavailable'
+  if (!data) return 'conflict'
+  revalidatePath(`/${locale}/backoffice/${slug}/${electionId}`)
+  return 'saved'
+}
 
 export async function saveElectionRules(
   locale: string,

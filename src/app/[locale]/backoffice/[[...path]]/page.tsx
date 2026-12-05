@@ -21,7 +21,12 @@ import { ContestForm, type ContestLabels } from '@/components/backoffice/contest
 import { ChoiceForm, type ChoiceLabels } from '@/components/backoffice/choice-form'
 import { BallotPreview } from '@/components/backoffice/ballot-preview'
 import { BallotTemplateForm } from '@/components/backoffice/ballot-template-form'
-import { VoterEligibilityForm, VoterImportForm } from '@/components/backoffice/voter-forms'
+import {
+  VoterAddressForm,
+  VoterEligibilityForm,
+  VoterImportForm,
+  VoterSearchForm,
+} from '@/components/backoffice/voter-forms'
 import { ElectionRulesForm } from '@/components/backoffice/election-rules-form'
 import { ElectionMessageForm } from '@/components/backoffice/election-message-form'
 import { OrganizationIdentityForm } from '@/components/backoffice/organization-identity-form'
@@ -35,6 +40,8 @@ import {
   duplicateElectionDraft,
   updateDraftArchive,
   importVoters,
+  findDraftVoters,
+  updateVoterAddress,
   saveChoice,
   saveContest,
   saveDraft,
@@ -74,6 +81,7 @@ type PageProps = {
     espace?: string
     poste?: string
     liste?: string
+    eligibilite?: string
     regles?: string
     langueMessage?: string
     recherche?: string
@@ -586,6 +594,23 @@ export default async function BackofficePage({ params, searchParams }: PageProps
   const rulesSaved = search.regles === '1' && confirmation?.get('pv-rules-saved')?.value === id
   const votersPage = /^\d{1,5}$/.test(search.liste ?? '') ? Math.max(1, Number(search.liste)) : 1
   const voterOffset = (votersPage - 1) * 25
+  const voterFilter =
+    search.eligibilite === 'eligible' || search.eligibilite === 'ineligible'
+      ? search.eligibilite
+      : null
+  const draftPath = `${list}/${id}` as Route
+  const votersLink = (page: number, filter = voterFilter) => {
+    const params = new URLSearchParams({ liste: String(page) })
+    if (filter) params.set('eligibilite', filter)
+    return `${draftPath}?${params}#voters` as Route
+  }
+  const voterQuery = draft
+    ? session.client
+        .from('election_voters')
+        .select('id, email, eligible, revision')
+        .eq('election_id', id)
+    : null
+  if (voterFilter) voterQuery?.eq('eligible', voterFilter === 'eligible')
   const messageLocale =
     search.langueMessage === 'fr' || search.langueMessage === 'en' ? search.langueMessage : locale
   const [
@@ -618,14 +643,7 @@ export default async function BackofficePage({ params, searchParams }: PageProps
           .order('position')
           .order('position', { referencedTable: 'election_choices' })
       : null,
-    draft
-      ? session.client
-          .from('election_voters')
-          .select('id, email, eligible, revision')
-          .eq('election_id', id)
-          .order('email')
-          .range(voterOffset, voterOffset + 25)
-      : null,
+    voterQuery?.order('email').range(voterOffset, voterOffset + 25),
     draft
       ? session.client
           .from('elections')
@@ -1129,19 +1147,76 @@ export default async function BackofficePage({ params, searchParams }: PageProps
                   }}
                 />
               </details>
+              <details className="bo-contest">
+                <summary>{votersCopy('searchHeading')}</summary>
+                <VoterSearchForm
+                  action={findDraftVoters.bind(null, slug, id, tenant.tenant_id)}
+                  path={draftPath}
+                  labels={{
+                    query: votersCopy('searchLabel'),
+                    submit: votersCopy('searchSubmit'),
+                    pending: votersCopy('searchPending'),
+                    none: votersCopy('searchNone'),
+                    invalid: votersCopy('searchInvalid'),
+                    eligible: votersCopy('eligible'),
+                    ineligible: votersCopy('ineligible'),
+                    unavailable: votersCopy('unavailable'),
+                  }}
+                />
+              </details>
+              <nav className="bo-pagination" aria-label={votersCopy('filterHeading')}>
+                {([null, 'eligible', 'ineligible'] as const).map((filter) => (
+                  <Link
+                    href={votersLink(1, filter)}
+                    key={filter ?? 'all'}
+                    aria-current={filter === voterFilter ? 'page' : undefined}
+                  >
+                    {votersCopy(
+                      filter === 'eligible'
+                        ? 'filterEligible'
+                        : filter === 'ineligible'
+                          ? 'filterIneligible'
+                          : 'filterAll',
+                    )}
+                  </Link>
+                ))}
+              </nav>
               {voters.data.length === 0 ? (
                 <p>{votersCopy('none')}</p>
               ) : (
                 <ul className="bo-rows">
                   {voters.data.slice(0, 25).map((voter) => (
-                    <li key={`${voter.id}:${voter.revision}`}>
+                    <li key={voter.id} id={`voter-${voter.id}`}>
                       <div className="bo-voter-email">
                         <strong>{voter.email}</strong>
                         <span className="bo-dates-summary">
                           {votersCopy(voter.eligible ? 'eligible' : 'ineligible')}
                         </span>
+                        <VoterAddressForm
+                          action={updateVoterAddress.bind(
+                            null,
+                            locale,
+                            slug,
+                            id,
+                            voter.id,
+                            voter.revision,
+                          )}
+                          email={voter.email}
+                          labels={{
+                            heading: votersCopy('editHeading'),
+                            email: votersCopy('editEmail'),
+                            submit: votersCopy('editSubmit'),
+                            pending: t('saving'),
+                            saved: votersCopy('editSaved'),
+                            invalid: votersCopy('editInvalid'),
+                            duplicate: votersCopy('editDuplicate'),
+                            conflict: ballotCopy('conflict'),
+                            unavailable: votersCopy('unavailable'),
+                          }}
+                        />
                       </div>
                       <VoterEligibilityForm
+                        key={voter.revision}
                         action={setVoterEligibility.bind(
                           null,
                           locale,
@@ -1161,15 +1236,9 @@ export default async function BackofficePage({ params, searchParams }: PageProps
               )}
               {(votersPage > 1 || voters.data.length > 25) && (
                 <nav className="bo-pagination" aria-label={votersCopy('pagination')}>
-                  {votersPage > 1 && (
-                    <Link href={`${list}/${id}?liste=${votersPage - 1}#voters` as Route}>
-                      {t('previous')}
-                    </Link>
-                  )}
+                  {votersPage > 1 && <Link href={votersLink(votersPage - 1)}>{t('previous')}</Link>}
                   {voters.data.length > 25 && (
-                    <Link href={`${list}/${id}?liste=${votersPage + 1}#voters` as Route}>
-                      {t('next')}
-                    </Link>
+                    <Link href={votersLink(votersPage + 1)}>{t('next')}</Link>
                   )}
                 </nav>
               )}

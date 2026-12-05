@@ -1,3 +1,18 @@
+export function normalizeVoterEmail(value: string) {
+  const email = value.trim().toLowerCase()
+  const local = email.split('@', 1)[0]
+  return email.length <= 254 &&
+    local.length <= 64 &&
+    /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/.test(
+      email,
+    ) &&
+    !local.startsWith('.') &&
+    !local.endsWith('.') &&
+    !local.includes('..')
+    ? email
+    : null
+}
+
 export function parseVoterImport(value: string) {
   if (value.length > 66_000) return { error: 'limit' as const }
   const rows = value.replace(/^\uFEFF/, '').split(/\r?\n/)
@@ -16,15 +31,7 @@ export function parseVoterImport(value: string) {
       continue
     }
     hasHeaderOrData = true
-    if (
-      address.length > 254 ||
-      !/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/.test(
-        address,
-      ) ||
-      address.startsWith('.') ||
-      address.split('@')[0].endsWith('.') ||
-      address.split('@')[0].includes('..')
-    ) {
+    if (!normalizeVoterEmail(address)) {
       invalid.push(index + 1)
     } else if (addresses.has(address)) {
       duplicates++

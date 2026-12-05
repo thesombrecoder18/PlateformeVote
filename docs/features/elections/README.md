@@ -70,6 +70,8 @@ Un gestionnaire peut consigner le quorum facultatif, autoriser le bulletin blanc
 
 ### Liste électorale du brouillon
 
+La recherche d’adresses couvre toute la liste et renvoie jusqu’à dix correspondances, chacune avec un lien vers sa ligne. Le fragment recherché est transmis dans le formulaire et ne figure pas dans l’URL. La liste peut être filtrée par éligibilité. Une correction d’adresse conserve l’identifiant et l’éligibilité de l’électeur, refuse les doublons et contrôle la révision avant d’écrire.
+
 La migration `20261204000300_election_draft_voters.sql` ajoute une liste par scrutin avec une adresse et un statut d’éligibilité. Les gestionnaires peuvent saisir une adresse, coller plusieurs lignes ou ouvrir un CSV UTF-8 à une colonne `email`. Le contrôle affiche les lignes invalides avant l’import, puis le rapport indique les ajouts et les doublons ignorés. Un import est limité à 250 lignes. Une réimportation conserve l’éligibilité existante. Aucun e-mail n’est expédié lors de la préparation.
 
 La liste est paginée et l’éligibilité est modifiable dans un brouillon. L’isolation et l’import répété ont été vérifiés dans les 27 assertions de la suite des brouillons sous PostgreSQL embarqué. La recette Supabase authentifiée reste à exécuter.

@@ -1,6 +1,6 @@
 begin;
 
-select plan(77);
+select plan(81);
 
 insert into auth.users (id, email) values
   ('b1000000-0000-4000-8000-000000000001', 'rls-a@example.com'),
@@ -168,8 +168,23 @@ select throws_ok('select actor_id from public.election_draft_activity', '42501',
 select throws_ok($$insert into public.election_draft_activity (election_id, event)
   values ('c1000000-0000-4000-8000-000000000001', 'created')$$,
   '42501', null, 'Le gestionnaire ne peut pas fabriquer un événement');
+select is((select page from public.find_election_draft_voters(
+  'c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000001', 'VOTER@')),
+  1, 'La recherche trouve l’électeur et sa page');
+with corrected as (
+  update public.election_voters set email = 'updated@example.com'
+  where election_id = 'c1000000-0000-4000-8000-000000000001' and email = 'voter@example.com'
+  returning eligible, revision
+)
+select is((select eligible and revision = 1 from corrected), true, 'Corriger une adresse conserve l’éligibilité');
+select is((select count(*) from public.find_election_draft_voters(
+  'c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000001', 'voter@')),
+  0::bigint, 'L’ancienne adresse disparaît des résultats');
 
 set local request.jwt.claim.sub = 'b1000000-0000-4000-8000-000000000002';
+select is((select count(*) from public.find_election_draft_voters(
+  'c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000001', 'updated@')),
+  0::bigint, 'B ne retrouve pas l’adresse de A par la recherche');
 select is((select count(id) from public.election_draft_activity), 0::bigint, 'B ne lit pas le journal de A');
 select is((select count(*) from public.inspect_election_draft(
   'c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000001')),
