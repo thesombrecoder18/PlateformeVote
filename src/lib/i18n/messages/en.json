@@ -303,6 +303,7 @@
     "reviewMessages": "{count, plural, =0 {Default messages are available} one {# customized message} other {# customized messages}}",
     "reviewComplete": "The schedule, ballot, voter list and tie-breaking rule are present.",
     "simulation": {
+      "download": "Download simulated results (CSV)",
       "heading": "Tally simulation",
       "intro": "Use the ballot above to add simulated choices. Results clear when you leave or reload the page.",
       "eligible": "Number of fictional voters",

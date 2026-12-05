@@ -5,7 +5,26 @@ import {
   emptySimulation,
   recordSimulatedBallot,
   simulationQuorum,
+  simulationCsv,
 } from '@/lib/backoffice/ballot-simulation'
+
+it('marks exports as fictional and quotes titles safely for spreadsheets', () => {
+  const csv = simulationCsv(
+    [
+      {
+        ...contest,
+        title: 'Budget, "2030"',
+        election_choices: [{ id: 'yes', title: '=1+1', description: '' }],
+      },
+    ],
+    { submitted: 1, blank: 0, totals: { yes: 1 } },
+    10,
+    rules,
+  )
+  expect(csv).toContain('"simulation_only"')
+  expect(csv).toContain('"choice_total","Budget, ""2030""","\'=1+1",1,""')
+  expect(csv).toContain('"quorum_status","","","","not_met"')
+})
 
 const contest: PreviewContest = {
   id: 'question',

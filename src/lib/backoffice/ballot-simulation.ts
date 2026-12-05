@@ -63,3 +63,38 @@ export function contestSimulation(contest: PreviewContest, totals: Simulation['t
   const tied = cutoff > 0 && choices[seats]?.votes === cutoff
   return { choices, tied }
 }
+
+function csvCell(value: string | number) {
+  if (typeof value === 'number') return String(value)
+  const safe = /^(?:[\t\r\n]|[\s\uFEFF]*[=+\-@＝＋－＠])/u.test(value) ? "'" + value : value
+  return '"' + safe.replaceAll('"', '""') + '"'
+}
+
+export function simulationCsv(
+  contests: PreviewContest[],
+  state: Simulation,
+  eligible: number,
+  rules: SimulationRules,
+) {
+  const quorum = simulationQuorum(state, eligible, rules)
+  const rows: (string | number)[][] = [
+    ['record_type', 'contest', 'choice', 'votes', 'value'],
+    ['scope', '', '', '', 'simulation_only'],
+    ['fictional_electorate', '', '', '', eligible],
+    ['simulated_ballots', '', '', '', state.submitted],
+    ['blank_ballots', '', '', '', state.blank],
+    ['quorum_status', '', '', '', quorum ? (quorum.met ? 'met' : 'not_met') : 'not_configured'],
+  ]
+  if (quorum) {
+    rows.push(['quorum_minimum', '', '', '', quorum.minimum])
+    rows.push(['quorum_participants', '', '', '', quorum.participants])
+  }
+  for (const contest of contests) {
+    const result = contestSimulation(contest, state.totals)
+    for (const choice of result.choices)
+      rows.push(['choice_total', contest.title, choice.title, choice.votes, ''])
+    if (result.tied)
+      rows.push(['tie_at_cutoff', contest.title, '', '', rules.tie_policy ?? 'not_configured'])
+  }
+  return '\uFEFF' + rows.map((row) => row.map(csvCell).join(',')).join('\r\n') + '\r\n'
+}

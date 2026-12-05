@@ -7,6 +7,7 @@ import {
   contestSimulation,
   emptySimulation,
   recordSimulatedBallot,
+  simulationCsv,
   simulationQuorum,
   type SimulationRules,
 } from '@/lib/backoffice/ballot-simulation'
@@ -24,6 +25,7 @@ export type SimulationLabels = Record<
   | 'quorumMet'
   | 'quorumNotMet'
   | 'noQuorum'
+  | 'download'
   | 'votes'
   | 'tie'
   | 'runoff'
@@ -62,6 +64,20 @@ export function BallotPreview({
       setSimulation(next)
       setSelection({})
     }
+  }
+
+  function downloadSimulation() {
+    if (!rules || simulation.submitted === 0) return
+    const url = URL.createObjectURL(
+      new Blob([simulationCsv(contests, simulation, size, rules)], {
+        type: 'text/csv;charset=utf-8',
+      }),
+    )
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'plateformevote-simulation.csv'
+    link.click()
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 
   return (
@@ -163,6 +179,9 @@ export function BallotPreview({
           {simulationError && <p role="alert">{simulationLabels.invalid}</p>}
           {simulation.submitted > 0 && (
             <>
+              <Button variant="secondary" onClick={downloadSimulation}>
+                {simulationLabels.download}
+              </Button>
               <p role="status">
                 {simulationLabels.submitted.replace('{count}', String(simulation.submitted))}{' '}
                 {simulationLabels.blank.replace('{count}', String(simulation.blank))}

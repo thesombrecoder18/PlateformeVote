@@ -54,6 +54,8 @@ La duplication crée un nouveau brouillon dans la même organisation. La copie r
 
 ### Simulation de dépouillement
 
+Une fois au moins un bulletin fictif ajouté, l’organisateur peut télécharger un CSV UTF-8. Il indique explicitement le périmètre fictif et contient les compteurs agrégés, les résultats simulés par choix, le quorum et les égalités. Le navigateur génère le fichier en mémoire sans utiliser la liste électorale.
+
 La simulation réutilise la structure du brouillon et permet de composer plusieurs bulletins d’essai. Son nombre d’électeurs est fictif et indépendant de la liste électorale enregistrée. Elle affiche les totaux par option, les bulletins blancs séparément, le quorum simulé et les égalités au seuil de classement. Un bulletin d’essai ordinaire demande au moins un choix dans chaque poste ou question. Ce comportement de recette ne fixe pas la règle d’abstention du futur protocole. Les seuls agrégats sont conservés en mémoire dans la page. Ils disparaissent au rechargement et ne donnent lieu à aucun envoi, ouverture ou résultat officiel.
 
 ### Présentation du scrutin

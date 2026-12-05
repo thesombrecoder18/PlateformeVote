@@ -1099,6 +1099,7 @@ export default async function BackofficePage({ params, searchParams }: PageProps
                 quorumMet: ballotCopy.raw('simulation.quorumMet'),
                 quorumNotMet: ballotCopy.raw('simulation.quorumNotMet'),
                 noQuorum: ballotCopy('simulation.noQuorum'),
+                download: ballotCopy('simulation.download'),
                 votes: ballotCopy.raw('simulation.votes'),
                 tie: ballotCopy('simulation.tie'),
                 runoff: ballotCopy('simulation.runoff'),
