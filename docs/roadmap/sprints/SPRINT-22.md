@@ -10,6 +10,7 @@ GATE: analyse menace, protocoles eprouves, ADR, validation externe
 - [x] Démonstration de référence Belenios 3.0 reproduite sous Debian. [Exécution GitHub](https://github.com/thesombrecoder18/PlateformeVote/actions/runs/47597810758)
 - [x] Variante PlateformeVote à quatre électeurs fictifs, avec deux agrégats vérifiés avant et après resoumission. [Exécution GitHub](https://github.com/thesombrecoder18/PlateformeVote/actions/runs/47598059033)
 - [x] Réglage de refus de resoumission identifié dans le code du serveur Belenios 3.0.
+- [x] Serveur Belenios 3.0 compilé et page d’accueil servie sur loopback avec et sans le réglage. [Exécution GitHub](https://github.com/thesombrecoder18/PlateformeVote/actions/runs/47601170100)
 - [ ] Rapport d’un essai sur une version figée du logiciel de référence et un jeu synthétique.
 - [ ] Arbitrage si le logiciel ne peut pas appliquer la règle du vote unique.
 - [ ] Revue spécialisée indépendante et décision d’adoption documentée.
@@ -39,6 +40,6 @@ Sur un serveur isolé, rejouer le même scrutin synthétique avec et sans ce par
 
 L’outil de charge officiel sait préparer un scrutin fictif et produire des bulletins avec les bibliothèques Belenios. Son répartiteur attribue chaque justificatif à une seule requête au sein d’une exécution, même lorsque la concurrence vaut deux. Il journalise aussi les statuts inattendus sans faire échouer la commande de vote. Pour la recette d’unicité, le test doit donc déclencher deux soumissions distinctes avec le même justificatif et valider explicitement les réponses du serveur ainsi que le bulletin retenu dans l’archive. [Préparation du scrutin](https://github.com/glondu/belenios/blob/5a1596cefcc0944467ddc4bc9cdb0f24013b0d05/tests/scaling/setup.ml) · [Répartition des soumissions](https://github.com/glondu/belenios/blob/5a1596cefcc0944467ddc4bc9cdb0f24013b0d05/tests/scaling/vote.ml)
 
-Le poste Windows utilisé pour cette étude ne dispose ni de Docker, ni d’OPAM, ni d’un environnement WSL opérationnel. L’essai du serveur web reste à effectuer sur un environnement Linux isolé, en conservant la version logicielle, la configuration des autorités et la sortie du vérificateur.
+Le workflow `recette-belenios-web.yml` compile le serveur de démonstration officiel sous Linux, après avoir vérifié que le tag `3.0` correspond au commit figé. Il démarre un conteneur neuf pour chacun des deux réglages et vérifie une réponse HTTP réussie sur loopback. L’essai de soumission reste à effectuer sur cet environnement avec une élection fictive et une vérification de l’archive.
 
 Le workflow `recette-belenios.yml` exécute la démonstration officielle synthétique Belenios 3.0 dans Debian Trixie avec le paquet `belenios-tool=3.0+dfsg-2` et les fixtures du commit amont `5a1596cefcc0944467ddc4bc9cdb0f24013b0d05`. Il compare le résultat attendu, puis lance à nouveau le vérificateur sur l’archive. Les données générées restent temporaires. Cet essai de référence ne démontre ni l’acceptation exclusive d’une seule soumission dans le service web, ni l’interopérabilité avec les données PlateformeVote.
