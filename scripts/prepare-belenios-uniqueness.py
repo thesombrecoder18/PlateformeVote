@@ -55,6 +55,7 @@ replace(
         {|const text = document.body.innerText.toLowerCase();
           if (document.querySelector("#ballot_tracker")) return "accepted";
           if (text.includes("you are not allowed to revote")) return "denied";
+          if (text.includes("your ballot has expired")) return "expired";
           if (text.includes("already been used")) return "credential-used";
           if (text.includes("your ballot has already been accepted")) return "duplicate-ballot";
           if (text.includes("server responded unexpectedly")) return "unexpected-response";
@@ -64,7 +65,7 @@ replace(
           return "other-page";|}
       in
       match result with
-      | Some (`String ("accepted" | "denied" as outcome)) -> Lwt.return outcome
+      | Some (`String ("accepted" | "denied" | "expired" as outcome)) -> Lwt.return outcome
       | _ when remaining > 0 ->
           let* () = Lwt_unix.sleep 0.25 in
           wait (remaining - 1)
@@ -92,28 +93,36 @@ replace(
   let uniqueness = Sys.getenv_opt "BELENIOS_UNIQUENESS" in
   let* () =
     match uniqueness, auth, voters with
-    | Some mode, Password, [ voter ] ->
+    | Some scenario, Password, [ voter ] ->
         let required = function Some value -> value | None -> failwith "Missing test mail" in
         let credential = required (Emails.extract_credential emails voter) in
         let password = required (Emails.extract_password emails voter) in
         let remaining = ref 2 in
         let ready, release = Lwt.wait () in
         let before_submit () =
-          decr remaining;
-          if !remaining = 0 then Lwt.wakeup_later release ();
-          Lwt.protected ready
+          if scenario <> "concurrent" then Lwt.return_unit
+          else (
+            decr remaining;
+            if !remaining = 0 then Lwt.wakeup_later release ();
+            Lwt.protected ready)
         in
         let submit select_first =
           let auth = Vote.auth_password_at_barrier ~before_submit ~username:voter ~password in
           let webdriver = if select_first then "http://127.0.0.1:4445" else Config.webdriver in
           Vote.vote_outcome ~webdriver ~select_first ~voter ~credential ~auth
         in
-        let* outcomes = Lwt_list.map_p submit [ false; true ] in
-        let expected =
-          if mode = "deny-revote" then [ "accepted"; "denied" ]
-          else [ "accepted"; "accepted" ]
+        let* outcomes =
+          (if scenario = "concurrent" then Lwt_list.map_p else Lwt_list.map_s)
+            submit [ false; true ]
         in
-        Printf.printf "Concurrent ballot outcomes: %s\\n%!" (String.concat ", " outcomes);
+        let expected =
+          match scenario with
+          | "concurrent" -> [ "accepted"; "expired" ]
+          | "deny-revote" -> [ "accepted"; "denied" ]
+          | "default" -> [ "accepted"; "accepted" ]
+          | _ -> failwith "Unknown uniqueness scenario"
+        in
+        Printf.printf "Ballot outcomes (%s): %s\\n%!" scenario (String.concat ", " outcomes);
         if List.sort compare outcomes <> expected then failwith "Unexpected ballot outcomes";
         check ()
     | Some _, _, _ -> failwith "Uniqueness requires one synthetic password voter"
