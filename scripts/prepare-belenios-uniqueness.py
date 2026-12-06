@@ -52,19 +52,26 @@ replace(
   let vote_outcome = run_vote ~finish:(fun session ->
     let rec wait remaining =
       let* result = session#execute ~args:[] ~script:
-        {|if (document.querySelector("#ballot_tracker")) return "accepted";
-          if (document.body.innerText.includes("you are not allowed to revote"))
-            return "denied";
-          return null;|}
+        {|const text = document.body.innerText.toLowerCase();
+          if (document.querySelector("#ballot_tracker")) return "accepted";
+          if (text.includes("you are not allowed to revote")) return "denied";
+          if (text.includes("already been used")) return "credential-used";
+          if (text.includes("your ballot has already been accepted")) return "duplicate-ballot";
+          if (text.includes("server responded unexpectedly")) return "unexpected-response";
+          if (document.querySelector("#authentication-done")) return "confirmation-without-outcome";
+          if (document.querySelector("#password")) return "password-form";
+          if (text.includes("authentication")) return "waiting-for-authentication";
+          return "other-page";|}
       in
       match result with
       | Some (`String ("accepted" | "denied" as outcome)) -> Lwt.return outcome
       | _ when remaining > 0 ->
           let* () = Lwt_unix.sleep 0.25 in
           wait (remaining - 1)
-      | _ -> Lwt.fail_with "No expected ballot confirmation"
+      | Some (`String state) -> Lwt.return state
+      | _ -> Lwt.return "missing-webdriver-result"
     in
-    wait 40)''',
+    wait 80)''',
 )
 replace(
     driver / "vote.mli",
@@ -106,8 +113,8 @@ replace(
           if mode = "deny-revote" then [ "accepted"; "denied" ]
           else [ "accepted"; "accepted" ]
         in
-        if List.sort compare outcomes <> expected then failwith "Unexpected ballot outcomes";
         Printf.printf "Concurrent ballot outcomes: %s\\n%!" (String.concat ", " outcomes);
+        if List.sort compare outcomes <> expected then failwith "Unexpected ballot outcomes";
         check ()
     | Some _, _, _ -> failwith "Uniqueness requires one synthetic password voter"
     | None, _, _ ->
