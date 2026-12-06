@@ -1,6 +1,6 @@
 begin;
 
-select plan(93);
+select plan(95);
 
 insert into auth.users (id, email) values
   ('b1000000-0000-4000-8000-000000000001', 'rls-a@example.com'),
@@ -44,6 +44,9 @@ select lives_ok($$insert into public.elections (id, tenant_id, title) values
   ('c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000001', 'Premier brouillon')$$,
   'A peut creer son brouillon');
 select is((select status from public.elections where id = 'c1000000-0000-4000-8000-000000000001'), 'draft', 'Brouillon par defaut');
+select throws_ok($$update public.elections set status = 'open'
+  where id = 'c1000000-0000-4000-8000-000000000001'$$,
+  '42501', null, 'Un organisateur ne peut pas ouvrir un scrutin');
 select lives_ok($$update public.elections set brand_name = 'Présentation fictive', brand_accent_color = '#fbf5e8'
   where id = 'c1000000-0000-4000-8000-000000000001'$$, 'A personnalise la présentation du scrutin');
 select throws_ok($$update public.elections set brand_accent_color = 'url(example)'
@@ -281,6 +284,9 @@ select throws_ok('select id from public.elections', '42501', null, 'Anonyme sans
 select throws_ok('select id from public.election_contests', '42501', null, 'Anonyme sans accès aux postes');
 
 reset role;
+select throws_ok($$update public.elections set status = 'open'
+  where id = 'c1000000-0000-4000-8000-000000000001'$$,
+  '23514', null, 'Le modèle de données ne permet pas encore l’ouverture');
 select is((select count(*) from public.organization_role_activity
   where tenant_id = 'a1000000-0000-4000-8000-000000000001'),
   1::bigint, 'Le changement réellement appliqué est journalisé');
