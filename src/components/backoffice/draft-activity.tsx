@@ -8,6 +8,48 @@ import { formatDateTime } from '@/lib/i18n/format'
 
 const pageSize = 10
 
+export async function OrganizationDraftActivity({
+  client,
+  tenantId,
+  path,
+  locale,
+}: {
+  client: SupabaseClient<Database>
+  tenantId: string
+  path: Route
+  locale: Locale
+}) {
+  const [{ data }, t] = await Promise.all([
+    client
+      .from('election_draft_activity')
+      .select('id, election_id, occurred_at, event, affected_count, elections!inner(title)')
+      .eq('elections.tenant_id', tenantId)
+      .order('id', { ascending: false })
+      .limit(5),
+    getTranslations({ locale, namespace: 'draftActivity' }),
+  ])
+  if (!data?.length) return null
+
+  return (
+    <section className="bo-ballot" aria-labelledby="organization-activity-heading">
+      <h2 id="organization-activity-heading" className="bo-section-title">
+        {t('recent')}
+      </h2>
+      <ul className="bo-rows">
+        {data.map(({ id, election_id, occurred_at, event, affected_count, elections }) => (
+          <li key={id}>
+            <div>
+              <Link href={`${path}/${election_id}#draft-activity` as Route}>{elections.title}</Link>
+              <span className="bo-dates-summary">{t(event, { count: affected_count })}</span>
+            </div>
+            <time dateTime={occurred_at}>{formatDateTime(new Date(occurred_at), locale)}</time>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 export async function DraftActivity({
   client,
   electionId,

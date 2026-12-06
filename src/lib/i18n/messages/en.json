@@ -374,6 +374,7 @@
     "saveFirst": "Save the draft to start building the ballot."
   },
   "draftActivity": {
+    "recent": "Recent organization activity",
     "heading": "Draft activity",
     "empty": "No activity has been recorded for this draft.",
     "unavailable": "Draft activity is temporarily unavailable.",

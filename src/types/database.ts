@@ -86,7 +86,13 @@ export type Database = {
         }
         Insert: never
         Update: never
-        Relationships: []
+        Relationships: [{
+          foreignKeyName: 'election_draft_activity_election_id_fkey'
+          columns: ['election_id']
+          isOneToOne: false
+          referencedRelation: 'elections'
+          referencedColumns: ['id']
+        }]
       }
       election_messages: {
         Row: {

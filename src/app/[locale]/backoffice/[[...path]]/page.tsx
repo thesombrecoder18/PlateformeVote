@@ -33,7 +33,7 @@ import { OrganizationIdentityForm } from '@/components/backoffice/organization-i
 import { OrganizationLogo } from '@/components/backoffice/organization-logo'
 import { DuplicateDraftForm } from '@/components/backoffice/duplicate-draft-form'
 import { DraftArchiveForm } from '@/components/backoffice/draft-archive-form'
-import { DraftActivity } from '@/components/backoffice/draft-activity'
+import { DraftActivity, OrganizationDraftActivity } from '@/components/backoffice/draft-activity'
 import { buttonClassName } from '@/components/ui/button'
 import {
   applyElectionTemplate,
@@ -504,6 +504,14 @@ export default async function BackofficePage({ params, searchParams }: PageProps
             {page > 1 && <Link href={pageLink(page - 1)}>{t('previous')}</Link>}
             {results.length > 30 && <Link href={pageLink(page + 1)}>{t('next')}</Link>}
           </nav>
+        )}
+        {!archived && !filtering && page === 1 && (
+          <OrganizationDraftActivity
+            client={session.client}
+            tenantId={tenant.tenant_id}
+            path={list}
+            locale={locale}
+          />
         )}
       </Workspace>
     )

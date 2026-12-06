@@ -32,8 +32,14 @@ test('sandbox managers create and persist a draft within their own organization'
   const direct = new URL(page.url()).pathname
   await page.getByRole('link', { name: 'Retour aux scrutins' }).first().click()
   await expect(page.getByRole('heading', { name: 'Brouillons à préparer' })).toBeVisible()
-  await expect(page.getByRole('listitem').filter({ hasText: title })).toContainText('fin à définir')
-  await page.getByRole('link', { name: title }).click()
+  const drafts = page.getByRole('region', { name: 'Brouillons à préparer' })
+  await expect(drafts.getByRole('listitem').filter({ hasText: title })).toContainText('fin à définir')
+  const recentActivity = page.getByRole('region', { name: 'Activité récente de l’organisation' })
+  await expect(recentActivity.getByRole('link', { name: title, exact: true })).toHaveAttribute(
+    'href',
+    `${direct}#draft-activity`,
+  )
+  await drafts.getByRole('link', { name: title, exact: true }).click()
   await page.getByLabel('Titre du scrutin').fill(title + ' modifié')
   await page.getByLabel('Date de fin prévue').fill('2030-06-02')
   await page.getByRole('button', { name: 'Enregistrer le brouillon' }).click()
@@ -213,6 +219,7 @@ test('sandbox managers create and persist a draft within their own organization'
   expect((await page.goto('/fr/backoffice/demo-b/identite'))?.status()).toBe(404)
   await page.goto('/fr/backoffice/demo-b')
   await expect(page.getByRole('link', { name: title + ' modifié' })).toHaveCount(0)
+  await expect(recentActivity.getByRole('link', { name: title + ' modifié' })).toHaveCount(0)
   expect((await page.goto(direct))?.status()).toBe(404)
   expect((await page.goto(direct.replace('/demo-a/', '/demo-b/')))?.status()).toBe(404)
 })

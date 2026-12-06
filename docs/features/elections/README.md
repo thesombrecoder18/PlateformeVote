@@ -34,6 +34,8 @@ Exécuter `node --env-file=.env.local scripts/seed-backoffice.mjs`, puis `pnpm d
 
 ### Historique des brouillons
 
+Sur la première page des brouillons, l’encart d’activité récente affiche jusqu’à cinq événements de l’organisation active. Chaque lien ouvre directement l’historique du scrutin concerné, y compris s’il a été archivé.
+
 Les gestionnaires autorisés peuvent consulter l’activité horodatée du brouillon, y compris après archivage. Les événements sont créés dans la transaction de modification et couvrent les paramètres, le bulletin, les listes, les communications et les transitions d’archivage. Les imports regroupent les lignes modifiées. L’historique visible expose le type, l’horodatage et le nombre d’éléments concernés. Il ne contient pas de titres de candidats, d’adresses d’électeurs ni de corps d’e-mails. L’identifiant de l’auteur est conservé en base pour les contrôles internes et reste inaccessible aux gestionnaires. Les événements antérieurs au déploiement de la migration ne sont pas reconstruits.
 
 ### Contrôle de préparation

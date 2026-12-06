@@ -374,6 +374,7 @@
     "saveFirst": "Enregistrez d’abord le brouillon pour composer le bulletin."
   },
   "draftActivity": {
+    "recent": "Activité récente de l’organisation",
     "heading": "Historique du brouillon",
     "empty": "Aucune action enregistrée sur ce brouillon.",
     "unavailable": "L’historique est temporairement indisponible.",
