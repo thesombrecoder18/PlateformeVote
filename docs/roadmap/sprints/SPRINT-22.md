@@ -7,6 +7,7 @@ GATE: analyse menace, protocoles eprouves, ADR, validation externe
 ## Dependances: S21
 ## Livrables
 - [x] Évaluation documentaire initiale et critères d’essai dans l’ADR-0006.
+- [x] Démonstration de référence Belenios 3.0 reproduite sous Debian. [Exécution GitHub](https://github.com/thesombrecoder18/PlateformeVote/actions/runs/47597810758)
 - [ ] Rapport d’un essai sur une version figée du logiciel de référence et un jeu synthétique.
 - [ ] Arbitrage si le logiciel ne peut pas appliquer la règle du vote unique.
 - [ ] Revue spécialisée indépendante et décision d’adoption documentée.
