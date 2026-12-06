@@ -71,10 +71,12 @@ jobs:
               exit 1
             fi
             echo "Serveur disponible en mode $mode"
-            docker exec -d "$name" geckodriver --host 127.0.0.1 --port 4444
-            curl --fail --silent --show-error --output /dev/null \
-              --retry 15 --retry-connrefused --retry-delay 1 --max-time 3 \
-              http://127.0.0.1:4444/status
+            for port in 4444 4445; do
+              docker exec -d "$name" geckodriver --host 127.0.0.1 --port "$port"
+              curl --fail --silent --show-error --output /dev/null \
+                --retry 15 --retry-connrefused --retry-delay 1 --max-time 3 \
+                "http://127.0.0.1:$port/status"
+            done
             docker cp ../plateformevote/scripts/prepare-belenios-uniqueness.py "$name:/tmp/prepare-uniqueness.py"
             scenario_log="$RUNNER_TEMP/belenios-${mode}.log"
             if ! docker exec "$name" bash -ec '
@@ -100,7 +102,7 @@ jobs:
               dune exec -- tests/webdriver/main.exe tmpdir /tmp \
                 scenario local one 5 none charlie email
             ' 2>&1 | tee "$scenario_log"; then
-              diagnostic="$(grep -E '^(Error:|Fatal error:|File |Traceback|[A-Za-z]+Error:|Concurrent ballot outcomes:|One ballot retained)' "$scenario_log" | tail -15 | cut -c1-160 | paste -sd '|')"
+              diagnostic="$( { grep -E '^(Error:|Fatal error:|File |Traceback|[A-Za-z]+Error:|Concurrent ballot outcomes:|One ballot retained)' "$scenario_log" || true; } | tail -15 | cut -c1-160 | paste -sd '|')"
               diagnostic="${diagnostic//%/%25}"
               diagnostic="${diagnostic//$'\r'/%0D}"
               printf '::error::Recette web échouée (%s). %s\n' "$mode" "$diagnostic"

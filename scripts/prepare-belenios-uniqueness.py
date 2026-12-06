@@ -30,7 +30,7 @@ replace(
 replace(
     driver / "vote.ml",
     "  let vote ~voter ~credential ~auth =",
-    "  let run_vote ~select_first ~finish ~voter ~credential ~auth =",
+    "  let run_vote ~webdriver ~select_first ~finish ~voter ~credential ~auth =",
 )
 replace(
     driver / "vote.ml",
@@ -47,7 +47,7 @@ replace(
     '''    let* () = auth session in
     finish session
 
-  let vote = run_vote ~select_first:false ~finish:(fun _ -> Lwt.return_unit)
+  let vote = run_vote ~webdriver ~select_first:false ~finish:(fun _ -> Lwt.return_unit)
 
   let vote_outcome = run_vote ~finish:(fun session ->
     let rec wait remaining =
@@ -74,6 +74,7 @@ replace(
     before_submit:(unit -> unit Lwt.t) ->
     username:string -> password:string -> authenticator
   val vote_outcome :
+    webdriver:string ->
     select_first:bool ->
     voter:string -> credential:string -> auth:authenticator -> string Lwt.t""",
 )
@@ -97,7 +98,8 @@ replace(
         in
         let submit select_first =
           let auth = Vote.auth_password_at_barrier ~before_submit ~username:voter ~password in
-          Vote.vote_outcome ~select_first ~voter ~credential ~auth
+          let webdriver = if select_first then "http://127.0.0.1:4445" else Config.webdriver in
+          Vote.vote_outcome ~webdriver ~select_first ~voter ~credential ~auth
         in
         let* outcomes = Lwt_list.map_p submit [ false; true ] in
         let expected =
