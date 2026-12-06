@@ -19,11 +19,14 @@ jobs:
         with:
           repository: glondu/belenios
           ref: 5a1596cefcc0944467ddc4bc9cdb0f24013b0d05
+          fetch-tags: true
           persist-credentials: false
       - name: Compiler le serveur avec le Dockerfile officiel
         shell: bash
         run: |
           set -euo pipefail
+          test "$(git rev-parse 'refs/tags/3.0^{commit}')" = "$(git rev-parse HEAD)"
+          git describe --exact-match HEAD
           build_log="$RUNNER_TEMP/belenios-build.log"
           if ! docker build --progress=plain --file contrib/docker/demo.Dockerfile --tag belenios-recette . 2>&1 | tee "$build_log"; then
             diagnostic="$(tail -35 "$build_log" | cut -c1-240 | paste -sd '|')"
