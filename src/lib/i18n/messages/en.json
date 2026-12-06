@@ -203,6 +203,8 @@
     "support": "Support"
   },
   "electionMessages": {
+    "download": "Download text preview (.eml)",
+    "previewNotice": "PlateformeVote preview. This test message includes no generated access link.",
     "heading": "Election communications",
     "draftOnly": "Prepare messages and check their appearance. This screen sends no email.",
     "language": "Message language",

@@ -66,6 +66,8 @@ La migration `20261204000800_election_draft_identity.sql` permet d’adapter le 
 
 ### Communications du scrutin
 
+L’aperçu propose un fichier `.eml` en texte brut pour relire l’objet et le corps dans un client de messagerie. Le fichier est généré localement, utilise une adresse fictive et ne contient aucun destinataire ni lien d’accès généré.
+
 La migration `20261204000600_election_draft_messages.sql` ajoute les brouillons de messages par scrutin, type et langue. Les modèles d’invitation, de rappel et d’annonce de résultats sont disponibles en français et en anglais. L’organisateur peut modifier l’objet et le corps, reprendre le texte par défaut et prévisualiser les variables du scrutin et de l’organisation. L’aperçu utilise du texte et un bouton factice, sans lien d’accès actif, destinataire ni appel au transport d’e-mail. La recette d’envoi et les événements de déclenchement restent à intégrer.
 
 ### Règles du brouillon

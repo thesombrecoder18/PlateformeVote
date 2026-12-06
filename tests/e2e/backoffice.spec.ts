@@ -33,7 +33,9 @@ test('sandbox managers create and persist a draft within their own organization'
   await page.getByRole('link', { name: 'Retour aux scrutins' }).first().click()
   await expect(page.getByRole('heading', { name: 'Brouillons à préparer' })).toBeVisible()
   const drafts = page.getByRole('region', { name: 'Brouillons à préparer' })
-  await expect(drafts.getByRole('listitem').filter({ hasText: title })).toContainText('fin à définir')
+  await expect(drafts.getByRole('listitem').filter({ hasText: title })).toContainText(
+    'fin à définir',
+  )
   const recentActivity = page.getByRole('region', { name: 'Activité récente de l’organisation' })
   await expect(recentActivity.getByRole('link', { name: title, exact: true })).toHaveAttribute(
     'href',
@@ -138,6 +140,9 @@ test('sandbox managers create and persist a draft within their own organization'
   await expect(
     invitation.getByRole('heading', { name: `Invitation à ${title} modifié` }),
   ).toBeVisible()
+  const emailPreviewDownload = page.waitForEvent('download')
+  await invitation.getByRole('button', { name: 'Télécharger l’aperçu texte (.eml)' }).click()
+  expect((await emailPreviewDownload).suggestedFilename()).toBe('plateformevote-apercu.eml')
   await invitation.getByRole('button', { name: 'Enregistrer le message' }).click()
   await expect(invitation.getByRole('status')).toContainText('Message enregistré.')
   await page.reload()

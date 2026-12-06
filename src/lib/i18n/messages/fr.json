@@ -203,6 +203,8 @@
     "support": "Assistance"
   },
   "electionMessages": {
+    "download": "Télécharger l’aperçu texte (.eml)",
+    "previewNotice": "Aperçu PlateformeVote. Ce message de test ne contient aucun lien d’accès généré.",
     "heading": "Communications du scrutin",
     "draftOnly": "Préparez les messages et vérifiez leur rendu. Aucun e-mail n’est envoyé depuis cet écran.",
     "language": "Langue du message",

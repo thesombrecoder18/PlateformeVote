@@ -1374,6 +1374,8 @@ export default async function BackofficePage({ params, searchParams }: PageProps
                       subject: communicationsCopy('subject'),
                       body: communicationsCopy('body'),
                       preview: communicationsCopy('preview'),
+                      download: communicationsCopy('download'),
+                      previewNotice: messageCopy('previewNotice'),
                       save: communicationsCopy('save'),
                       saving: t('saving'),
                       restore: communicationsCopy('restore'),

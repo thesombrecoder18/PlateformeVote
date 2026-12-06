@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { OrganizationLogo } from './organization-logo'
 import { accentText } from '@/lib/backoffice/organization-identity'
 import {
+  buildElectionMessagePreview,
   renderElectionMessage,
   type ElectionMessage,
   type ElectionMessageIssue,
@@ -15,6 +16,8 @@ export type MessageLabels = Record<
   | 'subject'
   | 'body'
   | 'preview'
+  | 'download'
+  | 'previewNotice'
   | 'save'
   | 'saving'
   | 'restore'
@@ -47,6 +50,16 @@ export function ElectionMessageForm({
   const [result, submit, pending] = useActionState(action, null)
   const [draft, setDraft] = useState(values)
   const [preview, setPreview] = useState(false)
+
+  function downloadPreview() {
+    const source = buildElectionMessagePreview(draft, context, labels.previewNotice)
+    const url = URL.createObjectURL(new Blob([source], { type: 'message/rfc822' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'plateformevote-apercu.eml'
+    link.click()
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
 
   return (
     <form action={submit} className="bo-contest-form">
@@ -99,6 +112,9 @@ export function ElectionMessageForm({
             {callToAction}
           </span>
           {supportEmail && <p>{supportEmail}</p>}
+          <Button variant="secondary" onClick={downloadPreview}>
+            {labels.download}
+          </Button>
         </article>
       )}
     </form>
