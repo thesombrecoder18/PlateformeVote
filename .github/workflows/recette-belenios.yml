@@ -42,8 +42,10 @@ jobs:
 
           cd "$BELENIOS/tests/tool"
           bash ./demo.sh > "$BELENIOS/recette.log" 2>&1 || {
-            echo '::error::Le scénario de référence Belenios a échoué.'
-            grep -Ei 'error:|fatal|not found|incorrect|discrepancy' "$BELENIOS/recette.log" | tail -20 || true
+            diagnostic="$(tail -15 "$BELENIOS/recette.log" | cut -c1-240 | paste -sd '|' -)"
+            diagnostic="${diagnostic//%/%25}"
+            diagnostic="${diagnostic//$'\r'/%0D}"
+            printf '::error::Échec du scénario synthétique Belenios. %s\n' "$diagnostic"
             exit 1
           }
           grep -F 'Result is correct!' "$BELENIOS/recette.log"
