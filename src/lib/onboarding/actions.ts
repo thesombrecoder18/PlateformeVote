@@ -7,6 +7,8 @@ import { redirect } from 'next/navigation'
 import { createAdminSupabaseClient } from '@/lib/supabase/admin'
 import { resolveLocale } from '@/lib/i18n/format'
 import { workspaceSlug } from '@/lib/backoffice/validation'
+import { getBackofficeSession, getOrganizations } from '@/lib/backoffice/data'
+import { isBackofficeSandboxEnabled } from '@/lib/backoffice/config'
 import { onboardingEnabled } from './config'
 import { sendOnboardingMail } from './mail'
 import { centralSession, onboardingClient, onboardingPath } from './session'
@@ -146,6 +148,7 @@ async function sendInvitation(
   email: string,
   code: string,
   organization?: string,
+  activationMessage: 'workspace_approved' | 'team_invitation' = 'workspace_approved',
 ) {
   const admin = createAdminSupabaseClient()
   const activation = organization ? await generateActivationCode(email, code) : null
@@ -155,7 +158,7 @@ async function sendInvitation(
           (await sendOnboardingMail(
             locale,
             email,
-            'workspace_approved',
+            activationMessage,
             'activation',
             activation,
             organization,
@@ -168,6 +171,42 @@ async function sendInvitation(
     .update({ delivery: sent ? 'accepted' : 'failed' })
     .eq('code_hash', digest(code))
   return sent
+}
+
+export type TeamInviteResult = 'sent' | 'invalid' | 'unavailable' | 'mailFailed'
+
+export async function inviteOrganizationManager(
+  localeInput: string,
+  slug: string,
+  _previous: TeamInviteResult | null,
+  form: FormData,
+): Promise<TeamInviteResult> {
+  if (!onboardingEnabled() || isBackofficeSandboxEnabled()) return 'unavailable'
+  const email = field(form, 'email').toLowerCase()
+  if (!emailPattern.test(email) || email.length > 254) return 'invalid'
+  const session = await getBackofficeSession()
+  if (session.state !== 'authenticated') return 'unavailable'
+  const organizations = await getOrganizations(session).catch(() => null)
+  const target = organizations?.find(
+    (entry) => entry.slug === slug && entry.role === 'organization_admin',
+  )
+  if (!target) return 'unavailable'
+  const code = token()
+  const { data, error } = await session.client.rpc('invite_organization_manager', {
+    p_tenant: target.tenant_id,
+    p_email: email,
+    p_hash: digest(code),
+  })
+  if (!data || error) return 'unavailable'
+  return (await sendInvitation(
+    resolveLocale(localeInput),
+    email,
+    code,
+    target.name,
+    'team_invitation',
+  ))
+    ? 'sent'
+    : 'mailFailed'
 }
 
 async function generateActivationCode(email: string, code: string) {

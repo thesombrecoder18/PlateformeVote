@@ -34,7 +34,9 @@ import { OrganizationLogo } from '@/components/backoffice/organization-logo'
 import { DuplicateDraftForm } from '@/components/backoffice/duplicate-draft-form'
 import { DraftArchiveForm } from '@/components/backoffice/draft-archive-form'
 import { DraftActivity, OrganizationDraftActivity } from '@/components/backoffice/draft-activity'
-import { TeamRoleForm } from '@/components/backoffice/team-role-form'
+import { TeamInviteForm, TeamRoleForm } from '@/components/backoffice/team-role-form'
+import { inviteOrganizationManager } from '@/lib/onboarding/actions'
+import { isBackofficeSandboxEnabled } from '@/lib/backoffice/config'
 import { buttonClassName } from '@/components/ui/button'
 import {
   applyElectionTemplate,
@@ -309,6 +311,22 @@ export default async function BackofficePage({ params, searchParams }: PageProps
             <p>{copy('intro')}</p>
           </div>
         </div>
+        {onboardingEnabled() && !isBackofficeSandboxEnabled() && (
+          <section aria-labelledby="team-invite-heading">
+            <h2 id="team-invite-heading">{copy('inviteHeading')}</h2>
+            <TeamInviteForm
+              action={inviteOrganizationManager.bind(null, locale, slug)}
+              labels={{
+                email: copy('inviteEmail'),
+                submit: copy('inviteSubmit'),
+                sent: copy('inviteSent'),
+                invalid: copy('inviteInvalid'),
+                unavailable: copy('inviteUnavailable'),
+                mailFailed: copy('inviteFailed'),
+              }}
+            />
+          </section>
+        )}
         {error ? (
           <p role="status">{copy('unavailable')}</p>
         ) : data.length === 0 ? (

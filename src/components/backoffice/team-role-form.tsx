@@ -1,7 +1,39 @@
 'use client'
 
-import { useActionState } from 'react'
+import { useActionState, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import type { TeamInviteResult } from '@/lib/onboarding/actions'
+
+export function TeamInviteForm({
+  action,
+  labels,
+}: {
+  action: (previous: TeamInviteResult | null, form: FormData) => Promise<TeamInviteResult>
+  labels: Record<TeamInviteResult | 'email' | 'submit', string>
+}) {
+  const [email, setEmail] = useState('')
+  const [result, submit, pending] = useActionState(action, null)
+  return (
+    <form action={submit} className="bo-contest-form">
+      <fieldset disabled={pending}>
+        <label>
+          {labels.email}
+          <input
+            type="email"
+            name="email"
+            autoComplete="off"
+            required
+            maxLength={254}
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+          />
+        </label>
+        <Button type="submit">{labels.submit}</Button>
+      </fieldset>
+      {result && <p role={result === 'sent' ? 'status' : 'alert'}>{labels[result]}</p>}
+    </form>
+  )
+}
 
 export function TeamRoleForm({
   action,

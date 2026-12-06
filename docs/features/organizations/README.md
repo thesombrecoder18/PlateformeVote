@@ -2,6 +2,8 @@
 
 ## Équipe de l’organisation
 
+Avec l’invitation publique activée, la page Équipe permet aux administrateurs d’inviter un gestionnaire par e-mail. L’acceptation exige un compte dont l’adresse vérifiée correspond à l’invitation. Les liens sont à usage unique et un administrateur ayant perdu son rôle ne peut plus faire accepter ses invitations d’équipe. Les invitations d’origine du responsable d’organisation et de l’administration centrale gardent leur parcours. L’envoi aux destinataires réels reste désactivé dans le sandbox local.
+
 Les administrateurs peuvent consulter les membres existants de leur organisation active et passer un autre membre entre les rôles administrateur et gestionnaire de scrutin. Un administrateur ne peut pas modifier son propre rôle. La transaction vérifie le rôle attendu du membre, l’appartenance de l’administrateur et le niveau d’assurance Auth, puis consigne le changement de rôle. Le journal d’administration est interne. Ce parcours concerne les membres déjà rattachés à l’organisation.
 
 ## Demande, décision et accès à l’espace

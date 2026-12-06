@@ -6,6 +6,7 @@ type Message =
   | 'verify'
   | 'invitation'
   | 'workspace_approved'
+  | 'team_invitation'
   | 'activate'
   | 'needs_information'
   | 'rejected'

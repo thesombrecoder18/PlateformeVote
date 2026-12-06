@@ -361,6 +361,10 @@ export type Database = {
     }
     Views: Record<string, never>
     Functions: {
+      invite_organization_manager: {
+        Args: { p_tenant: string; p_email: string; p_hash: string }
+        Returns: boolean
+      }
       list_organization_team: {
         Args: { p_tenant: string; p_offset: number }
         Returns: { user_id: string; email: string | null; role: 'organization_admin' | 'election_manager' }[]

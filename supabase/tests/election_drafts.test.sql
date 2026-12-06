@@ -1,11 +1,13 @@
 begin;
 
-select plan(87);
+select plan(93);
 
 insert into auth.users (id, email) values
   ('b1000000-0000-4000-8000-000000000001', 'rls-a@example.com'),
   ('b1000000-0000-4000-8000-000000000002', 'rls-b@example.com'),
   ('b1000000-0000-4000-8000-000000000003', 'rls-team@example.com');
+insert into auth.users (id, email, email_confirmed_at) values
+  ('b1000000-0000-4000-8000-000000000004', 'rls-invite@example.com', now());
 insert into public.organizations (tenant_id, slug, name, status) values
   ('a1000000-0000-4000-8000-000000000001', 'rls-a', 'Organisation fictive A', 'active'),
   ('a1000000-0000-4000-8000-000000000002', 'rls-b', 'Organisation fictive B', 'active');
@@ -20,6 +22,8 @@ select is((select count(*) from public.organizations), 1::bigint, 'A voit son or
 select is((select count(*) from public.organization_memberships), 1::bigint, 'A voit son adhesion');
 select is((select count(*) from public.list_organization_team('a1000000-0000-4000-8000-000000000001', 0)),
   2::bigint, 'A voit sa propre équipe');
+select is(public.invite_organization_manager('a1000000-0000-4000-8000-000000000001',
+  'rls-invite@example.com', repeat('d', 64)), true, 'A invite un nouveau gestionnaire');
 select is(public.change_organization_member_role('a1000000-0000-4000-8000-000000000001',
   'b1000000-0000-4000-8000-000000000003', 'election_manager', 'organization_admin'),
   true, 'A peut promouvoir son gestionnaire');
@@ -192,6 +196,10 @@ select is((select count(*) from public.find_election_draft_voters(
   0::bigint, 'L’ancienne adresse disparaît des résultats');
 
 set local request.jwt.claim.sub = 'b1000000-0000-4000-8000-000000000002';
+select is(public.invite_organization_manager('a1000000-0000-4000-8000-000000000002',
+  'rls-invite@example.com', repeat('a', 64)), false, 'Un gestionnaire ne peut pas inviter');
+select is(public.accept_workspace_invitation(repeat('d', 64)), null::text,
+  'Un compte qui ne possède pas l’adresse invitée ne peut pas accepter');
 select is((select count(*) from public.list_organization_team('a1000000-0000-4000-8000-000000000001', 0)),
   0::bigint, 'B ne voit pas l’équipe de A');
 select is(public.change_organization_member_role('a1000000-0000-4000-8000-000000000002',
@@ -260,6 +268,12 @@ select throws_ok($$insert into public.election_contests
   (election_id, title, kind, position, max_selections)
   values ('c1000000-0000-4000-8000-000000000001', 'Question', 'question', 3, 1)$$,
   '42501', null, 'B ne crée pas de question pour A');
+
+set local request.jwt.claim.sub = 'b1000000-0000-4000-8000-000000000004';
+select is(public.accept_workspace_invitation(repeat('d', 64)), 'rls-a', 'Le compte invité rejoint A');
+select is((select role from public.organization_memberships), 'election_manager',
+  'Une invitation d’équipe attribue seulement le rôle gestionnaire');
+select is(public.accept_workspace_invitation(repeat('d', 64)), null::text, 'Le code ne peut pas être réutilisé');
 
 reset role;
 set local role anon;

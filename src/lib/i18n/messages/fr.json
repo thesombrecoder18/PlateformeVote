@@ -396,6 +396,13 @@
     "messages": "{count, plural, one {# message modifié} other {# messages modifiés}}"
   },
   "organizationTeam": {
+    "inviteHeading": "Inviter un gestionnaire",
+    "inviteEmail": "Adresse e-mail à inviter",
+    "inviteSubmit": "Envoyer l’invitation",
+    "inviteSent": "Invitation acceptée par le service d’envoi.",
+    "inviteInvalid": "Saisissez une adresse e-mail valide.",
+    "inviteUnavailable": "Impossible de créer l’invitation. Vérifiez si la personne fait déjà partie de l’équipe.",
+    "inviteFailed": "L’invitation n’a pas pu être envoyée. Vous pouvez réessayer.",
     "heading": "Équipe de l’organisation",
     "intro": "Consultez les membres et ajustez leurs permissions dans cet espace.",
     "organization_admin": "Administrateur de l’organisation",
