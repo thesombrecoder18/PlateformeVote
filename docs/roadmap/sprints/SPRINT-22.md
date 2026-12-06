@@ -8,6 +8,7 @@ GATE: analyse menace, protocoles eprouves, ADR, validation externe
 ## Livrables
 - [x] Évaluation documentaire initiale et critères d’essai dans l’ADR-0006.
 - [x] Démonstration de référence Belenios 3.0 reproduite sous Debian. [Exécution GitHub](https://github.com/thesombrecoder18/PlateformeVote/actions/runs/47597810758)
+- [x] Variante PlateformeVote à quatre électeurs fictifs, avec deux agrégats vérifiés avant et après resoumission. [Exécution GitHub](https://github.com/thesombrecoder18/PlateformeVote/actions/runs/47598059033)
 - [ ] Rapport d’un essai sur une version figée du logiciel de référence et un jeu synthétique.
 - [ ] Arbitrage si le logiciel ne peut pas appliquer la règle du vote unique.
 - [ ] Revue spécialisée indépendante et décision d’adoption documentée.
@@ -22,6 +23,8 @@ GATE: analyse menace, protocoles eprouves, ADR, validation externe
 Créer quatre électeurs fictifs et deux questions à choix unique. La première oppose Oui et Non, la seconde deux candidatures fictives. Fixer le quorum à 75 % et demander un second tour en cas d’égalité. Soumettre deux bulletins ordinaires, un bulletin blanc et laisser le quatrième électeur absent. Les bulletins ordinaires choisissent chacun une réponse différente à chaque question. Chaque choix doit compter une voix. Le quorum exige trois participations. Répéter l’évaluation avec et sans comptabilisation du blanc dans le quorum. La configuration ne lance aucun second tour automatiquement.
 
 Rejouer la soumission simultanée avec le même justificatif et relever séparément le nombre de soumissions acceptées et le nombre de bulletins retenus. Tester la possibilité de modification de la liste après ouverture et rejouer la vérification des preuves sur une copie indépendante.
+
+Le script `scripts/verify-belenios-revote.sh` a confirmé un résultat initial de deux voix Oui, puis une égalité Oui/Non après remplacement du bulletin. Le blanc et les voix de la présidence restent comptés séparément. Chaque résultat a été vérifié par Belenios. L’essai utilise l’outil en ligne de commande et ne démontre pas le comportement concurrent du service web.
 
 Le poste Windows utilisé pour cette étude ne dispose ni de Docker, ni d’OPAM, ni d’un environnement WSL opérationnel. L’exécution du logiciel de référence reste à effectuer sur un environnement Linux isolé, en conservant la version logicielle, la configuration des autorités et la sortie du vérificateur.
 
