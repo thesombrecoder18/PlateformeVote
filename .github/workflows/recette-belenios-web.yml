@@ -76,7 +76,8 @@ jobs:
               --retry 15 --retry-connrefused --retry-delay 1 --max-time 3 \
               http://127.0.0.1:4444/status
             docker cp ../plateformevote/scripts/prepare-belenios-uniqueness.py "$name:/tmp/prepare-uniqueness.py"
-            docker exec "$name" bash -ec '
+            scenario_log="$RUNNER_TEMP/belenios-${mode}.log"
+            if ! docker exec "$name" bash -ec '
               source /home/belenios/.belenios/env.sh
               set -o pipefail
               make build-debug-tool
@@ -84,10 +85,7 @@ jobs:
               export PATH="$PWD/_run/usr/bin:$PATH"
               export GIT_AUTHOR_NAME=Recette GIT_COMMITTER_NAME=Recette
               export GIT_AUTHOR_EMAIL=ci@example.org GIT_COMMITTER_EMAIL=ci@example.org
-              dune exec -- tests/webdriver/main.exe tmpdir /tmp \
-                scenario local one 5 none charlie email
               python3 /tmp/prepare-uniqueness.py
-              truncate -s 0 /tmp/sendmail_fake
               mkdir /tmp/uniqueness
               BELENIOS_UNIQUENESS="$MODE" timeout 240 dune exec -- tests/webdriver/main.exe \
                 tmpdir /tmp/uniqueness scenario demo one 1 none none password
@@ -98,6 +96,15 @@ jobs:
               belenios-tool election compute-ballot-summary --dir="$archive_dir" \
                 | jq -e "length == 1" >/dev/null
               echo "One ballot retained in the verified archive"
-            '
+              truncate -s 0 /tmp/sendmail_fake
+              dune exec -- tests/webdriver/main.exe tmpdir /tmp \
+                scenario local one 5 none charlie email
+            ' 2>&1 | tee "$scenario_log"; then
+              diagnostic="$(grep -E '^(Error:|Fatal error:|File |Traceback|[A-Za-z]+Error:|Concurrent ballot outcomes:|One ballot retained)' "$scenario_log" | tail -15 | cut -c1-160 | paste -sd '|')"
+              diagnostic="${diagnostic//%/%25}"
+              diagnostic="${diagnostic//$'\r'/%0D}"
+              printf '::error::Recette web échouée (%s). %s\n' "$mode" "$diagnostic"
+              exit 1
+            fi
             docker rm --force "$name"
           done
