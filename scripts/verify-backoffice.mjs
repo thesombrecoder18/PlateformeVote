@@ -13,7 +13,7 @@ try {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'ignore'],
   })
-  const { API_URL, ANON_KEY, PUBLISHABLE_KEY, SERVICE_ROLE_KEY, SECRET_KEY } = JSON.parse(output)
+  const { API_URL, ANON_KEY, PUBLISHABLE_KEY, SERVICE_ROLE_KEY, SECRET_KEY, MAILPIT_URL, INBUCKET_URL } = JSON.parse(output)
   const url = API_URL && new URL(API_URL)
   const publicKey = ANON_KEY || PUBLISHABLE_KEY
   const serviceKey = SERVICE_ROLE_KEY || SECRET_KEY
@@ -37,6 +37,7 @@ try {
     CENTRAL_AUTH_E2E: 'false',
     BACKOFFICE_SANDBOX: 'true',
     BACKOFFICE_E2E: 'true',
+    BACKOFFICE_TEST_MAIL_URL: MAILPIT_URL || INBUCKET_URL || 'http://127.0.0.1:54324',
     BACKOFFICE_DEMO_PASSWORD:
       process.env.BACKOFFICE_DEMO_PASSWORD || randomBytes(24).toString('hex'),
   }

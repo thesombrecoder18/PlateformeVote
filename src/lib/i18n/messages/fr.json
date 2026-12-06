@@ -203,6 +203,9 @@
     "support": "Assistance"
   },
   "electionMessages": {
+    "testSend": "Envoyer à la boîte de recette locale",
+    "testDelivered": "Message reçu par la boîte de recette locale.",
+    "testUnavailable": "La boîte de recette locale n’a pas accepté le message.",
     "download": "Télécharger l’aperçu texte (.eml)",
     "previewNotice": "Aperçu PlateformeVote. Ce message de test ne contient aucun lien d’accès généré.",
     "heading": "Communications du scrutin",

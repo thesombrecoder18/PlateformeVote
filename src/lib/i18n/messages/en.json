@@ -203,6 +203,9 @@
     "support": "Support"
   },
   "electionMessages": {
+    "testSend": "Send to the local test mailbox",
+    "testDelivered": "Message received by the local test mailbox.",
+    "testUnavailable": "The local test mailbox did not accept the message.",
     "download": "Download text preview (.eml)",
     "previewNotice": "PlateformeVote preview. This test message includes no generated access link.",
     "heading": "Election communications",

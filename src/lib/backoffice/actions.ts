@@ -20,10 +20,31 @@ import {
 } from './election-messages'
 import { readOrganizationIdentity, type IdentityIssue } from './organization-identity'
 import { readOrganizationLogo } from './organization-logo'
+import { deliverElectionTestMail, electionTestMailbox } from './election-test-mail'
 
 function field(form: FormData, name: string) {
   const value = form.get(name)
   return typeof value === 'string' ? value : ''
+}
+
+export type TestMailResult = 'delivered' | 'invalid' | 'unavailable'
+
+export async function sendElectionTestMessage(
+  slug: string,
+  electionId: string,
+  context: { election: string; organization: string },
+  _previous: TestMailResult | null,
+  form: FormData,
+): Promise<TestMailResult> {
+  const origin = electionTestMailbox()
+  if (!origin || !(await getDraftEditor(slug, electionId))) return 'unavailable'
+  const message = validateElectionMessage(field(form, 'subject'), field(form, 'body'))
+  if (!message) return 'invalid'
+  try {
+    return (await deliverElectionTestMail(origin, message, context)) ? 'delivered' : 'unavailable'
+  } catch {
+    return 'unavailable'
+  }
 }
 
 export async function updateDraftArchive(

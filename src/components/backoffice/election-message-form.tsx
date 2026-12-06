@@ -4,6 +4,7 @@ import { useActionState, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { OrganizationLogo } from './organization-logo'
 import { accentText } from '@/lib/backoffice/organization-identity'
+import type { TestMailResult } from '@/lib/backoffice/actions'
 import {
   buildElectionMessagePreview,
   renderElectionMessage,
@@ -36,6 +37,7 @@ export function ElectionMessageForm({
   accent,
   supportEmail,
   logo,
+  testDelivery,
 }: {
   action: (previous: Result, form: FormData) => Promise<Exclude<Result, null>>
   values: ElectionMessage
@@ -46,10 +48,20 @@ export function ElectionMessageForm({
   accent: string
   supportEmail: string | null
   logo?: string
+  testDelivery?: {
+    action: (previous: TestMailResult | null, form: FormData) => Promise<TestMailResult>
+    label: string
+    delivered: string
+    unavailable: string
+  }
 }) {
   const [result, submit, pending] = useActionState(action, null)
   const [draft, setDraft] = useState(values)
   const [preview, setPreview] = useState(false)
+  const [testResult, sendTest, testPending] = useActionState(
+    testDelivery?.action ?? (async (): Promise<TestMailResult> => 'unavailable'),
+    null,
+  )
 
   function downloadPreview() {
     const source = buildElectionMessagePreview(draft, context, labels.previewNotice)
@@ -63,7 +75,7 @@ export function ElectionMessageForm({
 
   return (
     <form action={submit} className="bo-contest-form">
-      <fieldset disabled={pending}>
+      <fieldset disabled={pending || testPending}>
         <label>
           {labels.subject}
           <input
@@ -90,6 +102,11 @@ export function ElectionMessageForm({
         </p>
         <div className="bo-message-actions">
           <Button type="submit">{pending ? labels.saving : labels.save}</Button>
+          {testDelivery && (
+            <Button type="submit" variant="secondary" formAction={sendTest}>
+              {testDelivery.label}
+            </Button>
+          )}
           <Button variant="secondary" aria-expanded={preview} onClick={() => setPreview(!preview)}>
             {labels.preview}
           </Button>
@@ -99,6 +116,11 @@ export function ElectionMessageForm({
         </div>
       </fieldset>
       {result && <p role={result === 'saved' ? 'status' : 'alert'}>{labels[result]}</p>}
+      {testResult && testDelivery && (
+        <p role={testResult === 'delivered' ? 'status' : 'alert'}>
+          {testResult === 'invalid' ? labels.invalid : testDelivery[testResult]}
+        </p>
+      )}
       {preview && (
         <article className="bo-message-preview" aria-label={labels.preview}>
           <OrganizationLogo source={logo} />

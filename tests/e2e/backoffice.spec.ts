@@ -5,6 +5,7 @@ const ready = process.env.BACKOFFICE_E2E === 'true' && Boolean(password)
 
 test('sandbox managers create and persist a draft within their own organization', async ({
   page,
+  request,
 }) => {
   test.skip(!ready, 'Requires seeded loopback Supabase sandbox')
   test.setTimeout(60_000)
@@ -143,8 +144,23 @@ test('sandbox managers create and persist a draft within their own organization'
   const emailPreviewDownload = page.waitForEvent('download')
   await invitation.getByRole('button', { name: 'Télécharger l’aperçu texte (.eml)' }).click()
   expect((await emailPreviewDownload).suggestedFilename()).toBe('plateformevote-apercu.eml')
+  const mailbox = process.env.BACKOFFICE_TEST_MAIL_URL
+  if (mailbox) {
+    await invitation.getByRole('button', { name: 'Envoyer à la boîte de recette locale' }).click()
+    await expect(invitation.getByText('Message reçu par la boîte de recette locale.')).toBeVisible()
+    const response = await request.get(new URL('/api/v1/messages', mailbox).href)
+    expect(response.ok()).toBe(true)
+    const messages = (await response.json()).messages as { ID: string; Subject: string }[]
+    const received = messages.find(
+      (message) => message.Subject === `[RECETTE] Invitation à ${title} modifié`,
+    )
+    expect(received).toBeDefined()
+    const body = await request.get(new URL(`/view/${received?.ID}.txt`, mailbox).href)
+    expect(body.ok()).toBe(true)
+    expect(await body.text()).toContain(title + ' modifié')
+  }
   await invitation.getByRole('button', { name: 'Enregistrer le message' }).click()
-  await expect(invitation.getByRole('status')).toContainText('Message enregistré.')
+  await expect(invitation.getByText('Message enregistré.', { exact: true })).toBeVisible()
   await page.reload()
   await invitation.locator('summary').click()
   await expect(invitation.getByLabel('Objet du message')).toHaveValue('Invitation à {{election}}')

@@ -40,6 +40,7 @@ import {
   duplicateElectionDraft,
   updateDraftArchive,
   importVoters,
+  sendElectionTestMessage,
   findDraftVoters,
   updateVoterAddress,
   saveChoice,
@@ -56,6 +57,7 @@ import {
 import { reviewContest } from '@/lib/backoffice/ballot-review'
 import { electionRulesColumns } from '@/lib/backoffice/election-rules'
 import { electionMessageKinds } from '@/lib/backoffice/election-messages'
+import { electionTestMailbox } from '@/lib/backoffice/election-test-mail'
 import { logoDataUrl } from '@/lib/backoffice/organization-logo'
 import {
   accentText,
@@ -1366,6 +1368,19 @@ export default async function BackofficePage({ params, searchParams }: PageProps
                     values={savedMessage ?? defaults}
                     defaults={defaults}
                     context={{ election: draft.title, organization: presentation.name }}
+                    testDelivery={
+                      electionTestMailbox()
+                        ? {
+                            action: sendElectionTestMessage.bind(null, slug, id, {
+                              election: draft.title,
+                              organization: presentation.name,
+                            }),
+                            label: communicationsCopy('testSend'),
+                            delivered: communicationsCopy('testDelivered'),
+                            unavailable: communicationsCopy('testUnavailable'),
+                          }
+                        : undefined
+                    }
                     logo={organizationLogo}
                     accent={presentation.color}
                     supportEmail={presentation.supportEmail}
