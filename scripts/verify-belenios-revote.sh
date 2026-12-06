@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+trap 'printf "::error file=scripts/verify-belenios-revote.sh,line=%s::La vérification synthétique a échoué.\n" "$LINENO"' ERR
+umask 077
+
+# All inputs are synthetic. Cryptographic operations use belenios-tool exclusively.
+work="$(mktemp -d)"
+trap 'cd /; rm -rf -- "$work"' EXIT
+cd "$work"
+
+cat > voters.txt <<'EOF'
+alice@example.com,alice,1
+bob@example.com,bob,1
+camille@example.com,camille,1
+dominique@example.com,dominique,1
+EOF
+
+cat > template.json <<'EOF'
+{
+  "name": "PlateformeVote synthetic revote",
+  "description": "Test only",
+  "questions": [
+    {"question":"Consultation","answers":["Oui","Non"],"min":0,"max":1},
+    {"question":"Présidence","answers":["A","B"],"blank":true,"min":1,"max":1}
+  ]
+}
+EOF
+
+uuid="$(belenios-tool setup generate-token)"
+belenios-tool setup generate-credentials --uuid "$uuid" --group Ed25519 --file voters.txt >/dev/null
+mv -- ./*.pubcreds public_creds.json
+mv -- ./*.privcreds private_creds.json
+belenios-tool setup generate-trustee-key --group Ed25519 >/dev/null
+belenios-tool setup generate-trustee-key --group Ed25519 >/dev/null
+cat ./*.pubkey > public_keys.jsons
+belenios-tool setup make-trustees >/dev/null
+belenios-tool setup make-election --uuid "$uuid" --group Ed25519 --template template.json >/dev/null
+belenios-tool archive init >/dev/null
+rm -- election.json trustees.json public_creds.json
+
+submit() {
+  local voter="$1"
+  local choices="$2"
+  jq -er --arg voter "$voter" '.[$voter]' private_creds.json > credential
+  printf '%s\n' "$choices" > choices.json
+  belenios-tool election generate-ballot --privcred credential --choice choices.json > ballot.json
+  belenios-tool election verify-ballot --ballot ballot.json >/dev/null
+  belenios-tool archive add-event --type=Ballot < ballot.json
+}
+
+verify_result() (
+  local directory="$1"
+  local expected="$2"
+  cd "$directory"
+  belenios-tool archive add-event --type=EndBallots </dev/null
+  belenios-tool election compute-encrypted-tally | belenios-tool archive add-event --type=EncryptedTally
+  local index=1
+  for key in "$work"/*.privkey; do
+    belenios-tool election decrypt --privkey "$key" --trustee-id "$index" |
+      belenios-tool archive add-event --type=PartialDecryption
+    index=$((index + 1))
+  done
+  belenios-tool election compute-result > result.json
+  belenios-tool archive add-event --type=Result < result.json
+  belenios-tool election verify >/dev/null
+  jq -e --argjson expected "$expected" '.result | map(map(tonumber)) == $expected' result.json >/dev/null
+)
+
+submit alice '[[1,0],[0,1,0]]'
+submit bob '[[1,0],[0,1,0]]'
+submit camille '[[0,0],[1,0,0]]'
+mkdir baseline
+cp "$uuid.bel" baseline/
+verify_result baseline '[[2,0],[1,2,0]]'
+echo 'Référence vérifiée avec trois bulletins pour quatre électeurs fictifs.'
+
+submit alice '[[0,1],[0,0,1]]'
+verify_result . '[[1,1],[1,1,1]]'
+echo 'Le nouveau bulletin remplace le premier dans le résultat vérifié.'

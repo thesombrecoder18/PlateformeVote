@@ -5,6 +5,7 @@ on:
     branches: [feat/scrutins-preparation]
     paths:
       - '.github/workflows/recette-belenios.yml'
+      - 'scripts/verify-belenios-revote.sh'
   workflow_dispatch:
 
 permissions:
@@ -23,8 +24,9 @@ jobs:
         run: |
           set -euo pipefail
           apt-get update
-          apt-get install -y --no-install-recommends belenios-tool=3.0+dfsg-2 ca-certificates curl jq
+          apt-get install -y --no-install-recommends belenios-tool=3.0+dfsg-2 ca-certificates curl git jq
           dpkg-query -W belenios-tool
+      - uses: actions/checkout@v6
       - name: Rejouer le scénario synthétique officiel
         env:
           BELENIOS_SOURCE: 5a1596cefcc0944467ddc4bc9cdb0f24013b0d05
@@ -54,3 +56,5 @@ jobs:
           mapfile -t archives < <(find "$BELENIOS/tests/tool/data" -type f -name '*.bel')
           test "${#archives[@]}" -eq 1
           belenios-tool election verify --dir "$(dirname "${archives[0]}")"
+      - name: Vérifier un remplacement de bulletin avec les règles de recette
+        run: bash scripts/verify-belenios-revote.sh
