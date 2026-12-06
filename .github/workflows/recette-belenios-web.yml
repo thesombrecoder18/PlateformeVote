@@ -5,6 +5,7 @@ on:
     branches: [feat/scrutins-preparation]
     paths:
       - '.github/workflows/recette-belenios-web.yml'
+      - 'scripts/prepare-belenios-uniqueness.py'
   workflow_dispatch:
 
 permissions:
@@ -14,9 +15,17 @@ jobs:
   server:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: belenios
     steps:
       - uses: actions/checkout@v6
         with:
+          path: plateformevote
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          path: belenios
           repository: glondu/belenios
           ref: 5a1596cefcc0944467ddc4bc9cdb0f24013b0d05
           fetch-tags: true
@@ -66,8 +75,10 @@ jobs:
             curl --fail --silent --show-error --output /dev/null \
               --retry 15 --retry-connrefused --retry-delay 1 --max-time 3 \
               http://127.0.0.1:4444/status
+            docker cp ../plateformevote/scripts/prepare-belenios-uniqueness.py "$name:/tmp/prepare-uniqueness.py"
             docker exec "$name" bash -ec '
               source /home/belenios/.belenios/env.sh
+              set -o pipefail
               make build-debug-tool
               export BELENIOS_HEADLESS=1
               export PATH="$PWD/_run/usr/bin:$PATH"
@@ -75,6 +86,18 @@ jobs:
               export GIT_AUTHOR_EMAIL=ci@example.org GIT_COMMITTER_EMAIL=ci@example.org
               dune exec -- tests/webdriver/main.exe tmpdir /tmp \
                 scenario local one 5 none charlie email
+              python3 /tmp/prepare-uniqueness.py
+              truncate -s 0 /tmp/sendmail_fake
+              mkdir /tmp/uniqueness
+              BELENIOS_UNIQUENESS="$MODE" timeout 240 dune exec -- tests/webdriver/main.exe \
+                tmpdir /tmp/uniqueness scenario demo one 1 none none password
+              archives=(/tmp/uniqueness/belenios-monitoring/*/election.bel)
+              test "${#archives[@]}" -eq 1 && test -s "${archives[0]}"
+              archive_dir="$(dirname "${archives[0]}")"
+              belenios-tool election verify --dir="$archive_dir"
+              belenios-tool election compute-ballot-summary --dir="$archive_dir" \
+                | jq -e "length == 1" >/dev/null
+              echo "One ballot retained in the verified archive"
             '
             docker rm --force "$name"
           done

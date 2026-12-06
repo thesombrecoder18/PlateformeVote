@@ -1,0 +1,124 @@
+"""Extend only the upstream Firefox test driver in the disposable checkout."""
+
+from pathlib import Path
+
+
+def replace(path, before, after):
+    source = path.read_text(encoding="utf-8")
+    if source.count(before) != 1:
+        raise ValueError(f"Unexpected upstream test driver: {path}")
+    path.write_text(source.replace(before, after), encoding="utf-8")
+
+
+driver = Path("tests/webdriver")
+replace(
+    driver / "vote.ml",
+    "  let auth_password ~username ~password session =",
+    """  let auth_password_at_barrier ~before_submit ~username ~password session =""",
+)
+replace(
+    driver / "vote.ml",
+    '    let* () = session#fill_with ~selector:"#password" password in\n'
+    '    session#click_on ~selector:"input[type=submit]"',
+    '''    let* () = session#fill_with ~selector:"#password" password in
+    let* () = before_submit () in
+    session#click_on ~selector:"input[type=submit]"
+
+  let auth_password ~username ~password =
+    auth_password_at_barrier ~before_submit:Lwt.return ~username ~password''',
+)
+replace(
+    driver / "vote.ml",
+    "  let vote ~voter ~credential ~auth =",
+    "  let run_vote ~select_first ~finish ~voter ~credential ~auth =",
+)
+replace(
+    driver / "vote.ml",
+    "Lwt_list.iteri_s (fun i q -> answer_question session i q) config.questions",
+    '''Lwt_list.iteri_s (fun i q ->
+        if select_first && i = 0 then (
+          let* () = session#click_on ~selector:"label[for=question_0__choice_0]" in
+          session#click_on ~selector:".vote-navigation__next-button")
+        else answer_question session i q) config.questions''',
+)
+replace(
+    driver / "vote.ml",
+    "    let* () = auth session in\n    Lwt.return_unit",
+    '''    let* () = auth session in
+    finish session
+
+  let vote = run_vote ~select_first:false ~finish:(fun _ -> Lwt.return_unit)
+
+  let vote_outcome = run_vote ~finish:(fun session ->
+    let rec wait remaining =
+      let* result = session#execute ~args:[] ~script:
+        {|if (document.querySelector("#ballot_tracker")) return "accepted";
+          if (document.body.innerText.includes("you are not allowed to revote"))
+            return "denied";
+          return null;|}
+      in
+      match result with
+      | Some (`String ("accepted" | "denied" as outcome)) -> Lwt.return outcome
+      | _ when remaining > 0 ->
+          let* () = Lwt_unix.sleep 0.25 in
+          wait (remaining - 1)
+      | _ -> Lwt.fail_with "No expected ballot confirmation"
+    in
+    wait 40)''',
+)
+replace(
+    driver / "vote.mli",
+    "  val auth_email : username:string -> authenticator",
+    """  val auth_email : username:string -> authenticator
+  val auth_password_at_barrier :
+    before_submit:(unit -> unit Lwt.t) ->
+    username:string -> password:string -> authenticator
+  val vote_outcome :
+    select_first:bool ->
+    voter:string -> credential:string -> auth:authenticator -> string Lwt.t""",
+)
+replace(
+    driver / "main.ml",
+    "  let module Vote = Vote.Make (Config) in\n  let* () =",
+    """  let module Vote = Vote.Make (Config) in
+  let uniqueness = Sys.getenv_opt "BELENIOS_UNIQUENESS" in
+  let* () =
+    match uniqueness, auth, voters with
+    | Some mode, Password, [ voter ] ->
+        let required = function Some value -> value | None -> failwith "Missing test mail" in
+        let credential = required (Emails.extract_credential emails voter) in
+        let password = required (Emails.extract_password emails voter) in
+        let remaining = ref 2 in
+        let ready, release = Lwt.wait () in
+        let before_submit () =
+          decr remaining;
+          if !remaining = 0 then Lwt.wakeup_later release ();
+          Lwt.protected ready
+        in
+        let submit select_first =
+          let auth = Vote.auth_password_at_barrier ~before_submit ~username:voter ~password in
+          Vote.vote_outcome ~select_first ~voter ~credential ~auth
+        in
+        let* outcomes = Lwt_list.map_p submit [ false; true ] in
+        let expected =
+          if mode = "deny-revote" then [ "accepted"; "denied" ]
+          else [ "accepted"; "accepted" ]
+        in
+        if List.sort compare outcomes <> expected then failwith "Unexpected ballot outcomes";
+        Printf.printf "Concurrent ballot outcomes: %s\\n%!" (String.concat ", " outcomes);
+        check ()
+    | Some _, _, _ -> failwith "Uniqueness requires one synthetic password voter"
+    | None, _, _ ->
+  """,
+)
+replace(
+    driver / "main.ml",
+    "    match auth with\n    | Email -> Lwt.return_unit",
+    """    match uniqueness, auth with
+    | Some _, _ | None, Email -> Lwt.return_unit""",
+)
+replace(
+    driver / "main.ml",
+    "    | Password ->\n        let voter = List.hd voters",
+    "    | None, Password ->\n        let voter = List.hd voters",
+)
