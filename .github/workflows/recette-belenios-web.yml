@@ -1,0 +1,49 @@
+name: Démarrage du serveur Belenios de recette
+
+on:
+  push:
+    branches: [feat/scrutins-preparation]
+    paths:
+      - '.github/workflows/recette-belenios-web.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          repository: glondu/belenios
+          ref: 5a1596cefcc0944467ddc4bc9cdb0f24013b0d05
+          persist-credentials: false
+      - name: Compiler le serveur avec le Dockerfile officiel
+        run: docker build --file contrib/docker/demo.Dockerfile --tag belenios-recette .
+      - name: Vérifier les démarrages avec et sans refus de resoumission
+        shell: bash
+        run: |
+          set -euo pipefail
+          for mode in default deny-revote; do
+            name="belenios-${mode}"
+            docker run --detach --network host --name "$name" --env "MODE=$mode" \
+              belenios-recette sh -ec '
+                if [ "$MODE" = deny-revote ]; then
+                  sed "s|<!-- <deny-revote/> -->|<deny-revote/>|" \
+                    demo/ocsigenserver.conf.in > /tmp/recette.conf.in
+                  grep -E "^[[:space:]]*<deny-revote/>" /tmp/recette.conf.in
+                  export BELENIOS_CONFIG=/tmp/recette.conf.in
+                fi
+                exec ./demo/run-server.sh --debug
+              '
+            if ! curl --fail --silent --show-error --output /dev/null \
+              --retry 30 --retry-connrefused --retry-delay 1 --max-time 3 \
+              http://127.0.0.1:8001/; then
+              docker logs "$name"
+              exit 1
+            fi
+            echo "Serveur disponible en mode $mode"
+            docker rm --force "$name"
+          done
