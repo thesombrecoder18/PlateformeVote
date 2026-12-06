@@ -1,4 +1,4 @@
-name: Démarrage du serveur Belenios de recette
+name: Recette web Belenios
 
 on:
   push:
@@ -28,20 +28,24 @@ jobs:
           test "$(git rev-parse 'refs/tags/3.0^{commit}')" = "$(git rev-parse HEAD)"
           git describe --exact-match HEAD
           build_log="$RUNNER_TEMP/belenios-build.log"
-          if ! docker build --progress=plain --file contrib/docker/demo.Dockerfile --tag belenios-recette . 2>&1 | tee "$build_log"; then
+          test_dockerfile="$RUNNER_TEMP/belenios-test.Dockerfile"
+          sed 's|^FROM glondu/beleniosbase:|FROM glondu/beleniosbase-tests:|' \
+            contrib/docker/demo.Dockerfile > "$test_dockerfile"
+          if ! docker build --progress=plain --file "$test_dockerfile" --tag belenios-recette . 2>&1 | tee "$build_log"; then
             diagnostic="$(tail -35 "$build_log" | cut -c1-240 | paste -sd '|')"
             diagnostic="${diagnostic//%/%25}"
             diagnostic="${diagnostic//$'\r'/%0D}"
             printf '::error::Compilation Belenios échouée. %s\n' "$diagnostic"
             exit 1
           fi
-      - name: Vérifier les démarrages avec et sans refus de resoumission
+      - name: Rejouer le scénario navigateur officiel dans les deux configurations
         shell: bash
         run: |
           set -euo pipefail
           for mode in default deny-revote; do
             name="belenios-${mode}"
             docker run --detach --network host --name "$name" --env "MODE=$mode" \
+              --env BELENIOS_SENDMAIL=tests/sendmail_fake.sh \
               belenios-recette sh -ec '
                 if [ "$MODE" = deny-revote ]; then
                   sed "s|<!-- <deny-revote/> -->|<deny-revote/>|" \
@@ -58,5 +62,19 @@ jobs:
               exit 1
             fi
             echo "Serveur disponible en mode $mode"
+            docker exec -d "$name" geckodriver --host 127.0.0.1 --port 4444
+            curl --fail --silent --show-error --output /dev/null \
+              --retry 15 --retry-connrefused --retry-delay 1 --max-time 3 \
+              http://127.0.0.1:4444/status
+            docker exec "$name" bash -ec '
+              source /home/belenios/.belenios/env.sh
+              make build-debug-tool
+              export BELENIOS_HEADLESS=1
+              export PATH="$PWD/_run/usr/bin:$PATH"
+              export GIT_AUTHOR_NAME=Recette GIT_COMMITTER_NAME=Recette
+              export GIT_AUTHOR_EMAIL=ci@example.org GIT_COMMITTER_EMAIL=ci@example.org
+              dune exec -- tests/webdriver/main.exe tmpdir /tmp \
+                scenario local one 5 none charlie email
+            '
             docker rm --force "$name"
           done
