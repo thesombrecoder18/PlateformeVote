@@ -9,6 +9,7 @@ GATE: analyse menace, protocoles eprouves, ADR, validation externe
 - [x] Évaluation documentaire initiale et critères d’essai dans l’ADR-0006.
 - [x] Démonstration de référence Belenios 3.0 reproduite sous Debian. [Exécution GitHub](https://github.com/thesombrecoder18/PlateformeVote/actions/runs/47597810758)
 - [x] Variante PlateformeVote à quatre électeurs fictifs, avec deux agrégats vérifiés avant et après resoumission. [Exécution GitHub](https://github.com/thesombrecoder18/PlateformeVote/actions/runs/47598059033)
+- [x] Réglage de refus de resoumission identifié dans le code du serveur Belenios 3.0.
 - [ ] Rapport d’un essai sur une version figée du logiciel de référence et un jeu synthétique.
 - [ ] Arbitrage si le logiciel ne peut pas appliquer la règle du vote unique.
 - [ ] Revue spécialisée indépendante et décision d’adoption documentée.
@@ -26,6 +27,16 @@ Rejouer la soumission simultanée avec le même justificatif et relever séparé
 
 Le script `scripts/verify-belenios-revote.sh` a confirmé un résultat initial de deux voix Oui, puis une égalité Oui/Non après remplacement du bulletin. Le blanc et les voix de la présidence restent comptés séparément. Chaque résultat a été vérifié par Belenios. L’essai utilise l’outil en ligne de commande et ne démontre pas le comportement concurrent du service web.
 
-Le poste Windows utilisé pour cette étude ne dispose ni de Docker, ni d’OPAM, ni d’un environnement WSL opérationnel. L’exécution du logiciel de référence reste à effectuer sur un environnement Linux isolé, en conservant la version logicielle, la configuration des autorités et la sortie du vérificateur.
+### Vérification du refus de resoumission côté serveur
+
+Sur le commit amont figé, `deny_revote` vaut `false` par défaut. Le modèle de configuration restreinte documente `<deny-revote/>`. Une fois ce réglage activé, la branche qui traite un justificatif déjà utilisé renvoie `RevoteNotAllowed` avant d’ajouter le nouveau bulletin. Le stockage sur fichiers utilise des verrous indexés en mémoire dont la portée doit être vérifiée pour la topologie choisie. [Configuration restreinte](https://github.com/glondu/belenios/blob/5a1596cefcc0944467ddc4bc9cdb0f24013b0d05/demo/ocsigenserver-restricted.conf.in) · [Persistance des bulletins](https://github.com/glondu/belenios/blob/5a1596cefcc0944467ddc4bc9cdb0f24013b0d05/src/web/server/common/web_persist.ml) · [Stockage sur fichiers](https://github.com/glondu/belenios/blob/5a1596cefcc0944467ddc4bc9cdb0f24013b0d05/src/web/server/filesystem/main.ml)
+
+Sur un serveur isolé, rejouer le même scrutin synthétique avec et sans ce paramètre.
+
+- Sans le paramètre, soumettre successivement deux choix avec le même justificatif. Vérifier que les deux soumissions sont acceptées et que seul le dernier bulletin est retenu.
+- Avec le paramètre, vérifier qu’une deuxième soumission est rejetée. Sur un nouveau scrutin, soumettre ensuite deux bulletins distincts simultanément avec le même justificatif. Exiger une acceptation, un rejet et un seul bulletin retenu.
+- Dans chaque cas, vérifier l’archive avec l’outil de référence et rapprocher le bulletin retenu de l’accusé d’acceptation. Conserver les résultats agrégés et les statuts sans publier les justificatifs. Répéter l’essai sur la topologie de déploiement retenue avant de conclure sur la concurrence.
+
+Le poste Windows utilisé pour cette étude ne dispose ni de Docker, ni d’OPAM, ni d’un environnement WSL opérationnel. L’essai du serveur web reste à effectuer sur un environnement Linux isolé, en conservant la version logicielle, la configuration des autorités et la sortie du vérificateur.
 
 Le workflow `recette-belenios.yml` exécute la démonstration officielle synthétique Belenios 3.0 dans Debian Trixie avec le paquet `belenios-tool=3.0+dfsg-2` et les fixtures du commit amont `5a1596cefcc0944467ddc4bc9cdb0f24013b0d05`. Il compare le résultat attendu, puis lance à nouveau le vérificateur sur l’archive. Les données générées restent temporaires. Cet essai de référence ne démontre ni l’acceptation exclusive d’une seule soumission dans le service web, ni l’interopérabilité avec les données PlateformeVote.
