@@ -9,7 +9,6 @@ import type { ReactNode } from 'react'
 import {
   ArrowLeftRight,
   ArrowUpRight,
-  CalendarDays,
   ChevronDown,
   ClipboardList,
   LogOut,
@@ -598,7 +597,17 @@ export default async function BackofficePage({ params, searchParams }: PageProps
                       : 'emptyTitle',
               )}
             </h2>
-            {!archived && !filtering && page === 1 && <p>{t('emptyBody')}</p>}
+            {!archived && !filtering && page === 1 && (
+              <>
+                <p>{t('emptyBody')}</p>
+                <ol className="bo-first-steps">
+                  <li>{t('firstStepCalendar')}</li>
+                  <li>{t('firstStepBallot')}</li>
+                  <li>{t('firstStepVoters')}</li>
+                  <li>{t('firstStepReview')}</li>
+                </ol>
+              </>
+            )}
           </div>
         )}
         {!error && (page > 1 || results.length > 30) && (
@@ -783,6 +792,29 @@ export default async function BackofficePage({ params, searchParams }: PageProps
   ])
   const preflight = readiness?.data
   const eligibleCount = preflight?.eligible_count ?? null
+  const preparationSteps = [
+    {
+      target: 'draft-details',
+      label: t('stepCalendar'),
+      complete: preflight && !preflight.missing_dates,
+    },
+    {
+      target: 'ballot',
+      label: t('stepBallot'),
+      complete: preflight && preflight.contest_count > 0 && preflight.incomplete_contests === 0,
+    },
+    {
+      target: 'voters',
+      label: t('stepVoters'),
+      complete: preflight && preflight.eligible_count > 0,
+    },
+    {
+      target: 'rules',
+      label: t('stepRules'),
+      complete: preflight && !preflight.missing_tie_policy,
+    },
+  ]
+  const nextStep = preflight ? preparationSteps.find((step) => !step.complete) : undefined
   const customIdentity = electionIdentity?.data && {
     display_name: electionIdentity.data.brand_name,
     accent_color: electionIdentity.data.brand_accent_color,
@@ -835,6 +867,33 @@ export default async function BackofficePage({ params, searchParams }: PageProps
         </div>
       </div>
       {draft && (
+        <section className="bo-preparation-panel" aria-labelledby="preparation-heading">
+          <h2 id="preparation-heading">{t('preparationHeading')}</h2>
+          {preflight ? (
+            <ol>
+              {preparationSteps.map(({ target, label, complete }) => (
+                <li key={target} data-complete={complete ? 'true' : 'false'}>
+                  <a href={`#${target}`}>{label}</a>
+                  <span>{t(complete ? 'stepComplete' : 'stepPending')}</span>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p role="status">{ballotCopy('reviewUnavailable')}</p>
+          )}
+          {nextStep ? (
+            <a className={buttonClassName()} href={`#${nextStep.target}`}>
+              {t('continuePreparation', { step: nextStep.label })}
+            </a>
+          ) : preflight && ballot?.data ? (
+            <a className={buttonClassName()} href="#ballot-preview">
+              {t('previewPreparedBallot')}
+            </a>
+          ) : null}
+          <p>{ballotCopy('publicationPending')}</p>
+        </section>
+      )}
+      {draft && (
         <nav className="bo-section-nav" aria-label={t('draftNavigation')}>
           <a href="#draft-details">{t('details')}</a>
           {ballot && <a href="#ballot">{ballotCopy('heading')}</a>}
@@ -845,31 +904,6 @@ export default async function BackofficePage({ params, searchParams }: PageProps
           {messages && <a href="#messages">{communicationsCopy('heading')}</a>}
           <a href="#draft-activity">{t('activity')}</a>
         </nav>
-      )}
-      {draft && (
-        <DuplicateDraftForm
-          action={duplicateElectionDraft.bind(null, locale, slug, id, randomUUID())}
-          title={t('copyTitle', { title: draft.title }).slice(0, 160)}
-          labels={{
-            heading: t('copyHeading'),
-            intro: t('copyIntro'),
-            title: t('copyTitleLabel'),
-            submit: t('copySubmit'),
-            pending: t('saving'),
-            invalid: t('requiredTitle'),
-            unavailable: t('retryBody'),
-            conflict: t('copyConflict'),
-          }}
-        />
-      )}
-      {draft && (
-        <DraftArchiveForm
-          action={updateDraftArchive.bind(null, locale, slug, id, draft.updated_at, true)}
-          label={t('archiveDraft')}
-          confirm={t('archiveConfirm')}
-          conflict={t('conflict')}
-          unavailable={t('retryBody')}
-        />
       )}
       <div className="bo-detail">
         <section id="draft-details" aria-label={t('details')}>
@@ -907,56 +941,6 @@ export default async function BackofficePage({ params, searchParams }: PageProps
             back={list}
           />
         </section>
-        <aside className="bo-aside" aria-labelledby="election-preparation">
-          <h2 id="election-preparation">{t('preparation')}</h2>
-          <ol className="bo-preparation">
-            <li>
-              <strong>{t('details')}</strong>
-              <p>{t(draft ? 'detailsSaved' : 'detailsPending')}</p>
-            </li>
-            <li>
-              <strong>
-                <CalendarDays size={16} aria-hidden="true" />
-                {t('calendar')}
-              </strong>
-              <p>{t(draft?.starts_on && draft?.ends_on ? 'calendarSaved' : 'calendarPending')}</p>
-            </li>
-            <li>
-              <strong>
-                {draft && ballot?.data ? (
-                  <a href="#ballot">{ballotCopy('heading')}</a>
-                ) : (
-                  ballotCopy('heading')
-                )}
-              </strong>
-              <p>
-                {ballot?.data?.length
-                  ? ballotCopy('configured', { count: ballot.data.length })
-                  : ballotCopy(draft ? 'empty' : 'saveFirst')}
-              </p>
-            </li>
-            <li>
-              <strong>
-                {voters?.data ? (
-                  <a href="#voters">{votersCopy('heading')}</a>
-                ) : (
-                  votersCopy('heading')
-                )}
-              </strong>
-              <p>
-                {eligibleCount === null
-                  ? votersCopy('unavailableCount')
-                  : votersCopy('eligibleCount', { count: eligibleCount })}
-              </p>
-            </li>
-            <li>
-              <strong>
-                {rules?.data ? <a href="#rules">{rulesCopy('heading')}</a> : rulesCopy('heading')}
-              </strong>
-              <p>{rulesCopy(rules?.data?.tie_policy ? 'saved' : 'incomplete')}</p>
-            </li>
-          </ol>
-        </aside>
       </div>
       {ballot && (
         <section id="ballot" className="bo-ballot" aria-labelledby="ballot-heading">
@@ -1119,24 +1103,6 @@ export default async function BackofficePage({ params, searchParams }: PageProps
           <p>{ballotCopy('previewScope')}</p>
           <h3>{ballotCopy('review')}</h3>
           <ul className="bo-ballot-review">
-            {!preflight && <li>{ballotCopy('reviewUnavailable')}</li>}
-            {preflight?.missing_dates && (
-              <li>
-                <a href="#draft-details">{t('calendarPending')}</a>
-              </li>
-            )}
-            {preflight?.contest_count === 0 && (
-              <li>
-                <a href="#ballot">{ballotCopy('empty')}</a>
-              </li>
-            )}
-            {preflight && preflight.incomplete_contests > 0 && (
-              <li>
-                <a href="#ballot">
-                  {ballotCopy('reviewIncompleteContests', { count: preflight.incomplete_contests })}
-                </a>
-              </li>
-            )}
             {reviews?.map(({ id, title, issues }) => (
               <li key={id}>
                 {title}
@@ -1147,16 +1113,6 @@ export default async function BackofficePage({ params, searchParams }: PageProps
                 </ul>
               </li>
             ))}
-            {preflight?.missing_tie_policy && (
-              <li>
-                <a href="#rules">{rulesCopy('incomplete')}</a>
-              </li>
-            )}
-            {eligibleCount === 0 && (
-              <li>
-                <a href="#voters">{votersCopy('noEligible')}</a>
-              </li>
-            )}
             {preflight && (
               <li>
                 <a href="#messages">
@@ -1164,14 +1120,6 @@ export default async function BackofficePage({ params, searchParams }: PageProps
                 </a>
               </li>
             )}
-            {preflight &&
-              !preflight.missing_dates &&
-              preflight.contest_count > 0 &&
-              preflight.incomplete_contests === 0 &&
-              eligibleCount !== null &&
-              eligibleCount > 0 &&
-              !preflight.missing_tie_policy && <li>{ballotCopy('reviewComplete')}</li>}
-            <li>{ballotCopy('publicationPending')}</li>
           </ul>
           {ballot.data.length > 0 && (
             <BallotPreview
@@ -1514,6 +1462,31 @@ export default async function BackofficePage({ params, searchParams }: PageProps
           path={`${list}/${id}` as Route}
           page={search.activite}
           locale={locale}
+        />
+      )}
+      {draft && (
+        <DuplicateDraftForm
+          action={duplicateElectionDraft.bind(null, locale, slug, id, randomUUID())}
+          title={t('copyTitle', { title: draft.title }).slice(0, 160)}
+          labels={{
+            heading: t('copyHeading'),
+            intro: t('copyIntro'),
+            title: t('copyTitleLabel'),
+            submit: t('copySubmit'),
+            pending: t('saving'),
+            invalid: t('requiredTitle'),
+            unavailable: t('retryBody'),
+            conflict: t('copyConflict'),
+          }}
+        />
+      )}
+      {draft && (
+        <DraftArchiveForm
+          action={updateDraftArchive.bind(null, locale, slug, id, draft.updated_at, true)}
+          label={t('archiveDraft')}
+          confirm={t('archiveConfirm')}
+          conflict={t('conflict')}
+          unavailable={t('retryBody')}
         />
       )}
     </Workspace>

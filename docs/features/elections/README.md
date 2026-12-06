@@ -40,6 +40,8 @@ Les gestionnaires autorisés peuvent consulter l’activité horodatée du broui
 
 ### Contrôle de préparation
 
+Un espace sans scrutin présente les étapes à suivre. Une fois le brouillon créé, le panneau de préparation indique l’état du calendrier, du bulletin, de la liste électorale et des règles à partir du rapport serveur. Le bouton mène à la première section incomplète, puis à l’aperçu quand les quatre contrôles passent. Le parcours navigateur vérifie notamment que le bouton évolue après l’enregistrement des dates et que la présence d’un candidat seul ne valide pas le bulletin.
+
 Le rapport serveur rassemble les dates, la configuration du bulletin, le nombre d’électeurs éligibles, la règle de départage et le nombre de messages personnalisés à partir d’une même lecture de la base. Il indique les sections à compléter et ne renvoie aucun compteur à une autre organisation. La préparation du brouillon et l’autorisation d’ouvrir un vote sont deux décisions distinctes. Le protocole électoral, l’audit indépendant et les autres conditions de mise en production continuent de conditionner l’ouverture.
 
 ### Archives des brouillons

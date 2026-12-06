@@ -27,13 +27,16 @@ test('sandbox managers create and persist a draft within their own organization'
   await page.getByRole('link', { name: 'Retour aux scrutins' }).click()
 
   await page.getByRole('link', { name: 'Créer un scrutin' }).click()
-  await expect(page.getByRole('heading', { name: 'Préparation du scrutin' })).toBeVisible()
-  await expect(page.getByText('Saisissez un titre pour enregistrer le brouillon.')).toBeVisible()
+  await expect(page.getByText(/Le titre suffit pour enregistrer le brouillon/)).toBeVisible()
   const title = 'Scrutin fictif ' + Date.now()
   await page.getByLabel('Titre du scrutin').fill(title)
   await page.getByLabel('Date de début prévue').fill('2030-06-01')
   await page.getByRole('button', { name: 'Enregistrer le brouillon' }).click()
   await expect(page.getByRole('status')).toContainText('Brouillon enregistré')
+  const preparation = page.getByRole('region', { name: 'Préparer le scrutin' })
+  await expect(
+    preparation.getByRole('link', { name: 'Continuer — Fixer les dates' }),
+  ).toHaveAttribute('href', '#draft-details')
   const direct = new URL(page.url()).pathname
   await page.getByRole('link', { name: 'Retour aux scrutins' }).first().click()
   await expect(page.getByRole('heading', { name: 'Brouillons à préparer' })).toBeVisible()
@@ -53,7 +56,12 @@ test('sandbox managers create and persist a draft within their own organization'
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(title + ' modifié')
   await page.reload()
   await expect(page.getByLabel('Titre du scrutin')).toHaveValue(title + ' modifié')
-  await expect(page.getByText('Les deux dates prévues sont enregistrées.')).toBeVisible()
+  await expect(
+    preparation.getByRole('listitem').filter({ hasText: 'Fixer les dates' }),
+  ).toContainText('Vérifié')
+  await expect(
+    preparation.getByRole('link', { name: 'Continuer — Composer le bulletin' }),
+  ).toHaveAttribute('href', '#ballot')
 
   const newContest = page.locator('details').filter({ hasText: 'Ajouter un poste ou une question' })
   await newContest.getByLabel('Intitulé').fill('Présidence')
@@ -79,11 +87,11 @@ test('sandbox managers create and persist a draft within their own organization'
   await expect(preview.locator('img')).toHaveJSProperty('naturalWidth', 192)
   await expect(preview.getByText(/moins de deux choix/)).toBeVisible()
   await expect(
-    preview.getByRole('link', { name: '1 poste ou question à compléter' }),
-  ).toHaveAttribute('href', '#ballot')
+    preparation.getByRole('listitem').filter({ hasText: 'Composer le bulletin' }),
+  ).toContainText('À compléter')
   await expect(
-    preview.getByRole('link', { name: 'Ajoutez au moins un électeur éligible.' }),
-  ).toHaveAttribute('href', '#voters')
+    preparation.getByRole('listitem').filter({ hasText: 'Ajouter les électeurs' }),
+  ).toContainText('À compléter')
   const candidate = preview.getByRole('radio', { name: 'Candidature fictive' })
   await candidate.check()
   await expect(candidate).toBeChecked()
