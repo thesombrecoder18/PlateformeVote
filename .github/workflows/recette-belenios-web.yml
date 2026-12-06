@@ -21,7 +21,17 @@ jobs:
           ref: 5a1596cefcc0944467ddc4bc9cdb0f24013b0d05
           persist-credentials: false
       - name: Compiler le serveur avec le Dockerfile officiel
-        run: docker build --file contrib/docker/demo.Dockerfile --tag belenios-recette .
+        shell: bash
+        run: |
+          set -euo pipefail
+          build_log="$RUNNER_TEMP/belenios-build.log"
+          if ! docker build --progress=plain --file contrib/docker/demo.Dockerfile --tag belenios-recette . 2>&1 | tee "$build_log"; then
+            diagnostic="$(tail -35 "$build_log" | cut -c1-240 | paste -sd '|')"
+            diagnostic="${diagnostic//%/%25}"
+            diagnostic="${diagnostic//$'\r'/%0D}"
+            printf '::error::Compilation Belenios échouée. %s\n' "$diagnostic"
+            exit 1
+          fi
       - name: Vérifier les démarrages avec et sans refus de resoumission
         shell: bash
         run: |
