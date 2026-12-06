@@ -1,5 +1,9 @@
 # Organisations et demandes
 
+## Équipe de l’organisation
+
+Les administrateurs peuvent consulter les membres existants de leur organisation active et passer un autre membre entre les rôles administrateur et gestionnaire de scrutin. Un administrateur ne peut pas modifier son propre rôle. La transaction vérifie le rôle attendu du membre, l’appartenance de l’administrateur et le niveau d’assurance Auth, puis consigne le changement de rôle. Le journal d’administration est interne. Ce parcours concerne les membres déjà rattachés à l’organisation.
+
 ## Demande, décision et accès à l’espace
 
 Depuis le portail, un représentant renseigne l’organisation, son nom et son adresse e-mail. Le mode détaillé accepte un texte complémentaire et un PDF privé de 1 Mo au maximum. Le dépôt crée un brouillon et envoie un lien de confirmation valable 24 heures. Le brouillon est absent de la file centrale tant que l’adresse n’a pas été confirmée.

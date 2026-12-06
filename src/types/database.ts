@@ -361,6 +361,14 @@ export type Database = {
     }
     Views: Record<string, never>
     Functions: {
+      list_organization_team: {
+        Args: { p_tenant: string; p_offset: number }
+        Returns: { user_id: string; email: string | null; role: 'organization_admin' | 'election_manager' }[]
+      }
+      change_organization_member_role: {
+        Args: { p_tenant: string; p_member: string; p_expected: string; p_role: string }
+        Returns: boolean
+      }
       find_election_draft_voters: {
         Args: { p_election: string; p_tenant: string; p_query: string }
         Returns: { id: string; email: string; eligible: boolean; page: number }[]

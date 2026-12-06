@@ -27,6 +27,32 @@ function field(form: FormData, name: string) {
   return typeof value === 'string' ? value : ''
 }
 
+export async function changeOrganizationMemberRole(
+  locale: 'fr' | 'en',
+  slug: string,
+  memberId: string,
+  expected: 'organization_admin' | 'election_manager',
+): Promise<'conflict' | 'unavailable' | null> {
+  if (!isOrganizationSlug(slug) || !isElectionId(memberId)) return 'unavailable'
+  const session = await getBackofficeSession()
+  if (session.state !== 'authenticated' || session.userId === memberId) return 'unavailable'
+  const organizations = await getOrganizations(session).catch(() => null)
+  const organization = organizations?.find(
+    (entry) => entry.slug === slug && entry.role === 'organization_admin',
+  )
+  if (!organization) return 'unavailable'
+  const { data, error } = await session.client.rpc('change_organization_member_role', {
+    p_tenant: organization.tenant_id,
+    p_member: memberId,
+    p_expected: expected,
+    p_role: expected === 'organization_admin' ? 'election_manager' : 'organization_admin',
+  })
+  if (error) return 'unavailable'
+  if (!data) return 'conflict'
+  revalidatePath(`/${locale}/backoffice/${slug}/equipe`)
+  return null
+}
+
 export type TestMailResult = 'delivered' | 'invalid' | 'unavailable'
 
 export async function sendElectionTestMessage(

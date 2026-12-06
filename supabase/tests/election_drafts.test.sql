@@ -1,21 +1,31 @@
 begin;
 
-select plan(81);
+select plan(87);
 
 insert into auth.users (id, email) values
   ('b1000000-0000-4000-8000-000000000001', 'rls-a@example.com'),
-  ('b1000000-0000-4000-8000-000000000002', 'rls-b@example.com');
+  ('b1000000-0000-4000-8000-000000000002', 'rls-b@example.com'),
+  ('b1000000-0000-4000-8000-000000000003', 'rls-team@example.com');
 insert into public.organizations (tenant_id, slug, name, status) values
   ('a1000000-0000-4000-8000-000000000001', 'rls-a', 'Organisation fictive A', 'active'),
   ('a1000000-0000-4000-8000-000000000002', 'rls-b', 'Organisation fictive B', 'active');
 insert into public.organization_memberships values
   ('a1000000-0000-4000-8000-000000000001', 'b1000000-0000-4000-8000-000000000001', 'organization_admin'),
-  ('a1000000-0000-4000-8000-000000000002', 'b1000000-0000-4000-8000-000000000002', 'election_manager');
+  ('a1000000-0000-4000-8000-000000000002', 'b1000000-0000-4000-8000-000000000002', 'election_manager'),
+  ('a1000000-0000-4000-8000-000000000001', 'b1000000-0000-4000-8000-000000000003', 'election_manager');
 
 set local role authenticated;
 set local request.jwt.claim.sub = 'b1000000-0000-4000-8000-000000000001';
 select is((select count(*) from public.organizations), 1::bigint, 'A voit son organisation');
 select is((select count(*) from public.organization_memberships), 1::bigint, 'A voit son adhesion');
+select is((select count(*) from public.list_organization_team('a1000000-0000-4000-8000-000000000001', 0)),
+  2::bigint, 'A voit sa propre équipe');
+select is(public.change_organization_member_role('a1000000-0000-4000-8000-000000000001',
+  'b1000000-0000-4000-8000-000000000003', 'election_manager', 'organization_admin'),
+  true, 'A peut promouvoir son gestionnaire');
+select is(public.change_organization_member_role('a1000000-0000-4000-8000-000000000001',
+  'b1000000-0000-4000-8000-000000000001', 'organization_admin', 'election_manager'),
+  false, 'A ne peut pas changer son propre rôle');
 select lives_ok($$insert into public.organization_branding (tenant_id, display_name, accent_color)
   values ('a1000000-0000-4000-8000-000000000001', 'Identité fictive A', '#15392b')$$,
   'Le responsable de A peut configurer son identité');
@@ -182,6 +192,11 @@ select is((select count(*) from public.find_election_draft_voters(
   0::bigint, 'L’ancienne adresse disparaît des résultats');
 
 set local request.jwt.claim.sub = 'b1000000-0000-4000-8000-000000000002';
+select is((select count(*) from public.list_organization_team('a1000000-0000-4000-8000-000000000001', 0)),
+  0::bigint, 'B ne voit pas l’équipe de A');
+select is(public.change_organization_member_role('a1000000-0000-4000-8000-000000000002',
+  'b1000000-0000-4000-8000-000000000003', 'election_manager', 'organization_admin'),
+  false, 'Le gestionnaire B ne distribue pas les droits');
 select is((select count(*) from public.find_election_draft_voters(
   'c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000001', 'updated@')),
   0::bigint, 'B ne retrouve pas l’adresse de A par la recherche');
@@ -252,5 +267,8 @@ select throws_ok('select id from public.elections', '42501', null, 'Anonyme sans
 select throws_ok('select id from public.election_contests', '42501', null, 'Anonyme sans accès aux postes');
 
 reset role;
+select is((select count(*) from public.organization_role_activity
+  where tenant_id = 'a1000000-0000-4000-8000-000000000001'),
+  1::bigint, 'Le changement réellement appliqué est journalisé');
 select * from finish();
 rollback;

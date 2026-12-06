@@ -395,7 +395,24 @@
     "voters": "{count, plural, one {# entrée de la liste électorale modifiée} other {# entrées de la liste électorale modifiées}}",
     "messages": "{count, plural, one {# message modifié} other {# messages modifiés}}"
   },
+  "organizationTeam": {
+    "heading": "Équipe de l’organisation",
+    "intro": "Consultez les membres et ajustez leurs permissions dans cet espace.",
+    "organization_admin": "Administrateur de l’organisation",
+    "election_manager": "Gestionnaire de scrutin",
+    "you": "(vous)",
+    "noEmail": "Adresse indisponible",
+    "promote": "Nommer administrateur",
+    "demote": "Passer au rôle gestionnaire",
+    "promoteConfirm": "Donner à ce membre les droits d’administration de l’organisation ?",
+    "demoteConfirm": "Retirer les droits d’administration de ce membre ?",
+    "conflict": "Le rôle a changé. Rechargez la page avant de réessayer.",
+    "unavailable": "L’équipe est temporairement indisponible.",
+    "empty": "Aucun membre sur cette page.",
+    "pagination": "Pages des membres"
+  },
   "backoffice": {
+    "team": "Équipe",
     "activity": "Historique du brouillon",
     "archiveHeading": "Archives",
     "archiveIntro": "Retrouvez les brouillons mis de côté et restaurez-les au besoin.",

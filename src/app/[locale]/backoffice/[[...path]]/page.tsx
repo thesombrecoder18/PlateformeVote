@@ -34,9 +34,11 @@ import { OrganizationLogo } from '@/components/backoffice/organization-logo'
 import { DuplicateDraftForm } from '@/components/backoffice/duplicate-draft-form'
 import { DraftArchiveForm } from '@/components/backoffice/draft-archive-form'
 import { DraftActivity, OrganizationDraftActivity } from '@/components/backoffice/draft-activity'
+import { TeamRoleForm } from '@/components/backoffice/team-role-form'
 import { buttonClassName } from '@/components/ui/button'
 import {
   applyElectionTemplate,
+  changeOrganizationMemberRole,
   duplicateElectionDraft,
   updateDraftArchive,
   importVoters,
@@ -175,7 +177,10 @@ export default async function BackofficePage({ params, searchParams }: PageProps
   const query = await searchParams
   const destination = slug === 'connexion' ? workspaceSlug(query.espace) : workspaceSlug(slug)
 
-  if (path.length > 2 || (item && item !== 'nouveau' && item !== 'identite' && !isElectionId(item)))
+  if (
+    path.length > 2 ||
+    (item && !['nouveau', 'identite', 'equipe'].includes(item) && !isElectionId(item))
+  )
     notFound()
   if (session.state === 'unavailable' || session.state === 'failed') {
     return (
@@ -275,9 +280,85 @@ export default async function BackofficePage({ params, searchParams }: PageProps
   const list = `${base}/${tenant.slug}` as Route
   const create = `${list}/nouveau` as Route
   const identityPath = `${list}/identite` as Route
+  const teamPath = `${list}/equipe` as Route
   const search = query
+  if ((item === 'identite' || item === 'equipe') && tenant.role !== 'organization_admin') notFound()
+  if (item === 'equipe') {
+    const memberPage = /^\d{1,5}$/.test(search.page ?? '') ? Math.max(1, Number(search.page)) : 1
+    const [{ data, error }, copy] = await Promise.all([
+      session.client.rpc('list_organization_team', {
+        p_tenant: tenant.tenant_id,
+        p_offset: (memberPage - 1) * 25,
+      }),
+      getTranslations({ locale, namespace: 'organizationTeam' }),
+    ])
+    return (
+      <Workspace
+        locale={locale}
+        organization={tenant.name}
+        canSwitch={organizations.length > 1}
+        signedIn
+        t={t}
+      >
+        <Link className="bo-text" href={list}>
+          {t('backToElections')}
+        </Link>
+        <div className="bo-heading">
+          <div>
+            <h1>{copy('heading')}</h1>
+            <p>{copy('intro')}</p>
+          </div>
+        </div>
+        {error ? (
+          <p role="status">{copy('unavailable')}</p>
+        ) : data.length === 0 ? (
+          <p>{copy('empty')}</p>
+        ) : (
+          <ul className="bo-rows">
+            {data.slice(0, 25).map((member) => (
+              <li key={member.user_id}>
+                <div className="bo-voter-email">
+                  <strong>{member.email ?? copy('noEmail')}</strong>
+                  <span className="bo-dates-summary">
+                    {copy(member.role)} {member.user_id === session.userId && copy('you')}
+                  </span>
+                </div>
+                {member.user_id !== session.userId && (
+                  <TeamRoleForm
+                    key={member.role}
+                    action={changeOrganizationMemberRole.bind(
+                      null,
+                      locale,
+                      slug,
+                      member.user_id,
+                      member.role,
+                    )}
+                    label={copy(member.role === 'organization_admin' ? 'demote' : 'promote')}
+                    confirmation={copy(
+                      member.role === 'organization_admin' ? 'demoteConfirm' : 'promoteConfirm',
+                    )}
+                    conflict={copy('conflict')}
+                    unavailable={copy('unavailable')}
+                  />
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        {!error && (memberPage > 1 || data.length > 25) && (
+          <nav className="bo-pagination" aria-label={copy('pagination')}>
+            {memberPage > 1 && (
+              <Link href={`${teamPath}?page=${memberPage - 1}` as Route}>{t('previous')}</Link>
+            )}
+            {data.length > 25 && (
+              <Link href={`${teamPath}?page=${memberPage + 1}` as Route}>{t('next')}</Link>
+            )}
+          </nav>
+        )}
+      </Workspace>
+    )
+  }
   const identityCopy = await getTranslations({ locale, namespace: 'organizationIdentity' })
-  if (item === 'identite' && tenant.role !== 'organization_admin') notFound()
   const identity =
     item && item !== 'nouveau'
       ? await session.client
@@ -418,6 +499,7 @@ export default async function BackofficePage({ params, searchParams }: PageProps
           <Link href={archivesPath} aria-current={archived ? 'page' : undefined}>
             {t('archiveHeading')}
           </Link>
+          {tenant.role === 'organization_admin' && <Link href={teamPath}>{t('team')}</Link>}
         </nav>
         {(results.length > 0 || filtering || page > 1) && (
           <form className="bo-draft-search" action={list} aria-label={t('filterHeading')}>

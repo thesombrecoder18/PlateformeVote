@@ -395,7 +395,24 @@
     "voters": "{count, plural, one {# voter list entry changed} other {# voter list entries changed}}",
     "messages": "{count, plural, one {# message changed} other {# messages changed}}"
   },
+  "organizationTeam": {
+    "heading": "Organization team",
+    "intro": "Review members and adjust their permissions in this workspace.",
+    "organization_admin": "Organization administrator",
+    "election_manager": "Election manager",
+    "you": "(you)",
+    "noEmail": "Email unavailable",
+    "promote": "Make administrator",
+    "demote": "Change to election manager",
+    "promoteConfirm": "Give this member administration permissions for the organization?",
+    "demoteConfirm": "Remove this member’s administration permissions?",
+    "conflict": "The role has changed. Reload before trying again.",
+    "unavailable": "The team is temporarily unavailable.",
+    "empty": "No members on this page.",
+    "pagination": "Team pages"
+  },
   "backoffice": {
+    "team": "Team",
     "activity": "Draft activity",
     "archiveHeading": "Archive",
     "archiveIntro": "Find archived drafts and restore them when needed.",
