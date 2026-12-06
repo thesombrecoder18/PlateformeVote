@@ -1,0 +1,52 @@
+name: Recette du vérificateur Belenios
+
+on:
+  push:
+    branches: [feat/scrutins-preparation]
+    paths:
+      - '.github/workflows/recette-belenios.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    container: debian:trixie-slim
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Installer le vérificateur de référence
+        run: |
+          set -euo pipefail
+          apt-get update
+          apt-get install -y --no-install-recommends belenios-tool=3.0+dfsg-2 ca-certificates curl jq
+          dpkg-query -W belenios-tool
+      - name: Rejouer le scénario synthétique officiel
+        env:
+          BELENIOS_SOURCE: 5a1596cefcc0944467ddc4bc9cdb0f24013b0d05
+        run: |
+          set -euo pipefail
+          export BELENIOS
+          BELENIOS="$(mktemp -d)"
+          trap 'rm -rf -- "$BELENIOS"' EXIT
+          mkdir -p "$BELENIOS/_run/tool-debug/bin" "$BELENIOS/tests/tool/templates"
+          ln -s "$(command -v belenios-tool)" "$BELENIOS/_run/tool-debug/bin/belenios-tool"
+
+          source_url="https://raw.githubusercontent.com/glondu/belenios/$BELENIOS_SOURCE/tests/tool"
+          curl --fail --show-error --silent --location --proto '=https' +            "$source_url/demo.sh" -o "$BELENIOS/tests/tool/demo.sh"
+          curl --fail --show-error --silent --location --proto '=https' +            "$source_url/templates/questions.json" -o "$BELENIOS/tests/tool/templates/questions.json"
+
+          cd "$BELENIOS/tests/tool"
+          bash ./demo.sh > "$BELENIOS/recette.log" 2>&1 || {
+            echo '::error::Le scénario de référence Belenios a échoué.'
+            grep -Ei 'error:|fatal|not found|incorrect|discrepancy' "$BELENIOS/recette.log" | tail -20 || true
+            exit 1
+          }
+          grep -F 'Result is correct!' "$BELENIOS/recette.log"
+          mapfile -t archives < <(find "$BELENIOS/tests/tool/data" -type f -name '*.bel')
+          test "${#archives[@]}" -eq 1
+          belenios-tool election verify --dir "$(dirname "${archives[0]}")"
