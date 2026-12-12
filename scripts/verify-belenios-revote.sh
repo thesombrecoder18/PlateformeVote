@@ -26,17 +26,21 @@ cat > template.json <<'EOF'
 }
 EOF
 
-uuid="$(belenios-tool setup generate-token)"
-belenios-tool setup generate-credentials --uuid "$uuid" --group Ed25519 --file voters.txt >/dev/null
-mv -- ./*.pubcreds public_creds.json
-mv -- ./*.privcreds private_creds.json
-belenios-tool setup generate-trustee-key --group Ed25519 >/dev/null
-belenios-tool setup generate-trustee-key --group Ed25519 >/dev/null
-cat ./*.pubkey > public_keys.jsons
-belenios-tool setup make-trustees >/dev/null
-belenios-tool setup make-election --uuid "$uuid" --group Ed25519 --template template.json >/dev/null
-belenios-tool archive init >/dev/null
-rm -- election.json trustees.json public_creds.json
+setup_election() {
+  uuid="$(belenios-tool setup generate-token)"
+  belenios-tool setup generate-credentials --uuid "$uuid" --group Ed25519 --file voters.txt >/dev/null
+  mv -- ./*.pubcreds public_creds.json
+  mv -- ./*.privcreds private_creds.json
+  belenios-tool setup generate-trustee-key --group Ed25519 >/dev/null
+  belenios-tool setup generate-trustee-key --group Ed25519 >/dev/null
+  cat ./*.pubkey > public_keys.jsons
+  belenios-tool setup make-trustees >/dev/null
+  belenios-tool setup make-election --uuid "$uuid" --group Ed25519 --template template.json >/dev/null
+  belenios-tool archive init >/dev/null
+  rm -- election.json trustees.json public_creds.json
+}
+
+setup_election
 
 generate_ballot() {
   local voter="$1"
@@ -66,11 +70,12 @@ require_invalid_choices() {
 verify_result() (
   local directory="$1"
   local expected="$2"
+  local key_directory="$PWD"
   cd "$directory"
   belenios-tool archive add-event --type=EndBallots </dev/null
   belenios-tool election compute-encrypted-tally | belenios-tool archive add-event --type=EncryptedTally
   local index=1
-  for key in "$work"/*.privkey; do
+  for key in "$key_directory"/*.privkey; do
     belenios-tool election decrypt --privkey "$key" --trustee-id "$index" |
       belenios-tool archive add-event --type=PartialDecryption
     index=$((index + 1))
@@ -109,3 +114,28 @@ if [ -n "${BELENIOS_SYNTHETIC_RESULT:-}" ]; then
       questions: ($tally[0].result | map(map(tonumber)))
     }' > "$BELENIOS_SYNTHETIC_RESULT"
 fi
+
+# The same per-question totals can describe different numbers of wholly blank ballots.
+(
+  mkdir blank-ambiguity
+  cp voters.txt blank-ambiguity/
+  jq '.questions |= map(. + {blank: true, min: 1})' template.json > blank-ambiguity/template.json
+  cd blank-ambiguity
+  setup_election
+  mkdir whole-blank mixed-blank
+  cp "$uuid.bel" mixed-blank/
+
+  submit alice '[[1,0,0],[1,0,0]]'
+  submit bob '[[0,1,0],[0,1,0]]'
+  submit camille '[[0,0,1],[0,0,1]]'
+  mv "$uuid.bel" whole-blank/
+  verify_result whole-blank '[[1,1,1],[1,1,1]]'
+
+  mv "mixed-blank/$uuid.bel" .
+  submit alice '[[1,0,0],[0,1,0]]'
+  submit bob '[[0,1,0],[1,0,0]]'
+  submit camille '[[0,0,1],[0,0,1]]'
+  mv "$uuid.bel" mixed-blank/
+  verify_result mixed-blank '[[1,1,1],[1,1,1]]'
+  echo 'Deux archives valides ont les mêmes agrégats avec un ou zéro bulletin entièrement blanc.'
+)
