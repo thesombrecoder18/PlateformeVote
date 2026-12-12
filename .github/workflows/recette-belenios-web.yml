@@ -113,8 +113,7 @@ jobs:
                   exit 1
                 fi
                 retained_hex="$(jq -er ".[0].hash" "$summary")"
-                retained_tracker="$(python3 -c "import base64,sys; print(base64.b64encode(bytes.fromhex(sys.argv[1])).decode().rstrip(chr(61)))" "$retained_hex")"
-                if [ "$retained_tracker" != "$(cat "$scenario_dir/accepted")" ]; then
+                if [ "$retained_hex" != "$(cat "$scenario_dir/accepted")" ]; then
                   echo "Error: retained ballot does not match last acceptance ($scenario)"
                   exit 1
                 fi

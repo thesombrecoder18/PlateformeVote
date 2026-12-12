@@ -21,7 +21,7 @@ replace(
           try {
             const [kind, detail] = JSON.parse(data.belenios.confirmation);
             if (kind === "Ok") {
-              window.recetteCastOutcome = typeof detail?.hash === "string"
+              window.recetteCastOutcome = typeof detail?.hash === "string" && /^[0-9a-f]{64}$/.test(detail.hash)
                 ? "accepted:" + detail.hash : "missing-acceptance-hash";
             }
             else if (kind === "Error") {
