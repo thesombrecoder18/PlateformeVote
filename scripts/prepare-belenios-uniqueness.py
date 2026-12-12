@@ -20,7 +20,10 @@ replace(
               typeof data?.belenios?.confirmation !== "string") return;
           try {
             const [kind, detail] = JSON.parse(data.belenios.confirmation);
-            if (kind === "Ok") window.recetteCastOutcome = "accepted";
+            if (kind === "Ok") {
+              window.recetteCastOutcome = typeof detail?.hash === "string"
+                ? "accepted:" + detail.hash : "missing-acceptance-hash";
+            }
             else if (kind === "Error") {
               const code = Array.isArray(detail) ? detail[0] : detail;
               const allowed = [
@@ -153,8 +156,25 @@ replace(
           | "default" -> [ "accepted"; "accepted" ]
           | _ -> failwith "Unknown uniqueness scenario"
         in
-        Printf.printf "Ballot outcomes (%s): %s\\n%!" scenario (String.concat ", " outcomes);
-        if List.sort compare outcomes <> expected then failwith "Unexpected ballot outcomes";
+        let acceptance_hash outcome =
+          let prefix = "accepted:" in
+          let length = String.length prefix in
+          if String.starts_with ~prefix outcome && String.length outcome > length then
+            Some (String.sub outcome length (String.length outcome - length))
+          else None
+        in
+        let statuses = List.map (fun outcome ->
+          match acceptance_hash outcome with Some _ -> "accepted" | None -> outcome
+        ) outcomes in
+        Printf.printf "Ballot outcomes (%s): %s\\n%!" scenario (String.concat ", " statuses);
+        if List.sort compare statuses <> expected then failwith "Unexpected ballot outcomes";
+        let hash =
+          match List.find_map acceptance_hash (List.rev outcomes) with
+          | Some hash -> hash
+          | None -> failwith "Missing last acceptance hash"
+        in
+        Out_channel.with_open_text (Sys.getenv "BELENIOS_ACCEPTANCE_FILE")
+          (fun file -> output_string file (hash ^ "\\n"));
         check ()
     | Some _, _, _ -> failwith "Uniqueness requires one synthetic password voter"
     | None, _, _ ->

@@ -91,7 +91,8 @@ jobs:
               for scenario in concurrent "$MODE"; do
                 truncate -s 0 /tmp/sendmail_fake
                 scenario_dir="$(mktemp -d)"
-                BELENIOS_UNIQUENESS="$scenario" timeout 240 dune exec -- tests/webdriver/main.exe \
+                BELENIOS_UNIQUENESS="$scenario" BELENIOS_ACCEPTANCE_FILE="$scenario_dir/accepted" \
+                  timeout 240 dune exec -- tests/webdriver/main.exe \
                   tmpdir "$scenario_dir" scenario demo one 1 none none password
                 election_dirs=("$scenario_dir"/belenios-monitoring/*/)
                 if [ "${#election_dirs[@]}" -ne 1 ] || [ ! -d "${election_dirs[0]}" ]; then
@@ -104,12 +105,20 @@ jobs:
                   exit 1
                 fi
                 belenios-tool election verify --dir="$archive_dir"
-                ballot_count="$(belenios-tool election compute-ballot-summary --dir="$archive_dir" | jq -er "length")"
+                summary="$archive_dir/ballot-summary.json"
+                belenios-tool election compute-ballot-summary --dir="$archive_dir" >"$summary"
+                ballot_count="$(jq -er "length" "$summary")"
                 if [ "$ballot_count" -ne 1 ]; then
                   echo "Error: expected one retained ballot, found $ballot_count ($scenario)"
                   exit 1
                 fi
-                echo "One ballot retained in the verified archive ($scenario)"
+                retained_hex="$(jq -er ".[0].hash" "$summary")"
+                retained_tracker="$(python3 -c "import base64,sys; print(base64.b64encode(bytes.fromhex(sys.argv[1])).decode().rstrip(chr(61)))" "$retained_hex")"
+                if [ "$retained_tracker" != "$(cat "$scenario_dir/accepted")" ]; then
+                  echo "Error: retained ballot does not match last acceptance ($scenario)"
+                  exit 1
+                fi
+                echo "One ballot retained in the verified archive matches last acceptance ($scenario)"
               done
               truncate -s 0 /tmp/sendmail_fake
               dune exec -- tests/webdriver/main.exe tmpdir /tmp \
