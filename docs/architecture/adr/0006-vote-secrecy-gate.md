@@ -62,4 +62,8 @@ Sources pour ces points : [spécification Belenios](https://www.belenios.org/spe
 
 Helios reste une solution de comparaison pour la vérifiabilité ouverte. Son périmètre opérationnel, ses garanties de confidentialité et sa compatibilité avec les règles locales doivent être mesurés avec les mêmes cas avant de le considérer comme substitut. [Documentation et publications Helios](https://vote.heliosvoting.org/docs)
 
-Le bilan actuel justifie un essai de recette. L’adoption reste ouverte. La base PlateformeVote accepte seulement les états de préparation `draft` et `archived`. Un rapport de préparation complet ne peut pas écrire un état d’ouverture. Aucun bulletin réel ne doit être confié au protocole avant validation spécialisée et décision de production.
+## Résultats de la recette isolée — 12 décembre 2026
+
+Belenios 3.0 satisfait les cas synthétiques exécutés de choix borné, de vote blanc exclusif et d’unicité avec `<deny-revote/>`. L’archive vérifiée contient l’empreinte du dernier bulletin accepté. La liste reste identique après une tentative de modification par l’administrateur après ouverture. Les règles de quorum et d’égalité ont été vérifiées dans la simulation PlateformeVote sur les mêmes agrégats. [Rapport de recette S22](../../roadmap/sprints/SPRINT-22.md)
+
+Belenios reste candidat. L’adoption dépend encore du raccordement des agrégats aux règles métier, de la validation sur l’infrastructure retenue et de la revue spécialisée indépendante. La base PlateformeVote accepte seulement les états de préparation `draft` et `archived`. Un rapport de préparation complet ne peut pas écrire un état d’ouverture. Aucun bulletin réel ne doit être confié au protocole avant validation spécialisée et décision de production.

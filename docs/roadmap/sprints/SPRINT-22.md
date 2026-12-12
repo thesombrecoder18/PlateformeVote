@@ -15,7 +15,7 @@ GATE: analyse menace, protocoles eprouves, ADR, validation externe
 - [x] Scénario navigateur officiel terminé dans les deux configurations avec cinq électeurs fictifs, authentification par e-mail simulée, dépouillement et vérification de l’archive. [Exécution GitHub](https://github.com/thesombrecoder18/PlateformeVote/actions/runs/47601555789)
 - [x] Sur une instance de démonstration isolée, vérification des quatre scénarios de resoumission et du nombre de bulletins retenus dans chaque archive. [Exécution GitHub](https://github.com/thesombrecoder18/PlateformeVote/actions/runs/48963361351)
 - [x] Après ouverture, ajout d’un électeur fictif refusé par l’API avec le statut HTTP 405 et liste relue identique. Le contrôle utilise un administrateur authentifié et passe dans les deux configurations. [Exécution GitHub](https://github.com/thesombrecoder18/PlateformeVote/actions/runs/48966605708)
-- [ ] Rapport d’un essai sur une version figée du logiciel de référence et un jeu synthétique.
+- [x] Rapport de recette sur Belenios 3.0 au commit figé, consigné ci-dessous avec les preuves de chaque scénario.
 - [ ] Arbitrage si le logiciel ne peut pas appliquer la règle du vote unique.
 - [ ] Revue spécialisée indépendante et décision d’adoption documentée.
 ## Criteres d acceptation
@@ -31,6 +31,8 @@ Créer quatre électeurs fictifs et deux questions à choix unique. La première
 Le contrôle après ouverture lit la liste avec une session administrateur, soumet l’ajout d’un électeur fictif et relit la liste pour vérifier son intégrité. Le moniteur officiel compare aussi l’empreinte de la liste entre les étapes de vote et de dépouillement. Ce contrôle porte sur le serveur de référence isolé. [Recette du gel et des archives](https://github.com/thesombrecoder18/PlateformeVote/actions/runs/48966605708)
 
 Le script `scripts/verify-belenios-revote.sh` a confirmé un résultat initial de deux voix Oui, puis une égalité Oui/Non après remplacement du bulletin. Le blanc et les voix de la présidence restent comptés séparément. Chaque résultat a été vérifié par Belenios. L’essai utilise l’outil en ligne de commande et ne démontre pas le comportement concurrent du service web.
+
+Avec un même justificatif fictif, l’outil officiel a validé le bulletin témoin puis rejeté trois bulletins qui dépassent le maximum de choix, omettent le choix obligatoire à la présidence ou combinent le blanc et un candidat. Les deux archives de dépouillement sont toujours valides et contiennent chacune trois bulletins retenus. [Recette des contraintes](https://github.com/thesombrecoder18/PlateformeVote/actions/runs/48968022889)
 
 Le test `tests/unit/ballot-simulation.test.ts` rejoue la répartition finale du même scénario dans la simulation de PlateformeVote. Sur quatre électeurs fictifs, le seuil de 75 % exige trois participations. Les deux bulletins exprimés et le blanc atteignent le seuil si le règlement compte le blanc. Avec deux participations comptabilisées, le seuil est manqué. Les deux questions présentent une égalité au seuil de classement. La simulation valide ces règles de préparation. Le raccordement automatique des résultats Belenios à ces règles reste à établir.
 
