@@ -98,11 +98,9 @@ jobs:
                   echo "Error: expected one election directory ($scenario)"
                   exit 1
                 fi
-                election_id="$(basename "${election_dirs[0]}")"
                 archive_dir="$(mktemp -d)"
-                if ! wget --quiet --timeout=15 --tries=1 --output-document="$archive_dir/election.bel" \
-                  "http://127.0.0.1:8001/api/elections/$election_id/archive"; then
-                  echo "Error: unable to download final archive ($scenario)"
+                if ! (cd "${election_dirs[0]}" && belenios-tool archive make) >"$archive_dir/election.bel"; then
+                  echo "Error: unable to repack the verified archive ($scenario)"
                   exit 1
                 fi
                 belenios-tool election verify --dir="$archive_dir"
