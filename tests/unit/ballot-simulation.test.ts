@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
 import type { PreviewContest } from '@/lib/backoffice/ballot-review'
 import {
@@ -103,7 +104,20 @@ it('applies the 75 percent quorum and detects both ties in the synthetic protoco
     eligible,
     fixtureRules,
   )!
-  const tally = recordSimulatedBallot(second, contests, null, eligible, fixtureRules)!
+  const simulatedTally = recordSimulatedBallot(second, contests, null, eligible, fixtureRules)!
+  const receiptPath = process.env.BELENIOS_SYNTHETIC_RESULT
+  let tally = simulatedTally
+  if (receiptPath) {
+    const receipt = JSON.parse(readFileSync(receiptPath, 'utf8')) as {
+      eligible: number
+      submitted: number
+      questions: [[number, number], [number, number, number]]
+    }
+    expect(receipt.eligible).toBe(eligible)
+    const [[yes, no], [blank, a, b]] = receipt.questions
+    tally = { submitted: receipt.submitted, blank, totals: { yes, no, a, b } }
+    expect(tally).toEqual(simulatedTally)
+  }
 
   expect(tally).toEqual({ submitted: 3, blank: 1, totals: { no: 1, b: 1, yes: 1, a: 1 } })
   expect(simulationQuorum(tally, eligible, fixtureRules)).toEqual({

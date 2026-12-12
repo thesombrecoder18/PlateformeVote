@@ -100,3 +100,12 @@ echo 'Référence vérifiée avec trois bulletins pour quatre électeurs fictifs
 submit alice '[[0,1],[0,0,1]]'
 verify_result . '[[1,1],[1,1,1]]'
 echo 'Le nouveau bulletin remplace le premier dans le résultat vérifié.'
+
+if [ -n "${BELENIOS_SYNTHETIC_RESULT:-}" ]; then
+  belenios-tool election compute-ballot-summary |
+    jq --argjson eligible "$(wc -l < voters.txt)" --slurpfile tally result.json '{
+      eligible: $eligible,
+      submitted: length,
+      questions: ($tally[0].result | map(map(tonumber)))
+    }' > "$BELENIOS_SYNTHETIC_RESULT"
+fi

@@ -6,6 +6,9 @@ on:
     paths:
       - '.github/workflows/recette-belenios.yml'
       - 'scripts/verify-belenios-revote.sh'
+      - 'src/lib/backoffice/ballot-simulation.ts'
+      - 'src/lib/backoffice/election-rules.ts'
+      - 'tests/unit/ballot-simulation.test.ts'
   workflow_dispatch:
 
 permissions:
@@ -27,6 +30,12 @@ jobs:
           apt-get install -y --no-install-recommends belenios-tool=3.0+dfsg-2 ca-certificates curl git jq
           dpkg-query -W belenios-tool
       - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.16.1
       - name: Rejouer le scénario synthétique officiel
         env:
           BELENIOS_SOURCE: 5a1596cefcc0944467ddc4bc9cdb0f24013b0d05
@@ -56,5 +65,11 @@ jobs:
           mapfile -t archives < <(find "$BELENIOS/tests/tool/data" -type f -name '*.bel')
           test "${#archives[@]}" -eq 1
           belenios-tool election verify --dir "$(dirname "${archives[0]}")"
-      - name: Vérifier un remplacement de bulletin avec les règles de recette
-        run: bash scripts/verify-belenios-revote.sh
+      - name: Vérifier un remplacement de bulletin et appliquer le quorum PlateformeVote
+        run: |
+          set -euo pipefail
+          export BELENIOS_SYNTHETIC_RESULT="$RUNNER_TEMP/belenios-synthetic-result.json"
+          bash scripts/verify-belenios-revote.sh
+          test -s "$BELENIOS_SYNTHETIC_RESULT"
+          pnpm install --frozen-lockfile
+          pnpm exec vitest run tests/unit/ballot-simulation.test.ts
