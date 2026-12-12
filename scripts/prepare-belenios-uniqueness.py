@@ -12,6 +12,57 @@ def replace(path, before, after):
 
 driver = Path("tests/webdriver")
 replace(
+    driver / "admin.ml",
+    "  let setup_election () =",
+    '''  let check_frozen_voters id =
+    let@ session = with_admin ~id () in
+    let* _ = session#execute ~args:[ `String id ] ~script:
+      {|const path = "/api/elections/" + encodeURIComponent(arguments[0]) + "/voters";
+        window.recetteVoterFreeze = "pending";
+        (async () => {
+          const session = await fetch("/api-token");
+          if (session.status !== 200) return "session-" + session.status;
+          const headers = { Authorization: "Bearer " + await session.text() };
+          const before = await fetch(path, { headers, cache: "no-store" });
+          if (before.status !== 200) return "initial-read-" + before.status;
+          const original = await before.text();
+          const proposed = [...JSON.parse(original), "freeze-check@example.org"];
+          const edit = await fetch(path, {
+            method: "PUT",
+            headers: { ...headers, "Content-Type": "application/json" },
+            body: JSON.stringify(proposed)
+          });
+          if (edit.status !== 405) return "update-" + edit.status;
+          const after = await fetch(path, { headers, cache: "no-store" });
+          if (after.status !== 200) return "final-read-" + after.status;
+          return await after.text() === original ? "frozen" : "list-changed";
+        })().then(result => { window.recetteVoterFreeze = result; },
+                   () => { window.recetteVoterFreeze = "request-failed"; });|}
+    in
+    let rec wait remaining =
+      let* result = session#execute ~args:[] ~script:{|return window.recetteVoterFreeze;|} in
+      match result with
+      | Some (`String "frozen") ->
+          Printf.printf "Opened election voter list is frozen\\n%!";
+          Lwt.return_unit
+      | Some (`String state) when state <> "pending" ->
+          Lwt.fail_with ("Voter list freeze check: " ^ state)
+      | _ when remaining > 0 ->
+          let* () = Lwt_unix.sleep 0.25 in
+          wait (remaining - 1)
+      | _ -> Lwt.fail_with "Voter list freeze check timed out"
+    in
+    wait 40
+
+  let setup_election () =''',
+)
+replace(
+    driver / "admin.mli",
+    "  val setup_election : unit -> election_params Lwt.t",
+    """  val setup_election : unit -> election_params Lwt.t
+  val check_frozen_voters : string -> unit Lwt.t""",
+)
+replace(
     driver / "vote.ml",
     "    let* () = session#click_on_last_button in",
     '''    let* _ = session#execute ~args:[] ~script:
@@ -128,6 +179,7 @@ replace(
   let* () =
     match uniqueness, auth, voters with
     | Some scenario, Password, [ voter ] ->
+        let* () = Admin.check_frozen_voters e.id in
         let required = function Some value -> value | None -> failwith "Missing test mail" in
         let credential = required (Emails.extract_credential emails voter) in
         let password = required (Emails.extract_password emails voter) in
