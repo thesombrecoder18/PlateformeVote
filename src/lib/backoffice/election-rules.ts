@@ -29,3 +29,42 @@ export function readElectionRules(form: FormData) {
 export function minimumForQuorum(eligible: number, percent: number) {
   return Math.ceil((eligible * percent) / 100)
 }
+
+export function quorumFromVerifiedTally(
+  tally: { eligible: number; submitted: number; wholeBlank: number | null },
+  rules: {
+    quorum_percent: number | null
+    allow_blank_ballot: boolean
+    blank_counts_toward_quorum: boolean
+  },
+) {
+  const { eligible, submitted, wholeBlank } = tally
+  const { quorum_percent: percent, allow_blank_ballot, blank_counts_toward_quorum } = rules
+  if (percent === null) return { status: 'not_required' } as const
+  if (
+    !Number.isSafeInteger(eligible) ||
+    eligible < 1 ||
+    !Number.isSafeInteger(submitted) ||
+    submitted < 0 ||
+    submitted > eligible ||
+    !Number.isInteger(percent) ||
+    percent < 1 ||
+    percent > 100 ||
+    (wholeBlank !== null &&
+      (!Number.isSafeInteger(wholeBlank) ||
+        wholeBlank < 0 ||
+        wholeBlank > submitted ||
+        (!allow_blank_ballot && wholeBlank !== 0)))
+  ) {
+    return { status: 'invalid_tally' } as const
+  }
+
+  const minimum = minimumForQuorum(eligible, percent)
+  const excludesBlank = allow_blank_ballot && !blank_counts_toward_quorum
+  if (excludesBlank && wholeBlank === null) {
+    return { status: 'indeterminate', minimum } as const
+  }
+
+  const participants = submitted - (excludesBlank ? (wholeBlank ?? 0) : 0)
+  return { status: participants >= minimum ? 'met' : 'not_met', minimum, participants } as const
+}
