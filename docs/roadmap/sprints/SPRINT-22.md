@@ -9,6 +9,7 @@ GATE: analyse menace, protocoles eprouves, ADR, validation externe
 - [x] Évaluation documentaire initiale et critères d’essai dans l’ADR-0006.
 - [x] Démonstration de référence Belenios 3.0 reproduite sous Debian. [Exécution GitHub](https://github.com/thesombrecoder18/PlateformeVote/actions/runs/47597810758)
 - [x] Variante PlateformeVote à quatre électeurs fictifs, avec deux agrégats vérifiés avant et après resoumission. [Exécution GitHub](https://github.com/thesombrecoder18/PlateformeVote/actions/runs/47598059033)
+- [x] Trois bulletins retenus avant et après resoumission. La simulation PlateformeVote confirme le quorum de 75 % avec et sans le blanc, ainsi que les deux égalités du résultat final. [Vérificateur Belenios](https://github.com/thesombrecoder18/PlateformeVote/actions/runs/48967137469)
 - [x] Réglage de refus de resoumission identifié dans le code du serveur Belenios 3.0.
 - [x] Serveur Belenios 3.0 compilé et page d’accueil servie sur loopback avec et sans le réglage. [Exécution GitHub](https://github.com/thesombrecoder18/PlateformeVote/actions/runs/47601170100)
 - [x] Scénario navigateur officiel terminé dans les deux configurations avec cinq électeurs fictifs, authentification par e-mail simulée, dépouillement et vérification de l’archive. [Exécution GitHub](https://github.com/thesombrecoder18/PlateformeVote/actions/runs/47601555789)
@@ -29,6 +30,8 @@ Créer quatre électeurs fictifs et deux questions à choix unique. La première
 Rejouer la soumission simultanée avec le même justificatif et relever séparément le nombre de soumissions acceptées et le nombre de bulletins retenus. Tester la possibilité de modification de la liste après ouverture et rejouer la vérification des preuves sur une copie indépendante.
 
 Le script `scripts/verify-belenios-revote.sh` a confirmé un résultat initial de deux voix Oui, puis une égalité Oui/Non après remplacement du bulletin. Le blanc et les voix de la présidence restent comptés séparément. Chaque résultat a été vérifié par Belenios. L’essai utilise l’outil en ligne de commande et ne démontre pas le comportement concurrent du service web.
+
+Le test `tests/unit/ballot-simulation.test.ts` rejoue la répartition finale du même scénario dans la simulation de PlateformeVote. Sur quatre électeurs fictifs, le seuil de 75 % exige trois participations. Les deux bulletins exprimés et le blanc atteignent le seuil si le règlement compte le blanc. Avec deux participations comptabilisées, le seuil est manqué. Les deux questions présentent une égalité au seuil de classement. La simulation valide ces règles de préparation. Le raccordement automatique des résultats Belenios à ces règles reste à établir.
 
 ### Vérification du refus de resoumission côté serveur
 
