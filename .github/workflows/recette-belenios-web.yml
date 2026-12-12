@@ -93,12 +93,24 @@ jobs:
                 scenario_dir="$(mktemp -d)"
                 BELENIOS_UNIQUENESS="$scenario" timeout 240 dune exec -- tests/webdriver/main.exe \
                   tmpdir "$scenario_dir" scenario demo one 1 none none password
-                archives=("$scenario_dir"/belenios-monitoring/*/election.bel)
-                test "${#archives[@]}" -eq 1 && test -s "${archives[0]}"
-                archive_dir="$(dirname "${archives[0]}")"
+                election_dirs=("$scenario_dir"/belenios-monitoring/*/)
+                if [ "${#election_dirs[@]}" -ne 1 ] || [ ! -d "${election_dirs[0]}" ]; then
+                  echo "Error: expected one election directory ($scenario)"
+                  exit 1
+                fi
+                election_id="$(basename "${election_dirs[0]}")"
+                archive_dir="$(mktemp -d)"
+                if ! wget --quiet --timeout=15 --tries=1 --output-document="$archive_dir/election.bel" \
+                  "http://127.0.0.1:8001/api/elections/$election_id/archive"; then
+                  echo "Error: unable to download final archive ($scenario)"
+                  exit 1
+                fi
                 belenios-tool election verify --dir="$archive_dir"
-                belenios-tool election compute-ballot-summary --dir="$archive_dir" \
-                  | jq -e "length == 1" >/dev/null
+                ballot_count="$(belenios-tool election compute-ballot-summary --dir="$archive_dir" | jq -er "length")"
+                if [ "$ballot_count" -ne 1 ]; then
+                  echo "Error: expected one retained ballot, found $ballot_count ($scenario)"
+                  exit 1
+                fi
                 echo "One ballot retained in the verified archive ($scenario)"
               done
               truncate -s 0 /tmp/sendmail_fake
