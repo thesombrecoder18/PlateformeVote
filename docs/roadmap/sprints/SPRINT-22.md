@@ -47,7 +47,7 @@ Le workflow vérifie les résultats suivants pour deux bulletins utilisant le m�
 | Par défaut | Une acceptation et un rejet `ExpiredBallot` | Deux acceptations | 1 |
 | Avec `<deny-revote/>` | Une acceptation et un rejet `ExpiredBallot` | Une acceptation et un rejet `RevoteNotAllowed` | 1 |
 
-L’essai vérifie le nombre de bulletins retenus. Le rapprochement de leur empreinte avec l’accusé d’acceptation et la répétition sur la topologie de déploiement restent à faire.
+Dans chacun des quatre cas, la recette a aussi vérifié que l’empreinte hexadécimale du seul bulletin retenu correspond au dernier accusé d’acceptation. Cela confirme notamment que, dans le mode par défaut, le second bulletin accepté lors de la soumission successive remplace le premier. La répétition sur la topologie de déploiement reste à faire. [Recette avec rapprochement des empreintes](https://github.com/thesombrecoder18/PlateformeVote/actions/runs/48965275520)
 
 L’outil de charge officiel sait préparer un scrutin fictif et produire des bulletins avec les bibliothèques Belenios. Son répartiteur attribue chaque justificatif à une seule requête au sein d’une exécution, même lorsque la concurrence vaut deux. Il journalise aussi les statuts inattendus sans faire échouer la commande de vote. Pour la recette d’unicité, le test doit donc déclencher deux soumissions distinctes avec le même justificatif et valider explicitement les réponses du serveur ainsi que le bulletin retenu dans l’archive. [Préparation du scrutin](https://github.com/glondu/belenios/blob/5a1596cefcc0944467ddc4bc9cdb0f24013b0d05/tests/scaling/setup.ml) · [Répartition des soumissions](https://github.com/glondu/belenios/blob/5a1596cefcc0944467ddc4bc9cdb0f24013b0d05/tests/scaling/vote.ml)
 
