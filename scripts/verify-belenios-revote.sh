@@ -63,6 +63,7 @@ verify_result() (
   belenios-tool election compute-result > result.json
   belenios-tool archive add-event --type=Result < result.json
   belenios-tool election verify >/dev/null
+  belenios-tool election compute-ballot-summary | jq -e 'type == "array" and length == 3' >/dev/null
   jq -e --argjson expected "$expected" '.result | map(map(tonumber)) == $expected' result.json >/dev/null
 )
 

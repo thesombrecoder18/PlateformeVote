@@ -74,3 +74,46 @@ it('flags a tie at the cutoff and caps the number of participants', () => {
   expect(recordSimulatedBallot(second, [contest], { question: ['no'] }, 2, rules)).toBeNull()
   expect(contestSimulation(contest, {}).tied).toBe(false)
 })
+
+it('applies the 75 percent quorum and detects both ties in the synthetic protocol fixture', () => {
+  const office: PreviewContest = {
+    ...contest,
+    id: 'office',
+    kind: 'office',
+    seats: 1,
+    election_choices: [
+      { id: 'a', title: 'A', description: '' },
+      { id: 'b', title: 'B', description: '' },
+    ],
+  }
+  const contests = [contest, office]
+  const eligible = 4
+  const fixtureRules = { ...rules, quorum_percent: 75 }
+  const first = recordSimulatedBallot(
+    emptySimulation,
+    contests,
+    { question: ['no'], office: ['b'] },
+    eligible,
+    fixtureRules,
+  )!
+  const second = recordSimulatedBallot(
+    first,
+    contests,
+    { question: ['yes'], office: ['a'] },
+    eligible,
+    fixtureRules,
+  )!
+  const tally = recordSimulatedBallot(second, contests, null, eligible, fixtureRules)!
+
+  expect(tally).toEqual({ submitted: 3, blank: 1, totals: { no: 1, b: 1, yes: 1, a: 1 } })
+  expect(simulationQuorum(tally, eligible, fixtureRules)).toEqual({
+    minimum: 3,
+    participants: 2,
+    met: false,
+  })
+  expect(
+    simulationQuorum(tally, eligible, { ...fixtureRules, blank_counts_toward_quorum: true }),
+  ).toEqual({ minimum: 3, participants: 3, met: true })
+  expect(contestSimulation(contest, tally.totals).tied).toBe(true)
+  expect(contestSimulation(office, tally.totals).tied).toBe(true)
+})
