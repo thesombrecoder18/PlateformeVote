@@ -38,14 +38,29 @@ belenios-tool setup make-election --uuid "$uuid" --group Ed25519 --template temp
 belenios-tool archive init >/dev/null
 rm -- election.json trustees.json public_creds.json
 
-submit() {
+generate_ballot() {
   local voter="$1"
   local choices="$2"
   jq -er --arg voter "$voter" '.[$voter]' private_creds.json > credential
   printf '%s\n' "$choices" > choices.json
   belenios-tool election generate-ballot --privcred credential --choice choices.json > ballot.json
+}
+
+submit() {
+  generate_ballot "$@"
   belenios-tool election verify-ballot --ballot ballot.json >/dev/null
   belenios-tool archive add-event --type=Ballot < ballot.json
+}
+
+require_invalid_choices() {
+  local choices="$1"
+  local constraint="$2"
+  if generate_ballot dominique "$choices" 2> rejected.log &&
+    belenios-tool election verify-ballot --ballot ballot.json > rejected.log 2>&1; then
+    printf '::error::A ballot violating %s was accepted.\n' "$constraint"
+    return 1
+  fi
+  printf 'Invalid ballot rejected (%s).\n' "$constraint"
 }
 
 verify_result() (
@@ -66,6 +81,13 @@ verify_result() (
   belenios-tool election compute-ballot-summary | jq -e 'type == "array" and length == 3' >/dev/null
   jq -e --argjson expected "$expected" '.result | map(map(tonumber)) == $expected' result.json >/dev/null
 )
+
+# Validate the control ballot with the same credential without adding it to the archive.
+generate_ballot dominique '[[1,0],[0,1,0]]'
+belenios-tool election verify-ballot --ballot ballot.json >/dev/null
+require_invalid_choices '[[1,1],[0,1,0]]' 'consultation maximum'
+require_invalid_choices '[[1,0],[0,0,0]]' 'presidency minimum'
+require_invalid_choices '[[1,0],[1,1,0]]' 'blank combined with a candidate'
 
 submit alice '[[1,0],[0,1,0]]'
 submit bob '[[1,0],[0,1,0]]'
