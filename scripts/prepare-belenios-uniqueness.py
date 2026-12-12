@@ -13,6 +13,34 @@ def replace(path, before, after):
 driver = Path("tests/webdriver")
 replace(
     driver / "vote.ml",
+    "    let* () = session#click_on_last_button in",
+    '''    let* _ = session#execute ~args:[] ~script:
+      {|window.addEventListener("message", ({ origin, data }) => {
+          if (origin !== location.origin ||
+              typeof data?.belenios?.confirmation !== "string") return;
+          try {
+            const [kind, detail] = JSON.parse(data.belenios.confirmation);
+            if (kind === "Ok") window.recetteCastOutcome = "accepted";
+            else if (kind === "Error") {
+              const code = Array.isArray(detail) ? detail[0] : detail;
+              const allowed = [
+                "DuplicateBallot", "ExpiredBallot", "InvalidBallot",
+                "InvalidCredential", "NonCanonical", "RevoteNotAllowed",
+                "SerializationError", "UsedCredential", "WrongCredential",
+                "WrongUsername", "WrongWeight", "UnauthorizedVoter",
+                "ElectionClosed", "UnexpectedResponse"
+              ];
+              window.recetteCastOutcome = allowed.includes(code)
+                ? { ExpiredBallot: "expired", RevoteNotAllowed: "denied" }[code] || code
+                : "unrecognized-server-error";
+            } else window.recetteCastOutcome = "unrecognized-server-result";
+          } catch { window.recetteCastOutcome = "invalid-server-result"; }
+        });|}
+    in
+    let* () = session#click_on_last_button in''',
+)
+replace(
+    driver / "vote.ml",
     "  let auth_password ~username ~password session =",
     """  let auth_password_at_barrier ~before_submit ~username ~password session =""",
 )
@@ -52,7 +80,8 @@ replace(
   let vote_outcome = run_vote ~finish:(fun session ->
     let rec wait remaining =
       let* result = session#execute ~args:[] ~script:
-        {|const text = document.body.innerText.toLowerCase();
+        {|if (window.recetteCastOutcome) return "server:" + window.recetteCastOutcome;
+          const text = document.body.innerText.toLowerCase();
           if (document.querySelector("#ballot_tracker")) return "accepted";
           if (text.includes("you are not allowed to revote")) return "denied";
           if (text.includes("your ballot has expired")) return "expired";
@@ -65,6 +94,8 @@ replace(
           return "other-page";|}
       in
       match result with
+      | Some (`String state) when String.starts_with ~prefix:"server:" state ->
+          Lwt.return (String.sub state 7 (String.length state - 7))
       | Some (`String ("accepted" | "denied" | "expired" as outcome)) -> Lwt.return outcome
       | _ when remaining > 0 ->
           let* () = Lwt_unix.sleep 0.25 in
