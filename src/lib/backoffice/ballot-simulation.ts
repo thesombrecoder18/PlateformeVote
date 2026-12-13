@@ -1,4 +1,4 @@
-import { minimumForQuorum } from './election-rules'
+import { assessQuorum } from './election-rules'
 import type { PreviewContest } from './ballot-review'
 
 export type SimulatedBallot = Record<string, string[]>
@@ -48,10 +48,16 @@ export function recordSimulatedBallot(
 }
 
 export function simulationQuorum(state: Simulation, eligible: number, rules: SimulationRules) {
-  if (rules.quorum_percent === null) return null
-  const minimum = minimumForQuorum(eligible, rules.quorum_percent)
-  const participants = state.submitted - (rules.blank_counts_toward_quorum ? 0 : state.blank)
-  return { minimum, participants, met: participants >= minimum }
+  const result = assessQuorum(
+    { eligible, submitted: state.submitted, wholeBlank: state.blank },
+    rules,
+  )
+  if (result.status !== 'met' && result.status !== 'not_met') return null
+  return {
+    minimum: result.minimum,
+    participants: result.participants,
+    met: result.status === 'met',
+  }
 }
 
 export function contestSimulation(contest: PreviewContest, totals: Simulation['totals']) {

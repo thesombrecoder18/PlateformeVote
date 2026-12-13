@@ -1,9 +1,5 @@
 import { expect, it } from 'vitest'
-import {
-  minimumForQuorum,
-  quorumFromVerifiedTally,
-  readElectionRules,
-} from '@/lib/backoffice/election-rules'
+import { minimumForQuorum, assessQuorum, readElectionRules } from '@/lib/backoffice/election-rules'
 
 it('rounds the minimum number of participants up', () => {
   expect(minimumForQuorum(7, 60)).toBe(5)
@@ -17,26 +13,26 @@ it('keeps quorum indeterminate when the verified whole-blank count is unavailabl
     allow_blank_ballot: true,
     blank_counts_toward_quorum: false,
   }
-  expect(quorumFromVerifiedTally(tally, rules)).toEqual({ status: 'indeterminate', minimum: 3 })
-  expect(quorumFromVerifiedTally({ ...tally, wholeBlank: 1 }, rules)).toEqual({
+  expect(assessQuorum(tally, rules)).toEqual({ status: 'indeterminate', minimum: 3 })
+  expect(assessQuorum({ ...tally, wholeBlank: 1 }, rules)).toEqual({
     status: 'not_met',
     minimum: 3,
     participants: 2,
   })
-  expect(quorumFromVerifiedTally({ ...tally, wholeBlank: 0 }, rules)).toEqual({
+  expect(assessQuorum({ ...tally, wholeBlank: 0 }, rules)).toEqual({
     status: 'met',
     minimum: 3,
     participants: 3,
   })
-  expect(quorumFromVerifiedTally(tally, { ...rules, blank_counts_toward_quorum: true })).toEqual({
+  expect(assessQuorum(tally, { ...rules, blank_counts_toward_quorum: true })).toEqual({
     status: 'met',
     minimum: 3,
     participants: 3,
   })
-  expect(quorumFromVerifiedTally({ ...tally, wholeBlank: 4 }, rules)).toEqual({
+  expect(assessQuorum({ ...tally, wholeBlank: 4 }, rules)).toEqual({
     status: 'invalid_tally',
   })
-  expect(quorumFromVerifiedTally(tally, { ...rules, quorum_percent: null })).toEqual({
+  expect(assessQuorum(tally, { ...rules, quorum_percent: null })).toEqual({
     status: 'not_required',
   })
 })

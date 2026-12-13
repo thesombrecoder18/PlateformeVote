@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
-import { quorumFromVerifiedTally } from '@/lib/backoffice/election-rules'
+import { assessQuorum } from '@/lib/backoffice/election-rules'
 import type { PreviewContest } from '@/lib/backoffice/ballot-review'
 import {
   contestSimulation,
@@ -123,12 +123,12 @@ it('applies the 75 percent quorum and detects both ties in the synthetic protoco
       submitted: receipt.submitted,
       wholeBlank: null,
     }
-    expect(quorumFromVerifiedTally(verifiedTally, fixtureRules)).toEqual({
+    expect(assessQuorum(verifiedTally, fixtureRules)).toEqual({
       status: 'indeterminate',
       minimum: 3,
     })
     expect(
-      quorumFromVerifiedTally(verifiedTally, { ...fixtureRules, blank_counts_toward_quorum: true }),
+      assessQuorum(verifiedTally, { ...fixtureRules, blank_counts_toward_quorum: true }),
     ).toEqual({ status: 'met', minimum: 3, participants: 3 })
   }
 

@@ -30,7 +30,7 @@ export function minimumForQuorum(eligible: number, percent: number) {
   return Math.ceil((eligible * percent) / 100)
 }
 
-export function quorumFromVerifiedTally(
+export function assessQuorum(
   tally: { eligible: number; submitted: number; wholeBlank: number | null },
   rules: {
     quorum_percent: number | null
