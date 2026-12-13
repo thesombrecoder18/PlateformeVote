@@ -63,12 +63,24 @@ test('sandbox managers create and persist a draft within their own organization'
     `${direct}#draft-activity`,
   )
   await drafts.getByRole('link', { name: title, exact: true }).click()
-  await page.getByLabel('Titre du scrutin').fill(title + ' modifié')
-  await page.getByLabel('Date de fin prévue').fill('2030-06-02')
+  const otherTab = await page.context().newPage()
+  try {
+    await otherTab.goto(direct)
+    await otherTab.getByLabel('Titre du scrutin').fill(title + ' modifié')
+    await otherTab.getByLabel('Date de fin prévue').fill('2030-06-02')
+    await otherTab.getByRole('button', { name: 'Enregistrer le brouillon' }).click()
+    await expect(otherTab.getByRole('heading', { level: 1 })).toHaveText(title + ' modifié')
+  } finally {
+    await otherTab.close()
+  }
+  await page.getByLabel('Titre du scrutin').fill(title + ' ancien onglet')
   await page.getByRole('button', { name: 'Enregistrer le brouillon' }).click()
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(title + ' modifié')
-  await page.reload()
+  await expect(page.getByRole('alert').filter({ hasText: 'Le brouillon a changé' })).toBeVisible()
+  page.once('dialog', (dialog) => dialog.accept())
+  await page.getByRole('button', { name: 'Recharger le brouillon' }).click()
+  await expect(page).toHaveURL(new URL(direct, page.url()).href)
   await expect(page.getByLabel('Titre du scrutin')).toHaveValue(title + ' modifié')
+  await expect(page.getByLabel('Date de fin prévue')).toHaveValue('2030-06-02')
   await expect(
     preparation.getByRole('listitem').filter({ hasText: 'Fixer les dates' }),
   ).toContainText('Vérifié')
