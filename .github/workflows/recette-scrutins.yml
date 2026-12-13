@@ -3,6 +3,12 @@ name: Recette des brouillons de scrutin
 on:
   push:
     branches: [feat/scrutins-preparation]
+    paths-ignore:
+      - 'docs/**'
+      - 'scripts/prepare-belenios-uniqueness.py'
+      - 'scripts/verify-belenios-revote.sh'
+      - '.github/workflows/recette-belenios.yml'
+      - '.github/workflows/recette-belenios-web.yml'
   workflow_dispatch:
 
 permissions:
