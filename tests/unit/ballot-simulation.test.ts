@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
-import { assessQuorum } from '@/lib/backoffice/election-rules'
+import { reportBeleniosSandboxTally } from '@/lib/backoffice/belenios-sandbox-tally'
 import type { PreviewContest } from '@/lib/backoffice/ballot-review'
 import {
   contestSimulation,
@@ -107,31 +107,54 @@ it('applies the 75 percent quorum and detects both ties in the synthetic protoco
   )!
   const simulatedTally = recordSimulatedBallot(second, contests, null, eligible, fixtureRules)!
   const receiptPath = process.env.BELENIOS_SYNTHETIC_RESULT
-  let tally = simulatedTally
-  if (receiptPath) {
-    const receipt = JSON.parse(readFileSync(receiptPath, 'utf8')) as {
-      eligible: number
-      submitted: number
-      questions: [[number, number], [number, number, number]]
-    }
-    expect(receipt.eligible).toBe(eligible)
-    const [[yes, no], [blank, a, b]] = receipt.questions
-    tally = { submitted: receipt.submitted, blank, totals: { yes, no, a, b } }
-    expect(tally).toEqual(simulatedTally)
-    const verifiedTally = {
-      eligible: receipt.eligible,
-      submitted: receipt.submitted,
-      wholeBlank: null,
-    }
-    expect(assessQuorum(verifiedTally, fixtureRules)).toEqual({
-      status: 'indeterminate',
-      minimum: 3,
-    })
-    expect(
-      assessQuorum(verifiedTally, { ...fixtureRules, blank_counts_toward_quorum: true }),
-    ).toEqual({ status: 'met', minimum: 3, participants: 3 })
-  }
+  const receipt: unknown = receiptPath
+    ? JSON.parse(readFileSync(receiptPath, 'utf8'))
+    : {
+        eligible: 4,
+        submitted: 3,
+        questions: [
+          [1, 1],
+          [1, 1, 1],
+        ],
+      }
+  const questions = [
+    { contest, minSelections: 0, hasBlankOption: false },
+    { contest: office, minSelections: 1, hasBlankOption: true },
+  ]
+  const report = reportBeleniosSandboxTally(receipt, eligible, questions, fixtureRules)
+  expect(report).toMatchObject({
+    eligible: 4,
+    submitted: 3,
+    quorum: { status: 'indeterminate', minimum: 3 },
+    questions: contests.map((item, index) => ({
+      id: item.id,
+      blank: index,
+      ...contestSimulation(item, simulatedTally.totals),
+    })),
+  })
+  expect(
+    reportBeleniosSandboxTally(receipt, eligible, questions, {
+      ...fixtureRules,
+      blank_counts_toward_quorum: true,
+    })?.quorum,
+  ).toEqual({ status: 'met', minimum: 3, participants: 3 })
+  expect(
+    reportBeleniosSandboxTally(
+      {
+        eligible: 4,
+        submitted: 3,
+        questions: [
+          [1, 1],
+          [1, 3, 0],
+        ],
+      },
+      eligible,
+      questions,
+      fixtureRules,
+    ),
+  ).toBeNull()
 
+  const tally = simulatedTally
   expect(tally).toEqual({ submitted: 3, blank: 1, totals: { no: 1, b: 1, yes: 1, a: 1 } })
   expect(simulationQuorum(tally, eligible, fixtureRules)).toEqual({
     minimum: 3,

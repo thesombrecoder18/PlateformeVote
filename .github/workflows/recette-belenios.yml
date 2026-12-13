@@ -7,6 +7,7 @@ on:
       - '.github/workflows/recette-belenios.yml'
       - 'scripts/verify-belenios-revote.sh'
       - 'src/lib/backoffice/ballot-simulation.ts'
+      - 'src/lib/backoffice/belenios-sandbox-tally.ts'
       - 'src/lib/backoffice/election-rules.ts'
       - 'tests/unit/ballot-simulation.test.ts'
   workflow_dispatch:
