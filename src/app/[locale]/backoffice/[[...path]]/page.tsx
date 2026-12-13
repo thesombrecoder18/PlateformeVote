@@ -797,21 +797,27 @@ export default async function BackofficePage({ params, searchParams }: PageProps
       target: 'draft-details',
       label: t('stepCalendar'),
       complete: preflight && !preflight.missing_dates,
+      pending: t('calendarPending'),
     },
     {
       target: 'ballot',
       label: t('stepBallot'),
       complete: preflight && preflight.contest_count > 0 && preflight.incomplete_contests === 0,
+      pending: preflight?.contest_count
+        ? ballotCopy('reviewIncompleteContests', { count: preflight.incomplete_contests })
+        : ballotCopy('empty'),
     },
     {
       target: 'voters',
       label: t('stepVoters'),
       complete: preflight && preflight.eligible_count > 0,
+      pending: votersCopy('noEligible'),
     },
     {
       target: 'rules',
       label: t('stepRules'),
       complete: preflight && !preflight.missing_tie_policy,
+      pending: rulesCopy('incomplete'),
     },
   ]
   const nextStep = preflight ? preparationSteps.find((step) => !step.complete) : undefined
@@ -871,10 +877,11 @@ export default async function BackofficePage({ params, searchParams }: PageProps
           <h2 id="preparation-heading">{t('preparationHeading')}</h2>
           {preflight ? (
             <ol>
-              {preparationSteps.map(({ target, label, complete }) => (
+              {preparationSteps.map(({ target, label, complete, pending }) => (
                 <li key={target} data-complete={complete ? 'true' : 'false'}>
                   <a href={`#${target}`}>{label}</a>
                   <span>{t(complete ? 'stepComplete' : 'stepPending')}</span>
+                  {!complete && <p>{pending}</p>}
                 </li>
               ))}
             </ol>
@@ -906,7 +913,7 @@ export default async function BackofficePage({ params, searchParams }: PageProps
         </nav>
       )}
       <div className="bo-detail">
-        <section id="draft-details" aria-label={t('details')}>
+        <section id="draft-details" aria-label={t('details')} tabIndex={-1}>
           {saved && (
             <p role="status" className="bo-success">
               {t('saved')}
@@ -943,7 +950,7 @@ export default async function BackofficePage({ params, searchParams }: PageProps
         </section>
       </div>
       {ballot && (
-        <section id="ballot" className="bo-ballot" aria-labelledby="ballot-heading">
+        <section id="ballot" className="bo-ballot" aria-labelledby="ballot-heading" tabIndex={-1}>
           <h2 id="ballot-heading">{ballotCopy('heading')}</h2>
           {ballot.data && (
             <a className="bo-text" href="#ballot-preview">
@@ -1170,7 +1177,7 @@ export default async function BackofficePage({ params, searchParams }: PageProps
         </section>
       )}
       {voters && (
-        <section id="voters" className="bo-ballot" aria-labelledby="voters-heading">
+        <section id="voters" className="bo-ballot" aria-labelledby="voters-heading" tabIndex={-1}>
           <h2 id="voters-heading">{votersCopy('heading')}</h2>
           {voters.error ? (
             <p role="status">{votersCopy('unavailable')}</p>
@@ -1306,7 +1313,7 @@ export default async function BackofficePage({ params, searchParams }: PageProps
         </section>
       )}
       {draft && (
-        <section id="rules" className="bo-ballot" aria-labelledby="rules-heading">
+        <section id="rules" className="bo-ballot" aria-labelledby="rules-heading" tabIndex={-1}>
           <h2 id="rules-heading">{rulesCopy('heading')}</h2>
           {rulesSaved && (
             <p role="status" className="bo-success">
