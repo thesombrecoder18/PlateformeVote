@@ -1208,6 +1208,7 @@ export default async function BackofficePage({ params, searchParams }: PageProps
                     validCount: votersCopy.raw('validCount'),
                     duplicateCount: votersCopy.raw('duplicateCount'),
                     invalidLines: votersCopy.raw('invalidLines'),
+                    fileLimit: votersCopy('fileLimit'),
                     added: votersCopy.raw('added'),
                     skipped: votersCopy.raw('skipped'),
                   }}

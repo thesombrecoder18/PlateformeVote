@@ -21,6 +21,7 @@ type ImportLabels = Record<
   | 'empty'
   | 'invalid'
   | 'limit'
+  | 'fileLimit'
   | 'unavailable'
   | 'validCount'
   | 'duplicateCount'
@@ -40,12 +41,13 @@ export function VoterImportForm({
   const [result, submit, pending] = useActionState(action, null)
   const [addresses, setAddresses] = useState('')
   const [reviewed, setReviewed] = useState(false)
-  const [fileIssue, setFileIssue] = useState<'limit' | 'invalid' | null>(null)
-  const preview = reviewed ? parseVoterImport(addresses) : null
+  const [readingFile, setReadingFile] = useState(false)
+  const [fileIssue, setFileIssue] = useState<'fileLimit' | 'invalid' | null>(null)
+  const preview = reviewed && !fileIssue && !readingFile ? parseVoterImport(addresses) : null
 
   return (
     <form action={submit} className="bo-contest-form">
-      <fieldset disabled={pending}>
+      <fieldset disabled={pending || readingFile}>
         <label>
           {labels.addresses}
           <textarea
@@ -58,6 +60,7 @@ export function VoterImportForm({
             onChange={(event) => {
               setAddresses(event.target.value)
               setReviewed(false)
+              setFileIssue(null)
             }}
           />
         </label>
@@ -74,20 +77,23 @@ export function VoterImportForm({
               if (!file) return
               setReviewed(false)
               if (file.size > 66000) {
-                setFileIssue('limit')
+                setFileIssue('fileLimit')
                 return
               }
+              setReadingFile(true)
               try {
                 setAddresses(await file.text())
                 setFileIssue(null)
               } catch {
                 setFileIssue('invalid')
+              } finally {
+                setReadingFile(false)
               }
             }}
           />
         </label>
         {fileIssue && <p role="alert">{labels[fileIssue]}</p>}
-        <Button type="button" onClick={() => setReviewed(true)}>
+        <Button type="button" disabled={fileIssue !== null} onClick={() => setReviewed(true)}>
           {labels.preview}
         </Button>
         {preview && (

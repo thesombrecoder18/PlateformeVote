@@ -126,6 +126,16 @@ test('sandbox managers create and persist a draft within their own organization'
   await voterList.getByLabel('Adresses e-mail').fill('electeur@example.com\nELECTEUR@example.com')
   await voterList.getByRole('button', { name: 'Vérifier la liste' }).click()
   await expect(voterList.getByText('Doublons dans la saisie : 1.')).toBeVisible()
+  await voterList.getByLabel('Ouvrir un CSV').setInputFiles({
+    name: 'liste-trop-grande.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.alloc(66001, 'a'),
+  })
+  await expect(voterList.getByRole('alert')).toContainText('taille maximale de 66 Ko')
+  await expect(voterList.getByRole('button', { name: 'Vérifier la liste' })).toBeDisabled()
+  await expect(voterList.getByRole('button', { name: 'Ajouter à la liste' })).toHaveCount(0)
+  await voterList.getByLabel('Adresses e-mail').fill(' "electeur@example.com" ')
+  await voterList.getByRole('button', { name: 'Vérifier la liste' }).click()
   await voterList.getByRole('button', { name: 'Ajouter à la liste' }).click()
   const voter = voterList.getByRole('listitem').filter({ hasText: 'electeur@example.com' })
   await expect(voter.getByText('Éligible', { exact: true })).toBeVisible()

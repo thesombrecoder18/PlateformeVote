@@ -288,6 +288,7 @@
     "empty": "Enter at least one address.",
     "invalid": "Some addresses are invalid.",
     "limit": "Import up to 250 rows at a time.",
+    "fileLimit": "This file exceeds the 66 KB size limit.",
     "unavailable": "The voter list is temporarily unavailable.",
     "validCount": "Valid addresses: {count}.",
     "duplicateCount": "Duplicate entries: {count}.",

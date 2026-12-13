@@ -288,6 +288,7 @@
     "empty": "Saisissez au moins une adresse.",
     "invalid": "Certaines adresses sont invalides.",
     "limit": "Limite de 250 lignes par import.",
+    "fileLimit": "Ce fichier dépasse la taille maximale de 66 Ko.",
     "unavailable": "La liste électorale est temporairement indisponible.",
     "validCount": "Adresses valides : {count}.",
     "duplicateCount": "Doublons dans la saisie : {count}.",
