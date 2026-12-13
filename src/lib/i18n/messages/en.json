@@ -520,10 +520,10 @@
     "save": "Save draft",
     "saving": "Saving…",
     "unsaved": "Leave the form without saving your changes?",
-    "reload": "Return to the list.",
+    "reload": "Reload the draft",
     "requiredTitle": "Enter a title between 1 and 160 characters.",
     "invalidDate": "Enter a valid date.",
     "invalidOrder": "The end date must be on or after the start date.",
-    "conflict": "The draft changed or is no longer accessible. Open it again from the list."
+    "conflict": "The draft changed or is no longer accessible. Reload it to check the saved version."
   }
 }

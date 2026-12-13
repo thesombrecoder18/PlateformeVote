@@ -520,10 +520,10 @@
     "save": "Enregistrer le brouillon",
     "saving": "Enregistrement…",
     "unsaved": "Quitter le formulaire sans enregistrer vos modifications ?",
-    "reload": "Revenir à la liste.",
+    "reload": "Recharger le brouillon",
     "requiredTitle": "Saisissez un titre de 1 à 160 caractères.",
     "invalidDate": "Saisissez une date valide.",
     "invalidOrder": "La date de fin doit être égale ou postérieure à la date de début.",
-    "conflict": "Le brouillon a changé ou n’est plus accessible. Rouvrez-le depuis la liste."
+    "conflict": "Le brouillon a changé ou n’est plus accessible. Rechargez-le pour vérifier la version enregistrée."
   }
 }

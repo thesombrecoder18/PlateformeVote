@@ -144,9 +144,9 @@ export function DraftForm({
         <p className="bo-error" role="alert">
           {labels[state.issue]}{' '}
           {state.issue === 'conflict' && (
-            <Link className="underline" href={back}>
+            <button type="button" className="bo-text" onClick={() => window.location.reload()}>
               {labels.reload}
-            </Link>
+            </button>
           )}
         </p>
       )}
