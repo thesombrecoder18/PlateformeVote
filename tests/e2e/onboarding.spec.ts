@@ -54,6 +54,21 @@ test('an organization reauthentication link keeps the intended workspace', async
   await expect(page.getByText('Espace organisation', { exact: true })).toBeVisible()
 })
 
+test('an organizer can toggle password visibility with the keyboard', async ({ page }) => {
+  test.skip(!enabled, 'Requires the workspace onboarding feature flag')
+  await page.setViewportSize({ width: 390, height: 850 })
+  await page.goto('/fr/backoffice/connexion')
+  const password = page.getByLabel('Mot de passe', { exact: true })
+  await password.fill('mot-de-passe-fictif')
+  await expect(password).toHaveAttribute('type', 'password')
+  await page.getByRole('button', { name: 'Afficher le mot de passe' }).press('Enter')
+  await expect(password).toHaveAttribute('type', 'text')
+  await page.getByRole('button', { name: 'Masquer le mot de passe' }).press('Enter')
+  await expect(password).toHaveAttribute('type', 'password')
+  await expect(password).toHaveValue('mot-de-passe-fictif')
+  await expect(page).toHaveURL(/backoffice\/connexion$/)
+})
+
 test('email confirmation distinguishes the page title, the action and an incomplete link', async ({
   page,
 }) => {
