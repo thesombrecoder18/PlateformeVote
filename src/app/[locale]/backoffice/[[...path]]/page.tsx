@@ -872,6 +872,11 @@ export default async function BackofficePage({ params, searchParams }: PageProps
           <p>{t(creating ? 'createIntro' : 'editIntro')}</p>
         </div>
       </div>
+      {saved && (
+        <p role="status" className="bo-success">
+          {t('saved')}
+        </p>
+      )}
       {draft && (
         <section className="bo-preparation-panel" aria-labelledby="preparation-heading">
           <h2 id="preparation-heading">{t('preparationHeading')}</h2>
@@ -914,11 +919,6 @@ export default async function BackofficePage({ params, searchParams }: PageProps
       )}
       <div className="bo-detail">
         <section id="draft-details" aria-label={t('details')} tabIndex={-1}>
-          {saved && (
-            <p role="status" className="bo-success">
-              {t('saved')}
-            </p>
-          )}
           <DraftForm
             key={draft?.updated_at ?? id}
             action={saveDraft.bind(null, locale, slug, id, draft?.updated_at ?? null)}
