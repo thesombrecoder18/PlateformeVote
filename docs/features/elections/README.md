@@ -42,7 +42,7 @@ Les gestionnaires autorisés peuvent consulter l’activité horodatée du broui
 
 ### Contrôle de préparation
 
-La recette Chromium confirme qu’un organisateur fictif peut créer un brouillon, le modifier et le retrouver après rechargement. Le panneau explique les étapes incomplètes et déplace le focus à la bonne section quand le lien de reprise est activé au clavier. Le même scénario vérifie qu’un gestionnaire d’une autre organisation ne peut pas ouvrir le brouillon. [Parcours organisateur vérifié](https://github.com/thesombrecoder18/PlateformeVote/actions/runs/49142955455)
+La recette Chromium confirme qu’un organisateur fictif peut créer un brouillon, le modifier et le retrouver après rechargement. À 360 px, le panneau explique les étapes incomplètes sans défilement horizontal et déplace le focus à la bonne section quand le lien de reprise est activé au clavier. Le même scénario vérifie qu’un gestionnaire d’une autre organisation ne peut pas ouvrir le brouillon. [Parcours organisateur vérifié](https://github.com/thesombrecoder18/PlateformeVote/actions/runs/49143340168)
 
 Un espace sans scrutin présente les étapes à suivre. Une fois le brouillon créé, le panneau de préparation indique l’état du calendrier, du bulletin, de la liste électorale et des règles à partir du rapport serveur. Le bouton mène à la première section incomplète, puis à l’aperçu quand les quatre contrôles passent. Le parcours navigateur vérifie notamment que le bouton évolue après l’enregistrement des dates et que la présence d’un candidat seul ne valide pas le bulletin.
 
