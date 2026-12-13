@@ -8,6 +8,13 @@ it('accepts a one-column CSV and removes case-insensitive duplicates', () => {
   })
 })
 
+it('normalizes spaces inside quoted cells and reads carriage-return line endings', () => {
+  expect(parseVoterImport('" Email "\r" Member@example.com "\rmember@example.com')).toEqual({
+    emails: ['member@example.com'],
+    duplicates: 1,
+  })
+})
+
 it('reports the original line numbers and refuses a partial import', () => {
   expect(
     parseVoterImport('email\nvalid@example.com\n\ninvalid,value\nuser..name@example.com'),

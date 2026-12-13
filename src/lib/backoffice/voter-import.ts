@@ -15,23 +15,21 @@ export function normalizeVoterEmail(value: string) {
 
 export function parseVoterImport(value: string) {
   if (value.length > 66_000) return { error: 'limit' as const }
-  const rows = value.replace(/^\uFEFF/, '').split(/\r?\n/)
+  const rows = value.replace(/^\uFEFF/, '').split(/\r\n|\r|\n/)
   const addresses = new Set<string>()
   const invalid: number[] = []
   let duplicates = 0
   let hasHeaderOrData = false
   for (const [index, row] of rows.entries()) {
-    const address = row
-      .trim()
-      .replace(/^"([^"]+)"$/, '$1')
-      .toLowerCase()
-    if (!address) continue
-    if (!hasHeaderOrData && address === 'email') {
+    const cell = row.trim().replace(/^"([^"]+)"$/, '$1').trim()
+    if (!cell) continue
+    if (!hasHeaderOrData && cell.toLowerCase() === 'email') {
       hasHeaderOrData = true
       continue
     }
     hasHeaderOrData = true
-    if (!normalizeVoterEmail(address)) {
+    const address = normalizeVoterEmail(cell)
+    if (!address) {
       invalid.push(index + 1)
     } else if (addresses.has(address)) {
       duplicates++
