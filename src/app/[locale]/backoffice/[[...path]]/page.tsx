@@ -100,6 +100,7 @@ export const metadata: Metadata = { robots: { index: false, follow: false } }
 
 function Workspace({
   locale,
+  alternateHref,
   organization,
   canSwitch,
   signedIn,
@@ -108,6 +109,7 @@ function Workspace({
   children,
 }: {
   locale: Locale
+  alternateHref: string
   organization?: string
   canSwitch?: boolean
   signedIn?: boolean
@@ -116,6 +118,7 @@ function Workspace({
   children: ReactNode
 }) {
   const home = `/${locale}` as const
+  const alternateLocale = locale === 'fr' ? 'en' : 'fr'
   return (
     <div className="bo-shell">
       <header className="bo-header">
@@ -138,6 +141,9 @@ function Workspace({
               )}
             </div>
           )}
+          <a className="bo-language bo-text" href={alternateHref} hrefLang={alternateLocale} lang={alternateLocale}>
+            {alternateLocale === 'en' ? 'English' : 'Français'}
+          </a>
           {signedIn && (
             <details className="bo-account">
               <summary>
@@ -176,6 +182,16 @@ export default async function BackofficePage({ params, searchParams }: PageProps
   const session = await getBackofficeSession()
   const login = `${base}/connexion` as Route
   const query = await searchParams
+  const alternateBase = locale === 'fr' ? '/en/backoffice' : '/fr/backoffice'
+  const alternatePath = [alternateBase, ...path.map(encodeURIComponent)].join('/')
+  const alternateQuery = new URLSearchParams()
+  for (const [name, value] of Object.entries(query)) {
+    for (const entry of Array.isArray(value) ? value : [value]) {
+      if (typeof entry === 'string') alternateQuery.append(name, entry)
+    }
+  }
+  const queryString = alternateQuery.toString()
+  const workspaceProps = { locale, t, alternateHref: queryString ? alternatePath + '?' + queryString : alternatePath }
   const destination = slug === 'connexion' ? workspaceSlug(query.espace) : workspaceSlug(slug)
 
   if (
@@ -185,7 +201,7 @@ export default async function BackofficePage({ params, searchParams }: PageProps
     notFound()
   if (session.state === 'unavailable' || session.state === 'failed') {
     return (
-      <Workspace locale={locale} t={t}>
+      <Workspace {...workspaceProps}>
         <div className="bo-login">
           <h1>{t('unavailableTitle')}</h1>
           <p>{t(session.state === 'failed' ? 'retryBody' : 'unavailableBody')}</p>
@@ -200,7 +216,7 @@ export default async function BackofficePage({ params, searchParams }: PageProps
     if (slug !== 'connexion' || item)
       redirect(destination ? (`${login}?espace=${destination}` as Route) : login)
     return (
-      <Workspace locale={locale} t={t} loginScreen>
+      <Workspace {...workspaceProps} loginScreen>
         <div className="bo-login-layout">
           <div className="bo-login bo-login-access">
             <h1>{t('loginTitle')}</h1>
@@ -255,7 +271,7 @@ export default async function BackofficePage({ params, searchParams }: PageProps
     if (organizations.length === 1 && slug !== 'espaces')
       redirect(`${base}/${organizations[0].slug}` as Route)
     return (
-      <Workspace locale={locale} signedIn t={t}>
+      <Workspace {...workspaceProps} signedIn>
         <h1>{t('workspaces')}</h1>
         {organizations.length ? (
           <ul className="bo-rows">
@@ -295,11 +311,10 @@ export default async function BackofficePage({ params, searchParams }: PageProps
     ])
     return (
       <Workspace
-        locale={locale}
+        {...workspaceProps}
         organization={tenant.name}
         canSwitch={organizations.length > 1}
         signedIn
-        t={t}
       >
         <Link className="bo-text" href={list}>
           {t('backToElections')}
@@ -393,11 +408,10 @@ export default async function BackofficePage({ params, searchParams }: PageProps
   if (item === 'identite') {
     return (
       <Workspace
-        locale={locale}
+        {...workspaceProps}
         organization={tenant.name}
         canSwitch={organizations.length > 1}
         signedIn
-        t={t}
       >
         <Link className="bo-text" href={list}>
           {t('backToElections')}
@@ -485,11 +499,10 @@ export default async function BackofficePage({ params, searchParams }: PageProps
     }
     return (
       <Workspace
-        locale={locale}
+        {...workspaceProps}
         organization={tenant.name}
         canSwitch={organizations.length > 1}
         signedIn
-        t={t}
       >
         <div className="bo-heading">
           <div>
@@ -651,11 +664,10 @@ export default async function BackofficePage({ params, searchParams }: PageProps
       .order('position', { referencedTable: 'election_choices' })
     return (
       <Workspace
-        locale={locale}
+        {...workspaceProps}
         organization={tenant.name}
         canSwitch={organizations.length > 1}
         signedIn
-        t={t}
       >
         <Link className="bo-text" href={`${list}?archives=1` as Route}>
           {t('archiveHeading')}
@@ -857,11 +869,10 @@ export default async function BackofficePage({ params, searchParams }: PageProps
 
   return (
     <Workspace
-      locale={locale}
+      {...workspaceProps}
       organization={tenant.name}
       canSwitch={organizations.length > 1}
       signedIn
-      t={t}
     >
       <Link className="bo-text" href={list}>
         {t('backToElections')}

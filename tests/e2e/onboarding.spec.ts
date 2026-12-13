@@ -52,6 +52,10 @@ test('an organization reauthentication link keeps the intended workspace', async
   await page.goto('/fr/securite?destination=organisation&espace=espace-fictif')
   await expect(page).toHaveURL(/backoffice\/connexion\?espace=espace-fictif$/)
   await expect(page.getByText('Espace organisation', { exact: true })).toBeVisible()
+  await page.getByRole('link', { name: 'English', exact: true }).click()
+  await expect(page).toHaveURL(/en\/backoffice\/connexion\?espace=espace-fictif$/)
+  await expect(page.locator('input[name="workspace"]')).toHaveValue('espace-fictif')
+  await expect(page.getByRole('link', { name: 'Français', exact: true })).toBeVisible()
 })
 
 test('an organizer can toggle password visibility with the keyboard', async ({ page }) => {
