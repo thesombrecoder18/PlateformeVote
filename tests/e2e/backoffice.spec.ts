@@ -34,9 +34,16 @@ test('sandbox managers create and persist a draft within their own organization'
   await page.getByRole('button', { name: 'Enregistrer le brouillon' }).click()
   await expect(page.getByRole('status')).toContainText('Brouillon enregistré')
   const preparation = page.getByRole('region', { name: 'Préparer le scrutin' })
+  const continueWithDates = preparation.getByRole('link', { name: 'Continuer — Fixer les dates' })
+  await expect(continueWithDates).toHaveAttribute('href', '#draft-details')
   await expect(
-    preparation.getByRole('link', { name: 'Continuer — Fixer les dates' }),
-  ).toHaveAttribute('href', '#draft-details')
+    preparation.getByRole('listitem').filter({ hasText: 'Fixer les dates' }),
+  ).toContainText('Renseignez les dates de début et de fin')
+  await expect(
+    preparation.getByRole('listitem').filter({ hasText: 'Ajouter les électeurs' }),
+  ).toContainText('Ajoutez au moins un électeur éligible.')
+  await continueWithDates.press('Enter')
+  await expect(page.locator('#draft-details')).toBeFocused()
   const direct = new URL(page.url()).pathname
   await page.getByRole('link', { name: 'Retour aux scrutins' }).first().click()
   await expect(page.getByRole('heading', { name: 'Brouillons à préparer' })).toBeVisible()
