@@ -34,6 +34,11 @@ test('sandbox managers create and persist a draft within their own organization'
   await page.getByRole('button', { name: 'Enregistrer le brouillon' }).click()
   await expect(page.getByRole('status')).toContainText('Brouillon enregistré')
   const preparation = page.getByRole('region', { name: 'Préparer le scrutin' })
+  await page.setViewportSize({ width: 360, height: 800 })
+  await expect(preparation).toBeVisible()
+  expect(await preparation.evaluate((panel) => panel.scrollWidth)).toBeLessThanOrEqual(
+    await preparation.evaluate((panel) => panel.clientWidth + 1),
+  )
   const continueWithDates = preparation.getByRole('link', { name: 'Continuer — Fixer les dates' })
   await expect(continueWithDates).toHaveAttribute('href', '#draft-details')
   await expect(
@@ -44,6 +49,7 @@ test('sandbox managers create and persist a draft within their own organization'
   ).toContainText('Ajoutez au moins un électeur éligible.')
   await continueWithDates.press('Enter')
   await expect(page.locator('#draft-details')).toBeFocused()
+  await page.setViewportSize({ width: 1280, height: 900 })
   const direct = new URL(page.url()).pathname
   await page.getByRole('link', { name: 'Retour aux scrutins' }).first().click()
   await expect(page.getByRole('heading', { name: 'Brouillons à préparer' })).toBeVisible()
