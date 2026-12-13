@@ -38,6 +38,15 @@ setup_election() {
   belenios-tool setup make-election --uuid "$uuid" --group Ed25519 --template template.json >/dev/null
   belenios-tool archive init >/dev/null
   rm -- election.json trustees.json public_creds.json
+  frozen_setup > frozen-setup.json
+}
+
+frozen_setup() {
+  belenios-tool election compute-checksums |
+    jq -ce '{election, public_credentials, num_voters} |
+      select((.election | type == "string") and
+             (.public_credentials | type == "string") and
+             (.num_voters | type == "number"))'
 }
 
 setup_election
@@ -83,6 +92,10 @@ verify_result() (
   belenios-tool election compute-result > result.json
   belenios-tool archive add-event --type=Result < result.json
   belenios-tool election verify >/dev/null
+  if [ "$(frozen_setup)" != "$(cat "$key_directory/frozen-setup.json")" ]; then
+    echo '::error::Les empreintes du bulletin ou des justificatifs gelés ont changé.'
+    return 1
+  fi
   belenios-tool election compute-ballot-summary | jq -e 'type == "array" and length == 3' >/dev/null
   jq -e --argjson expected "$expected" '.result | map(map(tonumber)) == $expected' result.json >/dev/null
 )
