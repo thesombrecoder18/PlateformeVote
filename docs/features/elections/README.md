@@ -12,7 +12,9 @@ Les composants de formulaire et boutons existants restent le socle. Stripe inspi
 
 ## Démarrage
 
-La [migration SQL unique](../../../supabase/migrations/20261202000200_initial_schema.sql) contient le schéma complet de PlateformeVote. Elle installe les objets manquants sur une base Supabase vide ou déjà passée par S04, S05 ou la migration des brouillons.
+La [migration de base](../../../supabase/migrations/20261202000200_initial_schema.sql) installe le schéma initial. Les migrations suivantes du dossier [Supabase](../../../supabase/migrations/) ajoutent les fonctionnalités de préparation, dont le bulletin, la liste électorale, les règles, les communications et les équipes.
+
+Pour préparer la publication du parcours organisateur, comparer l’historique Supabase de l’environnement cible aux migrations de la branche retenue. Sur une base déjà initialisée, appliquer seulement les migrations manquantes dans l’ordre. La branche de recette ajoute à `main` 17 migrations, de `20261204000100` à `20261206000200`. Cet écart Git ne renseigne pas sur les migrations déjà présentes dans Supabase. Vérifier ensuite sur l’environnement cible qu’un organisateur peut créer, retrouver et modifier un brouillon.
 
 Une base suivie par la CLI avec les anciens identifiants de migration nécessite un rapprochement de son historique avant le prochain déploiement CLI. Comparer le schéma et l’historique avant toute réparation. Le fichier SQL ne modifie pas l’historique distant.
 
