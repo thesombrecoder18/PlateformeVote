@@ -63,6 +63,12 @@ test('sandbox managers create and persist a draft within their own organization'
     `${direct}#draft-activity`,
   )
   await drafts.getByRole('link', { name: title, exact: true }).click()
+  const englishDraft = direct.replace(/^\/fr\//, '/en/')
+  await page.getByRole('link', { name: 'English', exact: true }).click()
+  await expect(page).toHaveURL(new URL(englishDraft, page.url()).href)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(title)
+  await page.getByRole('link', { name: 'Français', exact: true }).click()
+  await expect(page).toHaveURL(new URL(direct, page.url()).href)
   const otherTab = await page.context().newPage()
   try {
     await otherTab.goto(direct)
