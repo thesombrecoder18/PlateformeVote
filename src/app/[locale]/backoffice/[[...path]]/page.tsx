@@ -1121,9 +1121,11 @@ export default async function BackofficePage({ params, searchParams }: PageProps
           <p>{ballotCopy('previewScope')}</p>
           <h3>{ballotCopy('review')}</h3>
           <ul className="bo-ballot-review">
-            {reviews?.map(({ id, title, issues }) => (
-              <li key={id}>
-                {title}
+            {reviews?.map(({ id: contestId, title, issues }) => (
+              <li key={contestId}>
+                <Link href={`${list}/${id}?poste=${contestId}#contest-${contestId}` as Route}>
+                  {title}
+                </Link>
                 <ul>
                   {issues.map((issue) => (
                     <li key={issue}>{ballotCopy(issue)}</li>
