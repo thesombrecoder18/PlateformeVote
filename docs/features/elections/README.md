@@ -18,6 +18,10 @@ Pour préparer la publication du parcours organisateur, comparer l’historique 
 
 Une base suivie par la CLI avec les anciens identifiants de migration nécessite un rapprochement de son historique avant le prochain déploiement CLI. Comparer le schéma et l’historique avant toute réparation. Le fichier SQL ne modifie pas l’historique distant.
 
+Contrôle du projet Supabase Plateforme-vote le 14 décembre 2026. L’historique `supabase_migrations.schema_migrations` est absent et les tables de base existent déjà, dont `elections`, `workspace_invitations` et `platform_administrators`. Les tables de préparation des scrutins sont absentes. La contrainte `elections_status_check` existe et les scrutins présents ont tous le statut `draft`, compatible avec la migration d’archivage. Les 17 migrations de préparation constituent le lot candidat. Avant une application sur la base cible, vérifier le lot sur une copie du schéma existant et prévoir une sauvegarde restaurable.
+
+En PostgreSQL embarqué, le lot des 17 migrations appliqué dans une transaction conserve un brouillon préexistant. Une erreur injectée avant la validation annule la création des nouvelles tables et colonnes. Le lot peut ensuite être relancé et aboutit sur cette même base de test.
+
 Les tests SQL restent dans `supabase/tests/`. Les comptes de démonstration sont créés séparément par `scripts/seed-backoffice.mjs`.
 
 Prérequis locaux : Node.js et pnpm du projet, CLI Supabase et Docker en fonctionnement. Démarrer la pile avec `supabase start`, puis appliquer les migrations avec `supabase migration up --local`. Relever la configuration de **cette pile locale** avec `supabase status -o env`. Conserver la configuration distante séparément.
