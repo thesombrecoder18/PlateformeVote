@@ -183,6 +183,14 @@ test('sandbox managers create and persist a draft within their own organization'
   })
   await invitation.locator('summary').click()
   await invitation.getByLabel('Objet du message').fill('Invitation à {{election}}')
+  const unsavedMessage = page.waitForEvent('dialog').then(async (dialog) => {
+    expect(dialog.type()).toBe('beforeunload')
+    await dialog.dismiss()
+  })
+  await messages.getByRole('navigation', { name: 'Langue du message' })
+    .getByRole('link', { name: 'English' }).click()
+  await unsavedMessage
+  await expect(invitation.getByLabel('Objet du message')).toHaveValue('Invitation à {{election}}')
   await invitation.getByRole('button', { name: 'Aperçu du message' }).click()
   await expect(
     invitation.getByRole('heading', { name: `Invitation à ${title} modifié` }),

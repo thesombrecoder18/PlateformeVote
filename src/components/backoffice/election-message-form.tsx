@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState, useState } from 'react'
+import { useActionState, useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { OrganizationLogo } from './organization-logo'
 import { accentText } from '@/lib/backoffice/organization-identity'
@@ -55,13 +55,29 @@ export function ElectionMessageForm({
     unavailable: string
   }
 }) {
-  const [result, submit, pending] = useActionState(action, null)
   const [draft, setDraft] = useState(values)
+  const [savedDraft, setSavedDraft] = useState(values)
+  const [result, submit, pending] = useActionState(async (previous: Result, form: FormData) => {
+    const next = await action(previous, form)
+    if (next === 'saved') setSavedDraft(draft)
+    return next
+  }, null)
   const [preview, setPreview] = useState(false)
   const [testResult, sendTest, testPending] = useActionState(
     testDelivery?.action ?? (async (): Promise<TestMailResult> => 'unavailable'),
     null,
   )
+  const dirty = draft.subject !== savedDraft.subject || draft.body !== savedDraft.body
+
+  useEffect(() => {
+    if (!dirty) return
+    const confirmLeave = (event: BeforeUnloadEvent) => {
+      event.preventDefault()
+      event.returnValue = ''
+    }
+    window.addEventListener('beforeunload', confirmLeave)
+    return () => window.removeEventListener('beforeunload', confirmLeave)
+  }, [dirty])
 
   function downloadPreview() {
     const source = buildElectionMessagePreview(draft, context, labels.previewNotice)

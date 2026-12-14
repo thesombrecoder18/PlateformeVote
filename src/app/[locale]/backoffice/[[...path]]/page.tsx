@@ -1400,14 +1400,14 @@ export default async function BackofficePage({ params, searchParams }: PageProps
           <p>{communicationsCopy('draftOnly')}</p>
           <nav className="bo-pagination" aria-label={communicationsCopy('language')}>
             {(['fr', 'en'] as const).map((language) => (
-              <Link
+              <a
                 key={language}
                 href={`${list}/${id}?langueMessage=${language}#messages` as Route}
                 lang={language}
                 aria-current={language === messageLocale ? 'page' : undefined}
               >
                 {language === 'fr' ? 'Français' : 'English'}
-              </Link>
+              </a>
             ))}
           </nav>
           {messages.error ? (
