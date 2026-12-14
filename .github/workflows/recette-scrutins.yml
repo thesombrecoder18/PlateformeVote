@@ -37,7 +37,9 @@ jobs:
       - run: pnpm lint && pnpm test
       - run: pnpm exec playwright install --with-deps chromium
       - name: Démarrer Supabase en local
-        run: supabase start --exclude studio,imgproxy,realtime,edge-runtime,logflare,vector,supavisor,postgres-meta >/dev/null
+        run: |
+          sed -i -E 's/^port = 5432([123])$/port = 1542\1/' supabase/config.toml
+          supabase start --exclude studio,imgproxy,realtime,edge-runtime,logflare,vector,supavisor,postgres-meta >/dev/null
       - name: Vérifier les migrations et le parcours organisateur
         run: node scripts/verify-backoffice.mjs
       - name: Conserver les traces des tests en échec
