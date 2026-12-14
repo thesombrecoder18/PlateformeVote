@@ -456,6 +456,8 @@
     "unavailableTitle": "Backoffice de démonstration",
     "unavailableBody": "Ce parcours est accessible sur la pile Supabase locale une fois le sandbox configuré.",
     "retryBody": "Le service est momentanément indisponible. Réessayez dans quelques instants.",
+    "draftListUnavailable": "Impossible de charger la liste des scrutins.",
+    "retry": "Réessayer",
     "home": "Revenir au portail",
     "loginTitle": "Connexion à votre espace",
     "loginBody": "Utilisez l’adresse e-mail et le mot de passe de votre compte PlateformeVote.",

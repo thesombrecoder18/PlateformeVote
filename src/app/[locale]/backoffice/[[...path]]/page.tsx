@@ -488,7 +488,6 @@ export default async function BackofficePage({ params, searchParams }: PageProps
       .order('updated_at', { ascending: false })
       .order('id')
       .range(offset, offset + 30)
-    if (error && !filtering) throw new Error('Draft list failed')
     const results = data ?? []
     const pageLink = (next: number) => {
       const params = new URLSearchParams({ page: String(next) })
@@ -557,7 +556,12 @@ export default async function BackofficePage({ params, searchParams }: PageProps
           </form>
         )}
         {error ? (
-          <p role="status">{t('retryBody')}</p>
+          <div className="bo-empty">
+            <p role="status">{t('draftListUnavailable')}</p>
+            <a className={buttonClassName({ variant: 'secondary' })} href={pageLink(page)}>
+              {t('retry')}
+            </a>
+          </div>
         ) : results.length ? (
           <section aria-labelledby="workspace-drafts">
             <h2 id="workspace-drafts" className="bo-section-title">

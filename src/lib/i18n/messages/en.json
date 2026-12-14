@@ -456,6 +456,8 @@
     "unavailableTitle": "Demo back office",
     "unavailableBody": "This workflow is available on the local Supabase stack once the sandbox is configured.",
     "retryBody": "The service is temporarily unavailable. Try again in a moment.",
+    "draftListUnavailable": "Could not load the list of elections.",
+    "retry": "Try again",
     "home": "Back to portal",
     "loginTitle": "Sign in to your workspace",
     "loginBody": "Use your PlateformeVote account email and password.",
