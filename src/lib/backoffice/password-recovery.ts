@@ -2,6 +2,7 @@ import 'server-only'
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { cookies } from 'next/headers'
 import { createServerSupabaseClient } from '@/lib/supabase/server'
+import { readSupabaseServiceRoleKey } from '@/lib/supabase/admin'
 
 export const recoveryCookie = 'pv-password-recovery'
 export { recoveryTokenPattern } from './recovery-token'
@@ -25,7 +26,7 @@ export function recoveryOrigin() {
 }
 
 export function recoveryMarker(sessionId: string, tokenProof: string, expires: number) {
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY
+  const key = readSupabaseServiceRoleKey()
   if (!key) return ''
   const payload = `${sessionId}.${tokenProof}.${expires}`
   return `${payload}.${createHmac('sha256', key).update(payload).digest('hex')}`

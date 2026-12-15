@@ -7,7 +7,7 @@ import { cookies, headers } from 'next/headers'
 import { createHash } from 'node:crypto'
 import { resolveLocale } from '@/lib/i18n/format'
 import { createServerSupabaseClient } from '@/lib/supabase/server'
-import { createAdminSupabaseClient } from '@/lib/supabase/admin'
+import { createAdminSupabaseClient, readSupabaseServiceRoleKey } from '@/lib/supabase/admin'
 import { sendOnboardingMail } from '@/lib/onboarding/mail'
 import { backofficeEnabled } from './config'
 import { getBackofficeSession, getOrganizations } from './data'
@@ -61,7 +61,7 @@ export async function requestBackofficeRecovery(
 ): Promise<'sent' | 'invalid' | 'unavailable'> {
   const email = normalizeVoterEmail(field(form, 'email'))
   if (!email) return 'invalid'
-  if (!recoveryOrigin() || !backofficeEnabled() || !process.env.SUPABASE_SERVICE_ROLE_KEY ||
+  if (!recoveryOrigin() || !backofficeEnabled() || !readSupabaseServiceRoleKey() ||
     !process.env.BREVO_API_KEY || !process.env.BREVO_SENDER_EMAIL) return 'unavailable'
   try {
     const admin = createAdminSupabaseClient()
