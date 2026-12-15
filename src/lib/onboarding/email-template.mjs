@@ -1,5 +1,10 @@
 const messages = {
   fr: {
+    password_recovery: [
+      'Réinitialisez votre mot de passe PlateformeVote',
+      'Choisir un nouveau mot de passe',
+      'Utilisez ce lien à usage unique pour choisir un nouveau mot de passe pour votre compte.',
+    ],
     verify: [
       'Confirmez votre demande d’espace',
       'Confirmer la demande',
@@ -25,6 +30,11 @@ const messages = {
       'Accéder à mon espace',
       'Votre demande a été approuvée. Utilisez ce lien pour activer votre accès et rejoindre votre organisation.',
     ],
+    team_invitation: [
+      'Vous êtes invité à gérer des scrutins',
+      'Rejoindre l’équipe',
+      'Votre organisation vous invite à rejoindre son équipe comme gestionnaire de scrutin. Utilisez l’adresse e-mail qui a reçu cette invitation.',
+    ],
     needs_information: [
       'Votre demande nécessite des compléments',
       'Compléter mon dossier',
@@ -37,6 +47,11 @@ const messages = {
     ],
   },
   en: {
+    password_recovery: [
+      'Reset your PlateformeVote password',
+      'Choose a new password',
+      'Use this one-time link to choose a new password for your account.',
+    ],
     verify: [
       'Confirm your workspace request',
       'Confirm request',
@@ -61,6 +76,11 @@ const messages = {
       'Your PlateformeVote workspace is ready',
       'Open my workspace',
       'Your request was approved. Use this link to activate access and join your organization.',
+    ],
+    team_invitation: [
+      'You are invited to manage elections',
+      'Join the team',
+      'Your organization invited you to join its team as an election manager. Use the email address that received this invitation.',
     ],
     needs_information: [
       'Your workspace request needs more information',

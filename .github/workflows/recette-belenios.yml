@@ -1,0 +1,76 @@
+name: Recette du vérificateur Belenios
+
+on:
+  push:
+    branches: [feat/scrutins-preparation]
+    paths:
+      - '.github/workflows/recette-belenios.yml'
+      - 'scripts/verify-belenios-revote.sh'
+      - 'src/lib/backoffice/ballot-simulation.ts'
+      - 'src/lib/backoffice/belenios-sandbox-tally.ts'
+      - 'src/lib/backoffice/election-rules.ts'
+      - 'tests/unit/ballot-simulation.test.ts'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    container: debian:trixie-slim
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Installer le vérificateur de référence
+        run: |
+          set -euo pipefail
+          apt-get update
+          apt-get install -y --no-install-recommends belenios-tool=3.0+dfsg-2 ca-certificates curl git jq
+          dpkg-query -W belenios-tool
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.16.1
+      - name: Rejouer le scénario synthétique officiel
+        env:
+          BELENIOS_SOURCE: 5a1596cefcc0944467ddc4bc9cdb0f24013b0d05
+        run: |
+          set -euo pipefail
+          export BELENIOS
+          BELENIOS="$(mktemp -d)"
+          trap 'rm -rf -- "$BELENIOS"' EXIT
+          mkdir -p "$BELENIOS/_run/tool-debug/bin" "$BELENIOS/tests/tool/templates"
+          ln -s "$(command -v belenios-tool)" "$BELENIOS/_run/tool-debug/bin/belenios-tool"
+
+          source_url="https://raw.githubusercontent.com/glondu/belenios/$BELENIOS_SOURCE/tests/tool"
+          curl --fail --show-error --silent --location --proto '=https' -o "$BELENIOS/tests/tool/demo.sh" "$source_url/demo.sh"
+          curl --fail --show-error --silent --location --proto '=https' -o "$BELENIOS/tests/tool/templates/questions.json" "$source_url/templates/questions.json"
+          test -s "$BELENIOS/tests/tool/demo.sh"
+          test -s "$BELENIOS/tests/tool/templates/questions.json"
+
+          cd "$BELENIOS/tests/tool"
+          bash ./demo.sh > "$BELENIOS/recette.log" 2>&1 || {
+            diagnostic="$(tail -15 "$BELENIOS/recette.log" | cut -c1-240 | paste -sd '|' -)"
+            diagnostic="${diagnostic//%/%25}"
+            diagnostic="${diagnostic//$'\r'/%0D}"
+            printf '::error::Échec du scénario synthétique Belenios. %s\n' "$diagnostic"
+            exit 1
+          }
+          grep -F 'Result is correct!' "$BELENIOS/recette.log"
+          mapfile -t archives < <(find "$BELENIOS/tests/tool/data" -type f -name '*.bel')
+          test "${#archives[@]}" -eq 1
+          belenios-tool election verify --dir "$(dirname "${archives[0]}")"
+      - name: Vérifier un remplacement de bulletin et appliquer le quorum PlateformeVote
+        run: |
+          set -euo pipefail
+          export BELENIOS_SYNTHETIC_RESULT="$RUNNER_TEMP/belenios-synthetic-result.json"
+          bash scripts/verify-belenios-revote.sh
+          test -s "$BELENIOS_SYNTHETIC_RESULT"
+          pnpm install --frozen-lockfile
+          pnpm exec vitest run tests/unit/ballot-simulation.test.ts

@@ -1,0 +1,133 @@
+name: Recette web Belenios
+
+on:
+  push:
+    branches: [feat/scrutins-preparation]
+    paths:
+      - '.github/workflows/recette-belenios-web.yml'
+      - 'scripts/prepare-belenios-uniqueness.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: belenios
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: plateformevote
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          path: belenios
+          repository: glondu/belenios
+          ref: 5a1596cefcc0944467ddc4bc9cdb0f24013b0d05
+          fetch-tags: true
+          persist-credentials: false
+      - name: Compiler le serveur avec le Dockerfile officiel
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse 'refs/tags/3.0^{commit}')" = "$(git rev-parse HEAD)"
+          git describe --exact-match HEAD
+          build_log="$RUNNER_TEMP/belenios-build.log"
+          test_dockerfile="$RUNNER_TEMP/belenios-test.Dockerfile"
+          sed 's|^FROM glondu/beleniosbase:|FROM glondu/beleniosbase-tests:|' \
+            contrib/docker/demo.Dockerfile > "$test_dockerfile"
+          if ! docker build --progress=plain --file "$test_dockerfile" --tag belenios-recette . 2>&1 | tee "$build_log"; then
+            diagnostic="$(tail -35 "$build_log" | cut -c1-240 | paste -sd '|')"
+            diagnostic="${diagnostic//%/%25}"
+            diagnostic="${diagnostic//$'\r'/%0D}"
+            printf '::error::Compilation Belenios échouée. %s\n' "$diagnostic"
+            exit 1
+          fi
+      - name: Rejouer le scénario navigateur officiel dans les deux configurations
+        shell: bash
+        run: |
+          set -euo pipefail
+          for mode in default deny-revote; do
+            name="belenios-${mode}"
+            docker run --detach --network host --name "$name" --env "MODE=$mode" \
+              --env BELENIOS_SENDMAIL=tests/sendmail_fake.sh \
+              belenios-recette sh -ec '
+                if [ "$MODE" = deny-revote ]; then
+                  sed "s|<!-- <deny-revote/> -->|<deny-revote/>|" \
+                    demo/ocsigenserver.conf.in > /tmp/recette.conf.in
+                  grep -E "^[[:space:]]*<deny-revote/>" /tmp/recette.conf.in
+                  export BELENIOS_CONFIG=/tmp/recette.conf.in
+                fi
+                exec ./demo/run-server.sh --debug
+              '
+            if ! curl --fail --silent --show-error --output /dev/null \
+              --retry 30 --retry-connrefused --retry-delay 1 --max-time 3 \
+              http://127.0.0.1:8001/; then
+              docker logs "$name"
+              exit 1
+            fi
+            echo "Serveur disponible en mode $mode"
+            for port in 4444 4445; do
+              docker exec -d "$name" geckodriver --host 127.0.0.1 --port "$port"
+              curl --fail --silent --show-error --output /dev/null \
+                --retry 15 --retry-connrefused --retry-delay 1 --max-time 3 \
+                "http://127.0.0.1:$port/status"
+            done
+            docker cp ../plateformevote/scripts/prepare-belenios-uniqueness.py "$name:/tmp/prepare-uniqueness.py"
+            scenario_log="$RUNNER_TEMP/belenios-${mode}.log"
+            if ! docker exec "$name" bash -ec '
+              source /home/belenios/.belenios/env.sh
+              set -o pipefail
+              make build-debug-tool
+              export BELENIOS_HEADLESS=1
+              export PATH="$PWD/_run/usr/bin:$PATH"
+              export GIT_AUTHOR_NAME=Recette GIT_COMMITTER_NAME=Recette
+              export GIT_AUTHOR_EMAIL=ci@example.org GIT_COMMITTER_EMAIL=ci@example.org
+              python3 /tmp/prepare-uniqueness.py
+              for scenario in concurrent "$MODE"; do
+                truncate -s 0 /tmp/sendmail_fake
+                scenario_dir="$(mktemp -d)"
+                BELENIOS_UNIQUENESS="$scenario" BELENIOS_ACCEPTANCE_FILE="$scenario_dir/accepted" \
+                  timeout 240 dune exec -- tests/webdriver/main.exe \
+                  tmpdir "$scenario_dir" scenario demo one 1 none none password
+                election_dirs=("$scenario_dir"/belenios-monitoring/*/)
+                if [ "${#election_dirs[@]}" -ne 1 ] || [ ! -d "${election_dirs[0]}" ]; then
+                  echo "Error: expected one election directory ($scenario)"
+                  exit 1
+                fi
+                archive_dir="$(mktemp -d)"
+                if ! (cd "${election_dirs[0]}" && belenios-tool archive make) >"$archive_dir/election.bel"; then
+                  echo "Error: unable to repack the verified archive ($scenario)"
+                  exit 1
+                fi
+                belenios-tool election verify --dir="$archive_dir"
+                summary="$archive_dir/ballot-summary.json"
+                belenios-tool election compute-ballot-summary --dir="$archive_dir" >"$summary"
+                ballot_count="$(jq -er "length" "$summary")"
+                if [ "$ballot_count" -ne 1 ]; then
+                  echo "Error: expected one retained ballot, found $ballot_count ($scenario)"
+                  exit 1
+                fi
+                retained_hex="$(jq -er ".[0].hash" "$summary")"
+                if [ "$retained_hex" != "$(cat "$scenario_dir/accepted")" ]; then
+                  echo "Error: retained ballot does not match last acceptance ($scenario)"
+                  exit 1
+                fi
+                echo "One ballot retained in the verified archive matches last acceptance ($scenario)"
+              done
+              truncate -s 0 /tmp/sendmail_fake
+              dune exec -- tests/webdriver/main.exe tmpdir /tmp \
+                scenario local one 5 none charlie email
+            ' 2>&1 | tee "$scenario_log"; then
+              diagnostic="$( { grep -E '^(Error:|Fatal error:|File |Traceback|[A-Za-z]+Error:|Ballot outcomes|One ballot retained)' "$scenario_log" || true; } | tail -15 | cut -c1-160 | paste -sd '|')"
+              diagnostic="${diagnostic//%/%25}"
+              diagnostic="${diagnostic//$'\r'/%0D}"
+              printf '::error::Recette web échouée (%s). %s\n' "$mode" "$diagnostic"
+              exit 1
+            fi
+            docker rm --force "$name"
+          done

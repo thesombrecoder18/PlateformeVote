@@ -1,5 +1,11 @@
 # Organisations et demandes
 
+## Équipe de l’organisation
+
+Avec l’invitation publique activée, la page Équipe permet aux administrateurs d’inviter un gestionnaire par e-mail. L’acceptation exige un compte dont l’adresse vérifiée correspond à l’invitation. Les liens sont à usage unique et un administrateur ayant perdu son rôle ne peut plus faire accepter ses invitations d’équipe. Les invitations d’origine du responsable d’organisation et de l’administration centrale gardent leur parcours. L’envoi aux destinataires réels reste désactivé dans le sandbox local.
+
+Les administrateurs peuvent consulter les membres existants de leur organisation active et passer un autre membre entre les rôles administrateur et gestionnaire de scrutin. Un administrateur ne peut pas modifier son propre rôle. La transaction vérifie le rôle attendu du membre, l’appartenance de l’administrateur et le niveau d’assurance Auth, puis consigne le changement de rôle. Le journal d’administration est interne. Ce parcours concerne les membres déjà rattachés à l’organisation.
+
 ## Demande, décision et accès à l’espace
 
 Depuis le portail, un représentant renseigne l’organisation, son nom et son adresse e-mail. Le mode détaillé accepte un texte complémentaire et un PDF privé de 1 Mo au maximum. Le dépôt crée un brouillon et envoie un lien de confirmation valable 24 heures. Le brouillon est absent de la file centrale tant que l’adresse n’a pas été confirmée.
@@ -51,3 +57,6 @@ A definir avant demarrage du sprint.
 Voir docs/architecture/adr/.
 ## Questions ouvertes
 A preciser lors du sprint.
+## Identité de l’organisation
+
+L’administrateur d’une organisation active peut régler le nom d’affichage, la couleur d’accentuation et l’adresse d’assistance depuis son espace. Le nom officiel sert de valeur de repli. Le bulletin et les messages reprennent cette identité dans leurs aperçus. Le choix du texte blanc ou noir sur l’accent vise un contraste d’au moins 4,5:1. L’adresse d’assistance reste informative et ne configure ni l’expéditeur ni l’adresse de réponse. Chaque brouillon peut définir ses propres valeurs sans modifier celles de l’organisation. L’administrateur peut ajouter ou retirer un logo PNG de 128 Kio maximum et de 1 024 pixels au plus sur chaque axe. Le serveur vérifie la structure et les sommes de contrôle des blocs, retire les métadonnées et conserve le logo dans l’identité privée de l’organisation. Les aperçus authentifiés reprennent ce logo sans requête vers une adresse externe.

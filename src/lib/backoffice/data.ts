@@ -50,7 +50,8 @@ export async function getOrganizations(session: ActiveSession) {
     .eq('status', 'active')
     .order('name')
   if (lookupError) throw new Error('Organization lookup failed')
-  return data
+  const roles = new Map(memberships.map(({ tenant_id, role }) => [tenant_id, role]))
+  return data.map((organization) => ({ ...organization, role: roles.get(organization.tenant_id) }))
 }
 
 export const draftColumns = 'id, title, status, starts_on, ends_on, created_at, updated_at' as const

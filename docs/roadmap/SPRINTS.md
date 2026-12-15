@@ -49,7 +49,7 @@ Chaque sprint depend des precedents. Les sujets de securite electorale peuvent n
 
 | Sprint | Titre | Statut | Depend de |
 |--------|-------|--------|-----------|
-| S22 | Etude et decision protocole de vote | NOT STARTED | S21 |
+| S22 | Etude et decision protocole de vote | IN PROGRESS | S21 |
 | S23 | Adaptateur de vote sandbox | NOT STARTED | S22 |
 | S24 | Parcours electeur | NOT STARTED | S23 |
 | S25 | Comptage et verification | NOT STARTED | S23 |

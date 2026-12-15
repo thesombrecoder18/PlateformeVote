@@ -76,6 +76,80 @@ export type Database = {
         }
         Relationships: []
       }
+      election_draft_activity: {
+        Row: {
+          id: number
+          election_id: string
+          occurred_at: string
+          event: 'created' | 'archived' | 'restored' | 'settings' | 'contests' | 'choices' | 'voters' | 'messages'
+          affected_count: number
+        }
+        Insert: never
+        Update: never
+        Relationships: [{
+          foreignKeyName: 'election_draft_activity_election_id_fkey'
+          columns: ['election_id']
+          isOneToOne: false
+          referencedRelation: 'elections'
+          referencedColumns: ['id']
+        }]
+      }
+      election_messages: {
+        Row: {
+          election_id: string
+          locale: 'fr' | 'en'
+          kind: 'invitation' | 'reminder' | 'results'
+          subject: string
+          body: string
+          revision: number
+        }
+        Insert: Omit<Database['public']['Tables']['election_messages']['Row'], 'revision'>
+        Update: { subject?: string; body?: string }
+        Relationships: []
+      }
+      election_voters: {
+        Row: { id: string; election_id: string; email: string; eligible: boolean; revision: number }
+        Insert: { election_id: string; email: string }
+        Update: { email?: string; eligible?: boolean }
+        Relationships: []
+      }
+      election_choices: {
+        Row: {
+          id: string
+          contest_id: string
+          title: string
+          description: string
+          position: number
+          revision: number
+        }
+        Insert: Omit<Database['public']['Tables']['election_choices']['Row'], 'revision'>
+        Update: Partial<
+          Pick<Database['public']['Tables']['election_choices']['Row'], 'title' | 'description' | 'position'>
+        >
+        Relationships: [{
+          foreignKeyName: 'election_choices_contest_id_fkey'
+          columns: ['contest_id']
+          isOneToOne: false
+          referencedRelation: 'election_contests'
+          referencedColumns: ['id']
+        }]
+      }
+      election_contests: {
+        Row: {
+          id: string
+          election_id: string
+          title: string
+          description: string
+          kind: 'office' | 'question'
+          position: number
+          seats: number | null
+          max_selections: number
+          revision: number
+        }
+        Insert: Omit<Database['public']['Tables']['election_contests']['Row'], 'revision'>
+        Update: Partial<Omit<Database['public']['Tables']['election_contests']['Row'], 'id' | 'election_id' | 'revision'>>
+        Relationships: []
+      }
       elections: {
         Row: {
           id: string
@@ -83,7 +157,15 @@ export type Database = {
           title: string
           starts_on: string | null
           ends_on: string | null
-          status: 'draft'
+          status: 'draft' | 'archived'
+          quorum_percent: number | null
+          allow_blank_ballot: boolean
+          blank_counts_toward_quorum: boolean
+          tie_policy: 'runoff' | 'shared' | 'documented' | null
+          tie_instructions: string | null
+          brand_name: string | null
+          brand_accent_color: string | null
+          brand_support_email: string | null
           created_at: string
           updated_at: string
         }
@@ -98,6 +180,14 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          quorum_percent?: number | null
+          allow_blank_ballot?: boolean
+          blank_counts_toward_quorum?: boolean
+          tie_policy?: 'runoff' | 'shared' | 'documented' | null
+          tie_instructions?: string | null
+          brand_name?: string | null
+          brand_accent_color?: string | null
+          brand_support_email?: string | null
           id?: string
           tenant_id?: string
           title?: string
@@ -205,6 +295,10 @@ export type Database = {
       }
       organization_branding: {
         Row: {
+          logo_png: string | null
+          display_name: string | null
+          accent_color: string | null
+          support_email: string | null
           tenant_id: string
           logo_path: string | null
           cover_path: string | null
@@ -213,6 +307,10 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          logo_png?: string | null
+          display_name?: string | null
+          accent_color?: string | null
+          support_email?: string | null
           tenant_id: string
           logo_path?: string | null
           cover_path?: string | null
@@ -221,6 +319,10 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          logo_png?: string | null
+          display_name?: string | null
+          accent_color?: string | null
+          support_email?: string | null
           tenant_id?: string
           logo_path?: string | null
           cover_path?: string | null
@@ -259,6 +361,49 @@ export type Database = {
     }
     Views: Record<string, never>
     Functions: {
+      invite_organization_manager: {
+        Args: { p_tenant: string; p_email: string; p_hash: string }
+        Returns: boolean
+      }
+      list_organization_team: {
+        Args: { p_tenant: string; p_offset: number }
+        Returns: { user_id: string; email: string | null; role: 'organization_admin' | 'election_manager' }[]
+      }
+      change_organization_member_role: {
+        Args: { p_tenant: string; p_member: string; p_expected: string; p_role: string }
+        Returns: boolean
+      }
+      find_election_draft_voters: {
+        Args: { p_election: string; p_tenant: string; p_query: string }
+        Returns: { id: string; email: string; eligible: boolean; page: number }[]
+      }
+      inspect_election_draft: {
+        Args: { p_election: string; p_tenant: string }
+        Returns: {
+          missing_dates: boolean
+          contest_count: number
+          incomplete_contests: number
+          eligible_count: number
+          missing_tie_policy: boolean
+          custom_messages: number
+        }[]
+      }
+      search_election_drafts: {
+        Args: { p_tenant: string; p_query: string; p_schedule: string; p_status?: string }
+        Returns: Database['public']['Tables']['elections']['Row'][]
+      }
+      set_election_draft_archive: {
+        Args: { p_election: string; p_tenant: string; p_version: string; p_archive: boolean }
+        Returns: boolean
+      }
+      duplicate_election_draft: {
+        Args: { p_source: string; p_destination: string; p_title: string }
+        Returns: boolean
+      }
+      apply_election_template: {
+        Args: { p_election: string; p_template: string; p_locale: string }
+        Returns: boolean
+      }
       is_platform_admin: { Args: Record<string, never>; Returns: boolean }
       list_platform_administrators: {
         Args: Record<string, never>

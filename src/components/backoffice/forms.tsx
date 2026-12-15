@@ -8,8 +8,107 @@ import { Button, buttonClassName } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
 import type { DraftState, LoginState } from '@/lib/backoffice/form-state'
 import type { DraftError } from '@/lib/backoffice/validation'
+import type { changeBackofficePassword } from '@/lib/backoffice/actions'
+import { recoveryTokenPattern } from '@/lib/backoffice/recovery-token'
+import { useLinkFragment } from '@/components/onboarding/forms'
 
 type FormAction<T> = (previous: T, form: FormData) => Promise<T>
+
+export function PasswordChangeForm({
+  action,
+  labels,
+}: {
+  action: typeof changeBackofficePassword
+  labels: Record<
+    'current' | 'password' | 'confirmation' | 'hint' | 'submit' | 'pending' |
+    'saved' | 'invalid' | 'rejected' | 'unavailable',
+    string
+  >
+}) {
+  const [result, submit, pending] = useActionState(action, null)
+  return (
+    <form action={submit} className="bo-form">
+      {result && (
+        <p role={result === 'saved' ? 'status' : 'alert'} className={result === 'saved' ? 'bo-success' : 'bo-error'}>
+          {labels[result]}
+        </p>
+      )}
+      <Field id="current-password" name="currentPassword" label={labels.current}
+        type="password" autoComplete="current-password" required maxLength={256} />
+      <Field id="new-password" name="password" label={labels.password} hint={labels.hint}
+        type="password" autoComplete="new-password" required minLength={12} maxLength={72} />
+      <Field id="confirm-password" name="passwordConfirmation" label={labels.confirmation}
+        type="password" autoComplete="new-password" required minLength={12} maxLength={72} />
+      <Button type="submit" disabled={pending}>{pending ? labels.pending : labels.submit}</Button>
+    </form>
+  )
+}
+
+export function RecoveryRequestForm({
+  action, labels,
+}: {
+  action: FormAction<'sent' | 'invalid' | 'unavailable' | null>
+  labels: Record<'email' | 'submit' | 'pending' | 'sent' | 'invalid' | 'unavailable', string>
+}) {
+  const [result, submit, pending] = useActionState(action, null)
+  return (
+    <form action={submit} className="bo-form">
+      {result && <p role={result === 'sent' ? 'status' : 'alert'}>{labels[result]}</p>}
+      <Field id="recovery-email" name="email" label={labels.email}
+        type="email" autoComplete="username" maxLength={254} required />
+      <Button type="submit" disabled={pending}>{pending ? labels.pending : labels.submit}</Button>
+    </form>
+  )
+}
+
+export function RecoveryPasswordForm({
+  action, labels, token,
+}: {
+  action: FormAction<'invalid' | 'rejected' | 'unavailable' | null>
+  labels: Record<'password' | 'confirmation' | 'hint' | 'submit' | 'pending' | 'invalid' | 'rejected' | 'unavailable', string>
+  token?: string
+}) {
+  const [result, submit, pending] = useActionState(action, null)
+  return (
+    <form action={submit} className="bo-form">
+      {token && <input type="hidden" name="recoveryToken" value={token} />}
+      {result && <p role="alert" className="bo-error">{labels[result]}</p>}
+      <Field id="recovery-password" name="password" label={labels.password} hint={labels.hint}
+        type="password" autoComplete="new-password" required minLength={12} maxLength={72} />
+      <Field id="recovery-confirmation" name="passwordConfirmation" label={labels.confirmation}
+        type="password" autoComplete="new-password" required minLength={12} maxLength={72} />
+      <Button type="submit" disabled={pending}>{pending ? labels.pending : labels.submit}</Button>
+    </form>
+  )
+}
+
+export function RecoveryPanel({
+  active, request, reset, requestTitle, resetTitle, invalidLink,
+}: {
+  active: boolean
+  request: Parameters<typeof RecoveryRequestForm>[0]
+  reset: Parameters<typeof RecoveryPasswordForm>[0]
+  requestTitle: string
+  resetTitle: string
+  invalidLink: string
+}) {
+  const fragment = useLinkFragment()
+  const token = fragment && recoveryTokenPattern.test(fragment) ? fragment : undefined
+  const resetMode = active || Boolean(token)
+  return (
+    <>
+      <h1 id="recovery-heading">{resetMode ? resetTitle : requestTitle}</h1>
+      {resetMode ? (
+        <RecoveryPasswordForm {...reset} token={token} />
+      ) : (
+        <>
+          {fragment && <p role="alert" className="bo-error">{invalidLink}</p>}
+          <RecoveryRequestForm {...request} />
+        </>
+      )}
+    </>
+  )
+}
 
 export function LinkProgress({ message }: { message: string }) {
   const { pending } = useLinkStatus()
@@ -144,9 +243,9 @@ export function DraftForm({
         <p className="bo-error" role="alert">
           {labels[state.issue]}{' '}
           {state.issue === 'conflict' && (
-            <Link className="underline" href={back}>
+            <button type="button" className="bo-text" onClick={() => window.location.reload()}>
               {labels.reload}
-            </Link>
+            </button>
           )}
         </p>
       )}

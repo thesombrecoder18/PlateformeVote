@@ -66,7 +66,7 @@ for (const { email, ...organization } of organizations) {
   const result = await client.from('organization_memberships').upsert({
     tenant_id: organization.tenant_id,
     user_id: account.data.user.id,
-    role: 'election_manager',
+    role: organization.slug === 'demo-a' ? 'organization_admin' : 'election_manager',
   })
   if (result.error) throw new Error('Unable to assign the sandbox manager')
   console.log(`${organization.name} · ${email}`)

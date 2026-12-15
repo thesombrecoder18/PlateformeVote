@@ -3,6 +3,19 @@ import { expect, test } from '@playwright/test'
 
 const enabled = process.env.WORKSPACE_ONBOARDING_ENABLED === 'true'
 
+test('password recovery opens in the app and removes the token from the address bar', async ({ page }) => {
+  test.skip(!enabled, 'Requires the workspace onboarding feature flag')
+  await page.goto('/fr/backoffice/connexion')
+  await page.getByRole('link', { name: 'Mot de passe oublié' }).click()
+  await expect(page.getByLabel('Adresse e-mail')).toBeVisible()
+
+  const pageUrl = '/fr/backoffice/connexion/recuperation'
+  await page.goto(pageUrl + '#' + 'a'.repeat(56))
+  await expect(page.getByRole('heading', { name: 'Réinitialiser le mot de passe' })).toBeVisible()
+  await expect(page).toHaveURL(new URL(pageUrl, page.url()).href)
+  await expect(page.getByLabel('Confirmer le nouveau mot de passe', { exact: true })).toBeVisible()
+})
+
 for (const locale of ['fr', 'en'] as const) {
   test(`workspace entry points in ${locale}`, async ({ page }) => {
     test.skip(!enabled, 'Requires the workspace onboarding feature flag')
@@ -52,6 +65,25 @@ test('an organization reauthentication link keeps the intended workspace', async
   await page.goto('/fr/securite?destination=organisation&espace=espace-fictif')
   await expect(page).toHaveURL(/backoffice\/connexion\?espace=espace-fictif$/)
   await expect(page.getByText('Espace organisation', { exact: true })).toBeVisible()
+  await page.getByRole('link', { name: 'English', exact: true }).click()
+  await expect(page).toHaveURL(/en\/backoffice\/connexion\?espace=espace-fictif$/)
+  await expect(page.locator('input[name="workspace"]')).toHaveValue('espace-fictif')
+  await expect(page.getByRole('link', { name: 'Français', exact: true })).toBeVisible()
+})
+
+test('an organizer can toggle password visibility with the keyboard', async ({ page }) => {
+  test.skip(!enabled, 'Requires the workspace onboarding feature flag')
+  await page.setViewportSize({ width: 390, height: 850 })
+  await page.goto('/fr/backoffice/connexion')
+  const password = page.getByLabel('Mot de passe', { exact: true })
+  await password.fill('mot-de-passe-fictif')
+  await expect(password).toHaveAttribute('type', 'password')
+  await page.getByRole('button', { name: 'Afficher le mot de passe' }).press('Enter')
+  await expect(password).toHaveAttribute('type', 'text')
+  await page.getByRole('button', { name: 'Masquer le mot de passe' }).press('Enter')
+  await expect(password).toHaveAttribute('type', 'password')
+  await expect(password).toHaveValue('mot-de-passe-fictif')
+  await expect(page).toHaveURL(/backoffice\/connexion$/)
 })
 
 test('email confirmation distinguishes the page title, the action and an incomplete link', async ({

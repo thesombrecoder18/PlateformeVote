@@ -48,6 +48,7 @@
   font-weight: 650;
   overflow-wrap: anywhere;
 }
+.bo-language,
 .bo-header-workspace a,
 .bo-account summary,
 .bo-account button,
@@ -74,7 +75,7 @@
 .bo-account summary::-webkit-details-marker {
   display: none;
 }
-.bo-account form {
+.bo-account-menu {
   position: absolute;
   z-index: 2;
   inset-inline-end: 0;
@@ -83,6 +84,11 @@
   border: 1px solid var(--color-surface-border);
   border-radius: 0.45rem;
   padding: 0.25rem 0.65rem;
+}
+.bo-account-menu a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
 }
 .bo-header-workspace a:hover,
 .bo-account summary:hover,
@@ -206,6 +212,227 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.9rem;
 }
+.bo-ballot {
+  margin-block-start: 2rem;
+  scroll-margin-top: 1rem;
+}
+
+.bo-ballot-review {
+  padding-inline-start: 1.5rem;
+}
+
+.bo-preview-contest {
+  margin: 1rem 0;
+  padding: 0.9rem;
+  min-width: 0;
+  border: 1px solid var(--bo-border, #829181);
+  border-radius: 0.6rem;
+  overflow-wrap: anywhere;
+}
+
+.bo-preview-contest legend {
+  padding-inline: 0.35rem;
+  font-weight: 700;
+}
+
+.bo-preview-choice {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  padding-block: 0.5rem;
+}
+
+.bo-preview-choice small {
+  display: block;
+}
+
+.bo-contest {
+  margin-block: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--bo-border, #d6e0d2);
+  border-radius: 0.75rem;
+}
+
+.bo-contest summary {
+  cursor: pointer;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.bo-contest-form fieldset {
+  display: grid;
+  justify-items: start;
+  gap: 0.9rem;
+  min-width: 0;
+  padding: 1rem 0 0;
+  border: 0;
+}
+
+.bo-contest-form label,
+.bo-contest-numbers {
+  display: grid;
+  gap: 0.4rem;
+  width: 100%;
+}
+
+.bo-contest-numbers {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+}
+
+.bo-contest-form :is(input, select, textarea) {
+  color: inherit;
+  background: var(--bo-surface, #fffdf8);
+  padding: 0.65rem;
+  border: 1px solid var(--bo-border, #829181);
+  border-radius: 0.4rem;
+  font: inherit;
+  width: 100%;
+}
+
+.bo-voter-email {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.bo-contest-form .bo-check {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.bo-contest-form .bo-check input {
+  width: auto;
+}
+
+.bo-templates fieldset {
+  padding: 1rem 0;
+  border: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.bo-templates legend {
+  padding: 1rem 0 0;
+  font-weight: 700;
+}
+
+.bo-templates ul {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.bo-templates p {
+  margin-block: 0.5rem 0;
+}
+
+.bo-organization-logo {
+  display: block;
+  width: 4rem;
+  height: 4rem;
+  object-fit: contain;
+  margin-block: 0.65rem;
+}
+
+.bo-message-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.bo-message-preview {
+  padding: 1rem;
+  margin-block: 1rem;
+  max-width: 38rem;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--bo-border, #829181);
+  border-radius: 0.75rem;
+}
+
+.bo-message-preview p {
+  white-space: pre-wrap;
+}
+
+.bo-message-cta {
+  display: inline-block;
+  padding: 0.65rem 0.9rem;
+  background: #15392b;
+  color: white;
+  border-radius: 0.4rem;
+}
+
+.bo-simulation {
+  margin-block-start: 1.5rem;
+}
+
+.bo-simulation label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-block: 1rem;
+}
+
+.bo-simulation input {
+  width: 6rem;
+  padding: 0.4rem;
+  border: 1px solid var(--bo-border, #829181);
+  border-radius: 0.4rem;
+  font: inherit;
+}
+
+.bo-archive-action {
+  margin-block: 0.75rem;
+}
+
+.bo-draft-search,
+.bo-section-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  margin-block: 0 1.25rem;
+}
+
+.bo-draft-search {
+  align-items: end;
+  padding-bottom: 1rem;
+}
+
+.bo-draft-search label,
+.bo-draft-search .bo-search-field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.bo-draft-search :is(input, select) {
+  min-height: 2.75rem;
+  max-width: 100%;
+  padding-inline: 0.6rem;
+  border: 1px solid var(--bo-border, #829181);
+  border-radius: 0.4rem;
+  font: inherit;
+  color: inherit;
+  background: white;
+}
+
+.bo-section-nav {
+  padding-block: 0.75rem;
+  border-block: 1px solid var(--bo-border, #829181);
+}
+
+.bo-section-nav a {
+  padding: 0.35rem 0.15rem;
+  text-underline-offset: 0.2em;
+}
+
+.bo-section-title {
+  margin: 0 0 var(--space-3, 0.75rem);
+  font-size: 1.25rem;
+}
+
 .bo-rows {
   border-top: 1px solid var(--color-control-border);
 }
@@ -251,8 +478,7 @@
   margin: 0 auto 0.65rem;
   color: var(--color-brand-teal);
 }
-.bo-empty h2,
-.bo-aside h2 {
+.bo-empty h2 {
   font-weight: 700;
   font-size: 1.16rem;
 }
@@ -261,18 +487,10 @@
 }
 .bo-detail {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(13rem, 0.46fr);
+  grid-template-columns: minmax(0, 42rem);
   gap: clamp(1rem, 5vw, 4rem);
   border-top: 1px solid var(--color-surface-border);
   padding-top: 1rem;
-}
-.bo-aside {
-  padding: 0.7rem 0 0.7rem 1rem;
-  border-inline-start: 2px solid var(--color-control-border);
-  align-self: start;
-}
-.bo-aside p {
-  margin-top: 0.4rem;
 }
 .bo-pagination {
   display: flex;
@@ -311,4 +529,51 @@
   color: var(--color-ink-muted);
   font-size: 0.75rem;
   font-weight: 550;
+}
+
+.bo-first-steps {
+  margin: 1rem 0 0;
+  padding-inline-start: 1.5rem;
+  list-style: decimal;
+}
+
+.bo-preparation-panel {
+  padding: clamp(1rem, 4vw, 2rem);
+  border: 1px solid var(--color-surface-border);
+  border-radius: 1rem;
+}
+
+.bo-preparation-panel ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bo-preparation-panel li {
+  display: grid;
+  gap: 0.25rem;
+  border: 1px solid var(--color-surface-border);
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+}
+
+.bo-preparation-panel li a {
+  font-weight: 650;
+  text-decoration: underline;
+}
+
+.bo-preparation-panel li span,
+.bo-preparation-panel p {
+  color: var(--color-ink-muted);
+}
+
+.bo-preparation-panel li[data-complete='true'] span {
+  color: var(--color-status-success);
+}
+
+.bo-preparation-panel p {
+  margin-top: 0.75rem;
 }
