@@ -22,6 +22,8 @@ Contrôle du projet Supabase Plateforme-vote le 14 décembre 2026. L’historiqu
 
 En PostgreSQL embarqué, le lot des 17 migrations appliqué dans une transaction conserve un brouillon préexistant. Une erreur injectée avant la validation annule la création des nouvelles tables et colonnes. Le lot peut ensuite être relancé et aboutit sur cette même base de test.
 
+Sur le projet cible, la RLS de `public.elections` est active. Les politiques de lecture, d’insertion et de modification contrôlées utilisent la visibilité de l’organisation comme dans le dépôt. Les droits d’écriture du rôle `authenticated` sont limités aux colonnes de préparation. La vérification du catalogue complète les essais locaux. Le test avec deux comptes distincts sur l’environnement cible reste nécessaire après la mise à niveau.
+
 Les tests SQL restent dans `supabase/tests/`. Les comptes de démonstration sont créés séparément par `scripts/seed-backoffice.mjs`.
 
 Prérequis locaux : Node.js et pnpm du projet, CLI Supabase et Docker en fonctionnement. Démarrer la pile avec `supabase start`, puis appliquer les migrations avec `supabase migration up --local`. Relever la configuration de **cette pile locale** avec `supabase status -o env`. Conserver la configuration distante séparément.
@@ -49,6 +51,8 @@ Les gestionnaires autorisés peuvent consulter l’activité horodatée du broui
 La recette Chromium confirme qu’un organisateur fictif peut créer un brouillon, le modifier et le retrouver après rechargement. À 360 px, le panneau explique les étapes incomplètes sans défilement horizontal et déplace le focus à la bonne section quand le lien de reprise est activé au clavier. Le même scénario vérifie qu’un gestionnaire d’une autre organisation ne peut pas ouvrir le brouillon. [Parcours organisateur vérifié](https://github.com/thesombrecoder18/PlateformeVote/actions/runs/49143340168)
 
 Le lien de langue dans l’en-tête change la langue de l’espace organisateur. Il conserve la page courante et ses paramètres, par exemple l’organisation demandée à la connexion ou les filtres d’une liste. La section Communications dispose de son propre choix de langue pour modifier le modèle d’e-mail du scrutin.
+
+Dans « Compte → Mon profil », l’organisateur connecté peut changer son mot de passe en confirmant le mot de passe actuel. Le lien « Mot de passe oublié » de la connexion demande un e-mail PlateformeVote via Brevo. Le lien ouvre le formulaire de récupération dans l’application et le jeton Supabase est vérifié à la soumission. La confirmation de demande reste identique pour les adresses connues et inconnues. L’environnement qui envoie les messages doit configurer `WORKSPACE_PUBLIC_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `BREVO_API_KEY` et `BREVO_SENDER_EMAIL`. Aucune migration supplémentaire n’est nécessaire.
 
 Un espace sans scrutin présente les étapes à suivre. Une fois le brouillon créé, le panneau de préparation indique l’état du calendrier, du bulletin, de la liste électorale et des règles à partir du rapport serveur. Le bouton mène à la première section incomplète, puis à l’aperçu quand les quatre contrôles passent. Le parcours navigateur vérifie notamment que le bouton évolue après l’enregistrement des dates et que la présence d’un candidat seul ne valide pas le bulletin.
 

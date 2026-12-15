@@ -15,7 +15,7 @@ import {
   Plus,
   UserRound,
 } from 'lucide-react'
-import { DraftForm, LinkProgress, LoginForm } from '@/components/backoffice/forms'
+import { DraftForm, LinkProgress, LoginForm, PasswordChangeForm } from '@/components/backoffice/forms'
 import { ContestForm, type ContestLabels } from '@/components/backoffice/contest-form'
 import { ChoiceForm, type ChoiceLabels } from '@/components/backoffice/choice-form'
 import { BallotPreview } from '@/components/backoffice/ballot-preview'
@@ -40,6 +40,7 @@ import { buttonClassName } from '@/components/ui/button'
 import {
   applyElectionTemplate,
   changeOrganizationMemberRole,
+  changeBackofficePassword,
   duplicateElectionDraft,
   updateDraftArchive,
   importVoters,
@@ -93,6 +94,7 @@ type PageProps = {
     calendrier?: string
     archives?: string
     activite?: string
+    mdp?: string
   }>
 }
 
@@ -101,6 +103,7 @@ export const metadata: Metadata = { robots: { index: false, follow: false } }
 function Workspace({
   locale,
   alternateHref,
+  profileHref,
   organization,
   canSwitch,
   signedIn,
@@ -110,6 +113,7 @@ function Workspace({
 }: {
   locale: Locale
   alternateHref: string
+  profileHref?: Route
   organization?: string
   canSwitch?: boolean
   signedIn?: boolean
@@ -151,12 +155,15 @@ function Workspace({
                 {t('accountMenu')}
                 <ChevronDown size={14} aria-hidden="true" />
               </summary>
-              <form action={signOut.bind(null, locale)}>
-                <button type="submit">
-                  <LogOut size={17} aria-hidden="true" />
-                  {t('signOut')}
-                </button>
-              </form>
+              <div className="bo-account-menu">
+                {profileHref && <Link href={profileHref}>{t('profile')}</Link>}
+                <form action={signOut.bind(null, locale)}>
+                  <button type="submit">
+                    <LogOut size={17} aria-hidden="true" />
+                    {t('signOut')}
+                  </button>
+                </form>
+              </div>
             </details>
           )}
         </div>
@@ -191,12 +198,18 @@ export default async function BackofficePage({ params, searchParams }: PageProps
     }
   }
   const queryString = alternateQuery.toString()
-  const workspaceProps = { locale, t, alternateHref: queryString ? alternatePath + '?' + queryString : alternatePath }
+  const workspace = workspaceSlug(slug)
+  const workspaceProps = {
+    locale,
+    t,
+    alternateHref: queryString ? alternatePath + '?' + queryString : alternatePath,
+    profileHref: workspace ? (`${base}/${workspace}/profil` as Route) : undefined,
+  }
   const destination = slug === 'connexion' ? workspaceSlug(query.espace) : workspaceSlug(slug)
 
   if (
     path.length > 2 ||
-    (item && !['nouveau', 'identite', 'equipe'].includes(item) && !isElectionId(item))
+    (item && !['nouveau', 'identite', 'equipe', 'profil'].includes(item) && !isElectionId(item))
   )
     notFound()
   if (session.state === 'unavailable' || session.state === 'failed') {
@@ -221,6 +234,7 @@ export default async function BackofficePage({ params, searchParams }: PageProps
           <div className="bo-login bo-login-access">
             <h1>{t('loginTitle')}</h1>
             <p>{t('loginBody')}</p>
+            {query.mdp === 'change' && <p role="status">{t('passwordSaved')}</p>}
             <LoginForm
               workspace={destination}
               action={signIn.bind(null, locale)}
@@ -236,6 +250,9 @@ export default async function BackofficePage({ params, searchParams }: PageProps
               }}
             />
             <div className="bo-login-help">
+              <Link href={`${base}/connexion/recuperation` as Route} className="bo-text">
+                {t('forgotPassword')}
+              </Link>
               {onboardingEnabled() ? (
                 <Link href={`/${locale}/invitation` as Route} className="bo-text">
                   {t('useInvitation')}
@@ -299,6 +316,24 @@ export default async function BackofficePage({ params, searchParams }: PageProps
   const identityPath = `${list}/identite` as Route
   const teamPath = `${list}/equipe` as Route
   const search = query
+  if (item === 'profil') {
+    return (
+      <Workspace {...workspaceProps} organization={tenant.name} signedIn canSwitch={organizations.length > 1}>
+        <Link className="bo-text" href={list}>{t('backToElections')}</Link>
+        <div className="bo-heading"><h1>{t('profile')}</h1></div>
+        <section className="bo-ballot" aria-labelledby="password-heading">
+          <h2 id="password-heading">{t('changePassword')}</h2>
+          <PasswordChangeForm action={changeBackofficePassword} labels={{
+            current: t('currentPassword'), password: t('newPassword'),
+            confirmation: t('confirmPassword'), hint: t('passwordHint'),
+            submit: t('changePassword'), pending: t('saving'),
+            saved: t('passwordSaved'), invalid: t('passwordInvalid'),
+            rejected: t('passwordRejected'), unavailable: t('retryBody'),
+          }} />
+        </section>
+      </Workspace>
+    )
+  }
   if ((item === 'identite' || item === 'equipe') && tenant.role !== 'organization_admin') notFound()
   if (item === 'equipe') {
     const memberPage = /^\d{1,5}$/.test(search.page ?? '') ? Math.max(1, Number(search.page)) : 1

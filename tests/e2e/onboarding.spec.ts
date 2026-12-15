@@ -3,6 +3,19 @@ import { expect, test } from '@playwright/test'
 
 const enabled = process.env.WORKSPACE_ONBOARDING_ENABLED === 'true'
 
+test('password recovery opens in the app and removes the token from the address bar', async ({ page }) => {
+  test.skip(!enabled, 'Requires the workspace onboarding feature flag')
+  await page.goto('/fr/backoffice/connexion')
+  await page.getByRole('link', { name: 'Mot de passe oublié' }).click()
+  await expect(page.getByLabel('Adresse e-mail')).toBeVisible()
+
+  const pageUrl = '/fr/backoffice/connexion/recuperation'
+  await page.goto(pageUrl + '#' + 'a'.repeat(56))
+  await expect(page.getByRole('heading', { name: 'Réinitialiser le mot de passe' })).toBeVisible()
+  await expect(page).toHaveURL(new URL(pageUrl, page.url()).href)
+  await expect(page.getByLabel('Confirmer le nouveau mot de passe', { exact: true })).toBeVisible()
+})
+
 for (const locale of ['fr', 'en'] as const) {
   test(`workspace entry points in ${locale}`, async ({ page }) => {
     test.skip(!enabled, 'Requires the workspace onboarding feature flag')

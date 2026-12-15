@@ -1,5 +1,10 @@
 const messages = {
   fr: {
+    password_recovery: [
+      'Réinitialisez votre mot de passe PlateformeVote',
+      'Choisir un nouveau mot de passe',
+      'Utilisez ce lien à usage unique pour choisir un nouveau mot de passe pour votre compte.',
+    ],
     verify: [
       'Confirmez votre demande d’espace',
       'Confirmer la demande',
@@ -42,6 +47,11 @@ const messages = {
     ],
   },
   en: {
+    password_recovery: [
+      'Reset your PlateformeVote password',
+      'Choose a new password',
+      'Use this one-time link to choose a new password for your account.',
+    ],
     verify: [
       'Confirm your workspace request',
       'Confirm request',

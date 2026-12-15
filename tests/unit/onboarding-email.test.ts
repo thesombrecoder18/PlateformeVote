@@ -4,6 +4,17 @@ import { renderOnboardingEmail } from '../../src/lib/onboarding/email-template.m
 const base = 'https://example.com'
 
 describe('onboarding emails', () => {
+  it('links password recovery to the app and keeps the token in the fragment', () => {
+    const token = 'a'.repeat(56)
+    const { htmlContent, textContent } = renderOnboardingEmail({
+      locale: 'fr', message: 'password_recovery', base,
+      path: 'backoffice/connexion/recuperation', value: token,
+    })
+    const link = `${base}/fr/backoffice/connexion/recuperation#${token}`
+    expect(htmlContent).toContain(`href="${link}"`)
+    expect(textContent).toContain(link)
+    expect(textContent).not.toContain('supabase.co')
+  })
   it('combines approval and activation while showing only the workspace recovery code', () => {
     const recoveryCode = 'b'.repeat(48)
     const value = recoveryCode + '.invite.' + 'c'.repeat(32)

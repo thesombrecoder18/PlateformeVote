@@ -10,6 +10,7 @@ type Message =
   | 'activate'
   | 'needs_information'
   | 'rejected'
+  | 'password_recovery'
 
 export async function sendOnboardingMail(
   locale: Locale,
@@ -49,6 +50,7 @@ export async function sendOnboardingMail(
         sender: { email: sender, name: 'PlateformeVote' },
         to: [{ email: to }],
         ...content,
+        ...(message === 'password_recovery' ? { headers: { 'X-Mailin-Track-Clicks': 'false' } } : {}),
         removeTrackingPixel: true,
       }),
       cache: 'no-store',

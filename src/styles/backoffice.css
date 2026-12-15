@@ -75,7 +75,7 @@
 .bo-account summary::-webkit-details-marker {
   display: none;
 }
-.bo-account form {
+.bo-account-menu {
   position: absolute;
   z-index: 2;
   inset-inline-end: 0;
@@ -84,6 +84,11 @@
   border: 1px solid var(--color-surface-border);
   border-radius: 0.45rem;
   padding: 0.25rem 0.65rem;
+}
+.bo-account-menu a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
 }
 .bo-header-workspace a:hover,
 .bo-account summary:hover,

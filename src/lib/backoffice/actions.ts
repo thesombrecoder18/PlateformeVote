@@ -3,9 +3,12 @@
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import type { Route } from 'next'
-import { cookies } from 'next/headers'
+import { cookies, headers } from 'next/headers'
+import { createHash } from 'node:crypto'
 import { resolveLocale } from '@/lib/i18n/format'
 import { createServerSupabaseClient } from '@/lib/supabase/server'
+import { createAdminSupabaseClient } from '@/lib/supabase/admin'
+import { sendOnboardingMail } from '@/lib/onboarding/mail'
 import { backofficeEnabled } from './config'
 import { getBackofficeSession, getOrganizations } from './data'
 import type { DraftState, LoginState } from './form-state'
@@ -21,10 +24,107 @@ import {
 import { readOrganizationIdentity, type IdentityIssue } from './organization-identity'
 import { readOrganizationLogo } from './organization-logo'
 import { deliverElectionTestMail, electionTestMailbox } from './election-test-mail'
+import { readRecoverySession, recoveryCookie, recoveryMarker, recoveryOrigin, recoveryPath, recoveryTokenPattern } from './password-recovery'
 
 function field(form: FormData, name: string) {
   const value = form.get(name)
   return typeof value === 'string' ? value : ''
+}
+
+export async function changeBackofficePassword(
+  _previous: 'saved' | 'invalid' | 'rejected' | 'unavailable' | null,
+  form: FormData,
+): Promise<'saved' | 'invalid' | 'rejected' | 'unavailable'> {
+  const currentPassword = field(form, 'currentPassword')
+  const password = field(form, 'password')
+  if (
+    !currentPassword || currentPassword.length > 256 ||
+    password.length < 12 || new TextEncoder().encode(password).length > 72 ||
+    password === currentPassword || password !== field(form, 'passwordConfirmation')
+  ) return 'invalid'
+
+  const session = await getBackofficeSession()
+  if (session.state !== 'authenticated') return 'unavailable'
+
+  const { error } = await session.client.auth.updateUser({
+    password,
+    current_password: currentPassword,
+  })
+  if (!error) return 'saved'
+  return error.status && error.status < 500 ? 'rejected' : 'unavailable'
+}
+
+export async function requestBackofficeRecovery(
+  locale: 'fr' | 'en',
+  _previous: 'sent' | 'invalid' | 'unavailable' | null,
+  form: FormData,
+): Promise<'sent' | 'invalid' | 'unavailable'> {
+  const email = normalizeVoterEmail(field(form, 'email'))
+  if (!email) return 'invalid'
+  if (!recoveryOrigin() || !backofficeEnabled() || !process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    !process.env.BREVO_API_KEY || !process.env.BREVO_SENDER_EMAIL) return 'unavailable'
+  try {
+    const admin = createAdminSupabaseClient()
+    const digest = (value: string) => createHash('sha256').update(value).digest('hex')
+    const ip = process.env.VERCEL === '1'
+      ? (await headers()).get('x-vercel-forwarded-for')?.split(',')[0]?.trim()
+      : null
+    const origin = await admin.rpc('onboarding_allow', {
+      p_scope: 'password_recovery_origin', p_subject: digest(ip || 'local'), p_limit: 12,
+    })
+    if (origin.data !== true) return 'sent'
+    const address = await admin.rpc('onboarding_allow', {
+      p_scope: 'password_recovery_email', p_subject: digest(email), p_limit: 3,
+    })
+    if (address.data !== true) return 'sent'
+    const { data, error } = await admin.auth.admin.generateLink({ type: 'recovery', email })
+    const token = data?.properties?.hashed_token
+    if (!error && token && recoveryTokenPattern.test(token)) {
+      await sendOnboardingMail(locale, email, 'password_recovery', 'backoffice/connexion/recuperation', token)
+    }
+  } catch {
+    // Keep the same public response for every address.
+  }
+  return 'sent'
+}
+
+export async function finishBackofficeRecovery(
+  locale: 'fr' | 'en',
+  _previous: 'invalid' | 'rejected' | 'unavailable' | null,
+  form: FormData,
+): Promise<'invalid' | 'rejected' | 'unavailable'> {
+  if (!backofficeEnabled()) return 'unavailable'
+  const password = field(form, 'password')
+  if (
+    password.length < 12 || new TextEncoder().encode(password).length > 72 ||
+    password !== field(form, 'passwordConfirmation')
+  ) return 'invalid'
+  const jar = await cookies()
+  const token = field(form, 'recoveryToken')
+  if (token && !recoveryTokenPattern.test(token)) return 'rejected'
+  const proof = token ? createHash('sha256').update(token).digest('hex') : undefined
+  let client = await readRecoverySession(proof)
+  if (proof) {
+    if (!client) {
+      const recovery = await createServerSupabaseClient({ httpOnly: true })
+      const { data, error } = await recovery.auth.verifyOtp({ type: 'recovery', token_hash: token })
+      if (error || !data.session) return 'rejected'
+      const claims = await recovery.auth.getClaims(data.session.access_token)
+      const sessionId = claims.data?.claims.session_id
+      if (claims.error || !sessionId) return 'unavailable'
+      jar.set(recoveryCookie, recoveryMarker(sessionId, proof, Date.now() + 900_000), {
+        path: recoveryPath(locale), httpOnly: true, sameSite: 'lax',
+        secure: recoveryOrigin()?.startsWith('https:') ?? true, maxAge: 900,
+      })
+      client = recovery
+    }
+  }
+  if (!client) return 'unavailable'
+  const { error } = await client.auth.updateUser({ password })
+  if (error) return error.status && error.status < 500 ? 'rejected' : 'unavailable'
+  jar.set(recoveryCookie, '', { path: recoveryPath(locale), maxAge: 0 })
+  await client.auth.signOut({ scope: 'local' })
+  redirect(`/${locale}/backoffice/connexion?mdp=change` as Route)
 }
 
 export async function changeOrganizationMemberRole(
